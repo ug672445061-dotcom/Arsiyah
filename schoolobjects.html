@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Objects - อุปกรณ์การเรียน | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        eng: ['Fredoka', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* เอฟเฟกต์การ์ดเด้งดึ๋งน่ารักๆ */
+        .bounce-card {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bounce-card:hover {
+            transform: translateY(-6px) scale(1.02);
+        }
+        .bounce-card:active {
+            transform: scale(0.96);
+        }
+        /* แอนิเมชันดุ๊กดิ๊ก */
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        .wiggle-hover:hover {
+            animation: wiggle 0.5s ease-in-out infinite;
+        }
+        /* พื้นหลังลายจุดโทนสีเขียวน้ำทะเลพาสเทลเข้ากับธีม School Objects */
+        body {
+            background-color: #F0FDFA;
+            background-image: radial-gradient(#99F6E4 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-teal-300 selection:text-slate-900">
+
+    <!-- แถบเมนูด้านบน (Navbar) -->
+    <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b-4 border-teal-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <!-- ปุ่มกลับหน้าหลัก -->
+            <a href="index.html" class="bounce-card flex items-center gap-2 bg-teal-100 hover:bg-teal-200 text-teal-800 font-bold px-4 py-2 rounded-2xl transition shadow-xs">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าหลัก</span>
+            </a>
+
+            <!-- ชื่อบทเรียนตรงกลาง -->
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🎒</span>
+                <h1 class="font-eng font-bold text-xl sm:text-2xl text-teal-600">Unit 7: School Objects</h1>
+            </div>
+
+            <!-- ป้ายระดับชั้น -->
+            <span class="hidden sm:inline-block bg-cyan-200 text-cyan-800 font-bold text-xs px-3 py-1.5 rounded-full shadow-xs">
+                ระดับชั้น ป.1 - ป.3
+            </span>
+        </div>
+    </nav>
+
+    <!-- ส่วนหัวบทเรียน (Header Banner) -->
+    <header class="max-w-5xl mx-auto px-4 pt-8 pb-6">
+        <div class="bg-gradient-to-r from-teal-400 via-cyan-500 to-sky-500 rounded-[2.5rem] p-6 sm:p-10 text-white shadow-xl border-4 border-white relative overflow-hidden">
+            <!-- ไอคอนตกแต่งพื้นหลัง -->
+            <div class="hidden md:block absolute -right-4 -bottom-4 text-9xl opacity-25 select-none">✏️</div>
+            
+            <div class="relative z-10 text-center sm:text-left">
+                <span class="inline-block bg-white/25 backdrop-blur-xs text-white font-bold px-4 py-1 rounded-full text-sm mb-3">
+                    🌟 สื่อการเรียนรู้วิชาภาษาอังกฤษ โดย ครูอาซียะห์ อุเซ็น
+                </span>
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold mb-2 drop-shadow-xs">
+                    School Objects! 📚
+                </h2>
+                <p class="text-white/95 text-base sm:text-lg max-w-2xl">
+                    มาเรียนรู้คำศัพท์อุปกรณ์การเรียนและสิ่งของในห้องเรียน ฝึกฟังเสียงอ่านออกเสียง แต่งประโยคถาม-ตอบง่ายๆ และสนุกกับเกมทายคำศัพท์กันเลยจ้า!
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ส่วนที่ 1: คลังคำศัพท์อุปกรณ์การเรียน (Interactive Vocabulary Cards) -->
+    <section class="max-w-6xl mx-auto px-4 py-6">
+        <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+            <div>
+                <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="bg-teal-500 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">1</span>
+                    คำศัพท์อุปกรณ์การเรียน (Classroom Vocabulary)
+                </h3>
+                <p class="text-slate-500 text-sm mt-1">กดปุ่ม <strong>🔊 ฟังเสียงอ่าน</strong> เพื่อฝึกออกเสียงตามนะคะ</p>
+            </div>
+
+            <!-- ตัวกรองประเภทอุปกรณ์การเรียน -->
+            <div class="flex bg-white p-1.5 rounded-2xl shadow-sm border-2 border-teal-100">
+                <button onclick="filterObjects('all', this)" class="obj-filter-btn px-4 py-1.5 rounded-xl font-bold text-sm bg-teal-500 text-white transition">ทั้งหมด (12)</button>
+                <button onclick="filterObjects('bag', this)" class="obj-filter-btn px-4 py-1.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-teal-50 transition">ในกระเป๋า 🎒</button>
+                <button onclick="filterObjects('classroom', this)" class="obj-filter-btn px-4 py-1.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-teal-50 transition">ในห้องเรียน 🏫</button>
+            </div>
+        </div>
+
+        <!-- ตารางแสดงการ์ดอุปกรณ์การเรียน -->
+        <div id="objects-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- การ์ดจะถูกสร้างอัตโนมัติด้วย JavaScript -->
+        </div>
+    </section>
+
+    <!-- ส่วนที่ 2: ประโยคน่ารู้ (Let's Speak!) -->
+    <section class="max-w-5xl mx-auto px-4 py-8">
+        <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 border-4 border-cyan-200 shadow-lg">
+            <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2 mb-2">
+                <span class="bg-cyan-500 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">2</span>
+                ฝึกพูดประโยคง่ายๆ (Let's Speak!)
+            </h3>
+            <p class="text-slate-500 text-sm mb-6">ลองกดที่รูปลำโพงเพื่อฟังตัวอย่างการถาม-ตอบเกี่ยวกับสิ่งของรอบตัว</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- กล่องประโยคที่ 1 -->
+                <div class="bg-teal-50 rounded-3xl p-5 border-2 border-teal-200 flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-teal-700 bg-white px-2.5 py-0.5 rounded-full">ประโยคคำถาม</span>
+                        <p class="font-eng font-bold text-xl text-slate-800 mt-2">What is this?</p>
+                        <p class="text-sm text-slate-600 mt-1">นี่คืออะไร?</p>
+                    </div>
+                    <button onclick="speakText('What is this?', this)" class="bounce-card w-12 h-12 shrink-0 bg-teal-500 hover:bg-teal-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+
+                <!-- กล่องประโยคที่ 2 -->
+                <div class="bg-sky-50 rounded-3xl p-5 border-2 border-sky-200 flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-sky-700 bg-white px-2.5 py-0.5 rounded-full">ประโยคคำตอบ</span>
+                        <p class="font-eng font-bold text-xl text-slate-800 mt-2">It is a pencil.</p>
+                        <p class="text-sm text-slate-600 mt-1">มันคือดินสอ 1 แท่ง</p>
+                    </div>
+                    <button onclick="speakText('It is a pencil.', this)" class="bounce-card w-12 h-12 shrink-0 bg-sky-500 hover:bg-sky-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ส่วนที่ 3: เกมฟังเสียงแล้วทายภาพอุปกรณ์การเรียน (Listen & Guess) -->
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-white border-t-4 border-teal-200 py-6 px-4 text-center">
+        <p class="font-bold text-slate-700">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <div class="mt-3">
+            <a href="index.html" class="inline-flex items-center gap-2 text-sm font-bold text-teal-600 hover:underline">
+                <i class="fa-solid fa-house"></i> กลับไปหน้าหลัก English Fun Land
+            </a>
+        </div>
+    </footer>
+
+    <!-- JavaScript สำหรับหน้า School Objects -->
+    <script>
+        // 1. ฐานข้อมูลคำศัพท์อุปกรณ์การเรียน 12 คำ
+        const objectsData = [
+            // ของในกระเป๋านักเรียน (In my school bag)
+            { en: 'Pencil', th: 'ดินสอ', emoji: '✏️', type: 'bag', desc: 'For writing & drawing', bg: 'border-amber-200 bg-white' },
+            { en: 'Pen', th: 'ปากกา', emoji: '🖊️', type: 'bag', desc: 'Blue or black ink', bg: 'border-blue-200 bg-white' },
+            { en: 'Book', th: 'หนังสือ', emoji: '📘', type: 'bag', desc: 'Read & learn', bg: 'border-sky-200 bg-white' },
+            { en: 'Notebook', th: 'สมุดจดบันทึก', emoji: '📓', type: 'bag', desc: 'Write notes inside', bg: 'border-purple-200 bg-white' },
+            { en: 'Ruler', th: 'ไม้บรรทัด', emoji: '📏', type: 'bag', desc: 'Draw straight lines', bg: 'border-yellow-300 bg-white' },
+            { en: 'Scissors', th: 'กรรไกร', emoji: '✂️', type: 'bag', desc: 'Cut paper carefully', bg: 'border-rose-200 bg-white' },
+            { en: 'School Bag', th: 'กระเป๋านักเรียน', emoji: '🎒', type: 'bag', desc: 'Carry your books', bg: 'border-teal-200 bg-white' },
+            { en: 'Crayon', th: 'สีเทียน', emoji: '🖍️', type: 'bag', desc: 'Coloring pictures', bg: 'border-orange-200 bg-white' },
+
+            // สิ่งของในห้องเรียน (In the classroom)
+            { en: 'Desk', th: 'โต๊ะเรียน', emoji: '🪑', type: 'classroom', desc: 'Sit & study', bg: 'border-emerald-200 bg-white' },
+            { en: 'Globe', th: 'ลูกโลกจำลอง', emoji: '🌍', type: 'classroom', desc: 'Map of the world', bg: 'border-cyan-200 bg-white' },
+            { en: 'Clock', th: 'นาฬิกาแขวน', emoji: '🕒', type: 'classroom', desc: 'Tell the time', bg: 'border-indigo-200 bg-white' },
+            { en: 'Trash Can', th: 'ถังขยะ', emoji: '🗑️', type: 'classroom', desc: 'Keep classroom clean', bg: 'border-slate-300 bg-white' }
+        ];
+
+        const gridContainer = document.getElementById('objects-grid');
+
+        // ฟังก์ชันสร้างการ์ดคำศัพท์อุปกรณ์การเรียน
+        function renderObjectCards(filter = 'all') {
+            gridContainer.innerHTML = '';
+            const filtered = filter === 'all' 
+                ? objectsData 
+                : objectsData.filter(item => item.type === filter);
+
+            filtered.forEach(item => {
+                const badgeText = item.type === 'bag' ? 'ในกระเป๋า' : 'ในห้องเรียน';
+                const badgeColor = item.type === 'bag' ? 'bg-teal-100 text-teal-700' : 'bg-sky-100 text-sky-700';
+
+                const card = document.createElement('div');
+                card.className = `bounce-card ${item.bg} border-4 rounded-3xl p-5 shadow-md flex flex-col items-center text-center relative`;
+                card.innerHTML = `
+                    <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeColor}">${badgeText}</span>
+                    <div class="text-6xl sm:text-7xl my-3 wiggle-hover select-none cursor-pointer" onclick="speakText('${item.en}', this.parentElement)">
+                        ${item.emoji}
+                    </div>
+                    <h4 class="font-eng font-bold text-2xl text-slate-800">${item.en}</h4>
+                    <p class="text-sm font-semibold text-slate-500 mb-1">${item.th}</p>
+                    <p class="text-xs text-teal-600 italic mb-4">"${item.desc}"</p>
+                    <button onclick="speakText('${item.en}', this.parentElement)" class="w-full py-2.5 bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-2xl text-sm transition flex items-center justify-center gap-2 shadow-xs">
+                        <i class="fa-solid fa-volume-high"></i> ฟังเสียงอ่าน
+                    </button>
+                `;
+                gridContainer.appendChild(card);
+            });
+        }
+
+        // ระบบกรองประเภทอุปกรณ์การเรียน
+        function filterObjects(type, btn) {
+            document.querySelectorAll('.obj-filter-btn').forEach(b => {
+                b.classList.remove('bg-teal-500', 'text-white');
+                b.classList.add('text-slate-600');
+            });
+            btn.classList.add('bg-teal-500', 'text-white');
+            btn.classList.remove('text-slate-600');
+
+            renderObjectCards(type);
+        }
+
+        // ระบบอ่านออกเสียงภาษาอังกฤษ (Web Speech API)
+        function speakText(text, cardElement = null) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; // พูดช้าชัดเจนเหมาะกับเด็กประถม
+                window.speechSynthesis.speak(utterance);
+            }
+
+            if (cardElement) {
+                cardElement.classList.add('ring-4', 'ring-teal-400');
+                setTimeout(() => {
+                    cardElement.classList.remove('ring-4', 'ring-teal-400');
+                }, 600);
+            }
+        }
+        // 2. ระบบมินิเกม: ฟังเสียงแล้วทายภาพอุปกรณ์การเรียน (Listen & Guess)
+        const gameQuestions = [
+            { target: 'Ruler', choices: [
+                { name: 'Pencil', emoji: '✏️' },
+                { name: 'Ruler', emoji: '📏' },
+                { name: 'Book', emoji: '📘' },
+                { name: 'Scissors', emoji: '✂️' }
+            ]},
+            { target: 'School Bag', choices: [
+                { name: 'School Bag', emoji: '🎒' },
+                { name: 'Clock', emoji: '🕒' },
+                { name: 'Globe', emoji: '🌍' },
+                { name: 'Crayon', emoji: '🖍️' }
+            ]},
+            { target: 'Scissors', choices: [
+                { name: 'Pen', emoji: '🖊️' },
+                { name: 'Notebook', emoji: '📓' },
+                { name: 'Scissors', emoji: '✂️' },
+                { name: 'Desk', emoji: '🪑' }
+            ]},
+            { target: 'Book', choices: [
+                { name: 'Trash Can', emoji: '🗑️' },
+                { name: 'Book', emoji: '📘' },
+                { name: 'Ruler', emoji: '📏' },
+                { name: 'Pencil', emoji: '✏️' }
+            ]},
+            { target: 'Crayon', choices: [
+                { name: 'Globe', emoji: '🌍' },
+                { name: 'Clock', emoji: '🕒' },
+                { name: 'School Bag', emoji: '🎒' },
+                { name: 'Crayon', emoji: '🖍️' }
+            ]}
+        ];
+
+        let currentStep = 0;
+        let gameScore = 0;
+        let locked = false;
+
+        function loadGameStep() {
+            locked = false;
+            const q = gameQuestions[currentStep];
+            document.getElementById('game-step').innerText = currentStep + 1;
+            document.getElementById('game-feedback').innerText = '';
+
+            const choicesContainer = document.getElementById('game-choices');
+            choicesContainer.innerHTML = '';
+
+            q.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'bounce-card bg-slate-50 hover:bg-teal-50 border-3 border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center transition cursor-pointer';
+                btn.innerHTML = `
+                    <span class="text-5xl mb-1">${choice.emoji}</span>
+                    <span class="font-eng font-bold text-slate-600 text-sm">${choice.name}</span>
+                `;
+                btn.onclick = () => checkGameAnswer(choice.name, btn);
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        function playCurrentTargetSound() {
+            const targetWord = gameQuestions[currentStep].target;
+            speakText(targetWord);
+        }
+
+        function checkGameAnswer(selectedName, btn) {
+            if (locked) return;
+            locked = true;
+
+            const correctWord = gameQuestions[currentStep].target;
+            const feedback = document.getElementById('game-feedback');
+
+            if (selectedName === correctWord) {
+                gameScore++;
+                document.getElementById('game-score').innerText = gameScore;
+                btn.classList.remove('bg-slate-50', 'border-slate-200');
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'ring-2', 'ring-emerald-400');
+                feedback.innerHTML = '<span class="text-emerald-600">🎉 เก่งมากค่ะ! ถูกต้องจ้า</span>';
+                speakText('Great job! Well done!');
+            } else {
+                btn.classList.remove('bg-slate-50', 'border-slate-200');
+                btn.classList.add('bg-red-100', 'border-red-400');
+                feedback.innerHTML = `<span class="text-red-500">❌ ยังไม่ใช่นะ คำตอบคือ ${correctWord}</span>`;
+            }
+
+            setTimeout(() => {
+                currentStep++;
+                if (currentStep < gameQuestions.length) {
+                    loadGameStep();
+                } else {
+                    showGameEnd();
+                }
+            }, 1600);
+        }
+
+        function showGameEnd() {
+            const choicesContainer = document.getElementById('game-choices');
+            document.getElementById('game-feedback').innerText = '';
+            choicesContainer.innerHTML = `
+                <div class="col-span-2 py-4">
+                    <div class="text-6xl mb-2">🏆</div>
+                    <h4 class="font-bold text-xl text-slate-800">ยอดเยี่ยมไปเลยจ้า!</h4>
+                    <p class="text-slate-600 my-2">หนูทำได้ <strong class="text-teal-600 text-xl">${gameScore} / ${gameQuestions.length}</strong> คะแนน</p>
+                    <button onclick="resetGame()" class="mt-2 bg-teal-500 hover:bg-teal-600 text-white font-bold px-6 py-2.5 rounded-xl shadow transition">
+                        เล่นใหม่อีกครั้ง 🔄
+                    </button>
+                </div>
+            `;
+        }
+
+        function resetGame() {
+            currentStep = 0;
+            gameScore = 0;
+            document.getElementById('game-score').innerText = 0;
+            loadGameStep();
+        }
+
+        // เริ่มทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        window.onload = () => {
+            renderObjectCards('all');
+            loadGameStep();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather & Seasons - สภาพอากาศและฤดูกาล | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        eng: ['Fredoka', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* เอฟเฟกต์การ์ดเด้งดึ๋งน่ารักๆ */
+        .bounce-card {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bounce-card:hover {
+            transform: translateY(-6px) scale(1.02);
+        }
+        .bounce-card:active {
+            transform: scale(0.96);
+        }
+        /* แอนิเมชันดุ๊กดิ๊ก */
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        .wiggle-hover:hover {
+            animation: wiggle 0.5s ease-in-out infinite;
+        }
+        /* พื้นหลังลายจุดโทนส้มพาสเทลเข้ากับธีม Weather & Seasons */
+        body {
+            background-color: #FFF7ED;
+            background-image: radial-gradient(#FED7AA 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-orange-300 selection:text-slate-900">
+
+    <!-- แถบเมนูด้านบน (Navbar) -->
+    <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b-4 border-orange-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <!-- ปุ่มกลับหน้าหลัก -->
+            <a href="index.html" class="bounce-card flex items-center gap-2 bg-orange-100 hover:bg-orange-200 text-orange-800 font-bold px-4 py-2 rounded-2xl transition shadow-xs">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าหลัก</span>
+            </a>
+
+            <!-- ชื่อบทเรียนตรงกลาง -->
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🌦️</span>
+                <h1 class="font-eng font-bold text-xl sm:text-2xl text-orange-600">Unit 6: Weather & Seasons</h1>
+            </div>
+
+            <!-- ป้ายระดับชั้น -->
+            <span class="hidden sm:inline-block bg-amber-200 text-amber-800 font-bold text-xs px-3 py-1.5 rounded-full shadow-xs">
+                ระดับชั้น ป.4 - ป.6
+            </span>
+        </div>
+    </nav>
+
+    <!-- ส่วนหัวบทเรียน (Header Banner) -->
+    <header class="max-w-5xl mx-auto px-4 pt-8 pb-6">
+        <div class="bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 rounded-[2.5rem] p-6 sm:p-10 text-white shadow-xl border-4 border-white relative overflow-hidden">
+            <!-- ไอคอนตกแต่งพื้นหลัง -->
+            <div class="hidden md:block absolute -right-4 -bottom-4 text-9xl opacity-25 select-none">☀️</div>
+            
+            <div class="relative z-10 text-center sm:text-left">
+                <span class="inline-block bg-white/25 backdrop-blur-xs text-white font-bold px-4 py-1 rounded-full text-sm mb-3">
+                    🌟 สื่อการเรียนรู้วิชาภาษาอังกฤษ โดย ครูอาซียะห์ อุเซ็น
+                </span>
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold mb-2 drop-shadow-xs">
+                    Weather & Seasons! ❄️
+                </h2>
+                <p class="text-white/95 text-base sm:text-lg max-w-2xl">
+                    เรียนรู้คำศัพท์สภาพอากาศ ฤดูกาลต่างๆ การแต่งกายที่เหมาะสม และโครงสร้างประโยคถาม-ตอบเกี่ยวกับสภาพอากาศในแต่ละวัน
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ส่วนที่ 1: คลังคำศัพท์สภาพอากาศและฤดูกาล (Interactive Vocabulary Cards) -->
+    <section class="max-w-6xl mx-auto px-4 py-6">
+        <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+            <div>
+                <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="bg-orange-500 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">1</span>
+                    คำศัพท์สภาพอากาศและฤดูกาล (Weather & Seasons)
+                </h3>
+                <p class="text-slate-500 text-sm mt-1">กดปุ่ม <strong>🔊 ฟังเสียงอ่าน</strong> เพื่อฝึกออกเสียงและเรียนรู้คำศัพท์</p>
+            </div>
+
+            <!-- ตัวกรองหมวดหมู่ สภาพอากาศ / ฤดูกาล -->
+            <div class="flex bg-white p-1.5 rounded-2xl shadow-sm border-2 border-orange-100">
+                <button onclick="filterWeather('all', this)" class="ws-filter-btn px-3 sm:px-4 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-orange-500 text-white transition">ทั้งหมด (12)</button>
+                <button onclick="filterWeather('weather', this)" class="ws-filter-btn px-3 sm:px-4 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-orange-50 transition">สภาพอากาศ ☀️</button>
+                <button onclick="filterWeather('season', this)" class="ws-filter-btn px-3 sm:px-4 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-orange-50 transition">ฤดูกาล 🍂</button>
+            </div>
+        </div>
+
+        <!-- ตารางแสดงการ์ดคำศัพท์ -->
+        <div id="weather-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- การ์ดจะถูกสร้างอัตโนมัติด้วย JavaScript -->
+        </div>
+    </section>
+
+    <!-- ส่วนที่ 2: การถาม-ตอบเรื่องสภาพอากาศ (Let's Speak & Grammar Tip!) -->
+    <section class="max-w-5xl mx-auto px-4 py-8">
+        <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 border-4 border-amber-200 shadow-lg">
+            <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2 mb-2">
+                <span class="bg-amber-500 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">2</span>
+                ฝึกพูดถาม-ตอบเรื่องสภาพอากาศ (Let's Speak!)
+            </h3>
+            <p class="text-slate-500 text-sm mb-6">กดที่ปุ่มลำโพงเพื่อฟังตัวอย่างประโยคถาม-ตอบเกี่ยวกับสภาพอากาศวันนี้</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- กล่องประโยคที่ 1 -->
+                <div class="bg-orange-50 rounded-3xl p-5 border-2 border-orange-200 flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-orange-700 bg-white px-2.5 py-0.5 rounded-full">ประโยคคำถาม</span>
+                        <p class="font-eng font-bold text-lg sm:text-xl text-slate-800 mt-2">How is the weather today?</p>
+                        <p class="text-sm text-slate-600 mt-1">วันนี้สภาพอากาศเป็นอย่างไรบ้าง?</p>
+                    </div>
+                    <button onclick="speakText('How is the weather today?', this)" class="bounce-card w-12 h-12 shrink-0 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+
+                <!-- กล่องประโยคที่ 2 -->
+                <div class="bg-amber-50 rounded-3xl p-5 border-2 border-amber-200 flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-amber-700 bg-white px-2.5 py-0.5 rounded-full">ประโยคคำตอบ</span>
+                        <p class="font-eng font-bold text-lg sm:text-xl text-slate-800 mt-2">It is sunny and hot.</p>
+                        <p class="text-sm text-slate-600 mt-1">ท้องฟ้าแจ่มใสและอากาศร้อน</p>
+                    </div>
+                    <button onclick="speakText('It is sunny and hot.', this)" class="bounce-card w-12 h-12 shrink-0 bg-amber-500 hover:bg-amber-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- กล่องเกร็ดความรู้ไวยากรณ์ (Grammar Note สำหรับ ป.4-ป.6) -->
+            <div class="bg-yellow-50 rounded-2xl p-4 border-2 border-yellow-200 flex items-start gap-3">
+                <span class="text-2xl">💡</span>
+                <div class="text-sm text-slate-700">
+                    <p class="font-bold text-yellow-800 mb-1">เกร็ดความรู้การสร้างคำคุณศัพท์สภาพอากาศ:</p>
+                    <p>เรามักจะเติม <strong class="font-eng text-orange-700 bg-white px-2 py-0.5 rounded">-y</strong> ท้ายคำนามเพื่อเปลี่ยนเป็นคำบอกสภาพอากาศ เช่น คำนาม <em>sun</em> (ดวงอาทิตย์) กลายเป็น <em>sunny</em> (แดดจัด), <em>rain</em> (ฝน) กลายเป็น <em>rainy</em> (ฝนตก)</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ส่วนที่ 3: เกมฟังเสียงแล้วทายสภาพอากาศ (Listen & Guess) -->
+    <section class="max-w-4xl mx-auto px-4 py-6 mb-12">
+        <div class="bg-gradient-to-br from-orange-100 to-yellow-100 rounded-[2.5rem] p-6 sm:p-10 border-4 border-orange-300 shadow-xl text-center">
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-800 flex items-center justify-center gap-2 mb-2">
+                <span class="bg-amber-600 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">3</span>
+                แบบฝึกหัด: ฟังเสียงแล้วทายซิ! (Listen & Guess)
+            </h3>
+            <p class="text-slate-600 text-sm mb-6">กดปุ่มลำโพงสีส้มเพื่อฟังชื่อสภาพอากาศหรือฤดูกาล แล้วเลือกภาพให้ถูกต้อง</p>
+
+            <div class="bg-white rounded-3xl p-6 max-w-lg mx-auto shadow-md border-2 border-orange-200">
+                <div class="flex justify-between items-center text-sm font-bold text-slate-500 mb-4">
+                    <span>ข้อที่ <span id="game-step" class="text-orange-600">1</span> / 5</span>
+                    <span>คะแนน: <span id="game-score" class="text-amber-600 text-lg">0</span> 🌟</span>
+                </div>
+
+                <!-- ปุ่มกดฟังเสียงโจทย์ -->
+                <div class="my-4">
+                    <button onclick="playCurrentTargetSound()" class="bounce-card bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold px-8 py-4 rounded-full shadow-lg text-lg inline-flex items-center gap-3">
+                        <i class="fa-solid fa-volume-high text-2xl animate-pulse"></i>
+                        <span>กดฟังคำศัพท์สภาพอากาศ</span>
+                    </button>
+                </div>
+
+                <!-- ตัวเลือกรูปภาพ 4 ตัวเลือก -->
+                <div id="game-choices" class="grid grid-cols-2 gap-4 mt-6">
+                    <!-- ตัวเลือกจะถูกสร้างด้วย JS -->
+                </div>
+
+                <div id="game-feedback" class="mt-4 font-bold text-base h-7"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-white border-t-4 border-orange-200 py-6 px-4 text-center">
+        <p class="font-bold text-slate-700">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <div class="mt-3">
+            <a href="index.html" class="inline-flex items-center gap-2 text-sm font-bold text-orange-600 hover:underline">
+                <i class="fa-solid fa-house"></i> กลับไปหน้าหลัก English Fun Land
+            </a>
+        </div>
+    </footer>
+
+    <!-- JavaScript สำหรับหน้า Weather & Seasons -->
+    <script>
+        // 1. ฐานข้อมูลคำศัพท์สภาพอากาศและฤดูกาล 12 คำ
+        const weatherData = [
+            // สภาพอากาศ (Weather)
+            { en: 'Sunny', th: 'แดดจัด / แจ่มใส', emoji: '☀️', type: 'weather', hint: 'Hot & Bright', bg: 'border-yellow-200 bg-white' },
+            { en: 'Rainy', th: 'ฝนตก', emoji: '🌧️', type: 'weather', hint: 'Bring an umbrella!', bg: 'border-sky-200 bg-white' },
+            { en: 'Cloudy', th: 'มีเมฆมาก', emoji: '☁️', type: 'weather', hint: 'Gray sky', bg: 'border-slate-200 bg-white' },
+            { en: 'Windy', th: 'ลมแรง', emoji: '🌬️', type: 'weather', hint: 'Blowing wind', bg: 'border-teal-200 bg-white' },
+            { en: 'Snowy', th: 'หิมะตก', emoji: '❄️', type: 'weather', hint: 'Cold & White', bg: 'border-blue-200 bg-white' },
+            { en: 'Stormy', th: 'มีพายุ', emoji: '⛈️', type: 'weather', hint: 'Thunder & Lightning', bg: 'border-indigo-200 bg-white' },
+
+            // ฤดูกาล (Seasons)
+            { en: 'Summer', th: 'ฤดูร้อน', emoji: '🌴', type: 'season', hint: 'Very hot season', bg: 'border-orange-200 bg-white' },
+            { en: 'Winter', th: 'ฤดูหนาว', emoji: '⛄', type: 'season', hint: 'Cold season', bg: 'border-cyan-200 bg-white' },
+            { en: 'Spring', th: 'ฤดูใบไม้ผลิ', emoji: '🌸', type: 'season', hint: 'Flowers blooming', bg: 'border-pink-200 bg-white' },
+            { en: 'Autumn', th: 'ฤดูใบไม้ร่วง', emoji: '🍂', type: 'season', hint: 'Falling leaves', bg: 'border-amber-200 bg-white' },
+            { en: 'Rainbow', th: 'สายรุ้ง', emoji: '🌈', type: 'weather', hint: 'After the rain', bg: 'border-purple-200 bg-white' },
+            { en: 'Hot', th: 'อากาศร้อน', emoji: '🔥', type: 'weather', hint: 'High temperature', bg: 'border-rose-200 bg-white' }
+        ];
+
+        const gridContainer = document.getElementById('weather-grid');
+
+        // ฟังก์ชันสร้างการ์ดคำศัพท์
+        function renderWeatherCards(filter = 'all') {
+            gridContainer.innerHTML = '';
+            const filtered = filter === 'all' 
+                ? weatherData 
+                : weatherData.filter(item => item.type === filter);
+
+            filtered.forEach(item => {
+                const badgeText = item.type === 'weather' ? 'สภาพอากาศ' : 'ฤดูกาล';
+                const badgeColor = item.type === 'weather' ? 'bg-amber-100 text-amber-700' : 'bg-orange-100 text-orange-700';
+
+                const card = document.createElement('div');
+                card.className = `bounce-card ${item.bg} border-4 rounded-3xl p-5 shadow-md flex flex-col items-center text-center relative`;
+                card.innerHTML = `
+                    <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeColor}">${badgeText}</span>
+                    <div class="text-6xl sm:text-7xl my-3 wiggle-hover select-none cursor-pointer" onclick="speakText('${item.en}', this.parentElement)">
+                        ${item.emoji}
+                    </div>
+                    <h4 class="font-eng font-bold text-xl sm:text-2xl text-slate-800">${item.en}</h4>
+                    <p class="text-sm font-semibold text-slate-500 mb-1">${item.th}</p>
+                    <p class="text-xs text-orange-600 font-semibold mb-4">💡 ${item.hint}</p>
+                    <button onclick="speakText('${item.en}', this.parentElement)" class="w-full py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-2xl text-sm transition flex items-center justify-center gap-2 shadow-xs">
+                        <i class="fa-solid fa-volume-high"></i> ฟังเสียงอ่าน
+                    </button>
+                `;
+                gridContainer.appendChild(card);
+            });
+        }
+
+        // ระบบกรองหมวดหมู่
+        function filterWeather(type, btn) {
+            document.querySelectorAll('.ws-filter-btn').forEach(b => {
+                b.classList.remove('bg-orange-500', 'text-white');
+                b.classList.add('text-slate-600');
+            });
+            btn.classList.add('bg-orange-500', 'text-white');
+            btn.classList.remove('text-slate-600');
+
+            renderWeatherCards(type);
+        }
+
+        // ระบบอ่านออกเสียงภาษาอังกฤษ (Web Speech API)
+        function speakText(text, cardElement = null) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; // พูดช้าชัดเจนเหมาะกับนักเรียนประถม
+                window.speechSynthesis.speak(utterance);
+            }
+
+            if (cardElement) {
+                cardElement.classList.add('ring-4', 'ring-orange-400');
+                setTimeout(() => {
+                    cardElement.classList.remove('ring-4', 'ring-orange-400');
+                }, 600);
+            }
+        }
+
+        // 2. ระบบมินิเกม: ฟังเสียงแล้วทายภาพสภาพอากาศ (Listen & Guess)
+        const gameQuestions = [
+            { target: 'Rainy', choices: [
+                { name: 'Sunny', emoji: '☀️' },
+                { name: 'Rainy', emoji: '🌧️' },
+                { name: 'Cloudy', emoji: '☁️' },
+                { name: 'Windy', emoji: '🌬️' }
+            ]},
+            { target: 'Winter', choices: [
+                { name: 'Summer', emoji: '🌴' },
+                { name: 'Winter', emoji: '⛄' },
+                { name: 'Spring', emoji: '🌸' },
+                { name: 'Autumn', emoji: '🍂' }
+            ]},
+            { target: 'Snowy', choices: [
+                { name: 'Stormy', emoji: '⛈️' },
+                { name: 'Snowy', emoji: '❄️' },
+                { name: 'Sunny', emoji: '☀️' },
+                { name: 'Rainy', emoji: '🌧️' }
+            ]},
+            { target: 'Rainbow', choices: [
+                { name: 'Rainbow', emoji: '🌈' },
+                { name: 'Cloudy', emoji: '☁️' },
+                { name: 'Hot', emoji: '🔥' },
+                { name: 'Windy', emoji: '🌬️' }
+            ]},
+            { target: 'Summer', choices: [
+                { name: 'Winter', emoji: '⛄' },
+                { name: 'Autumn', emoji: '🍂' },
+                { name: 'Summer', emoji: '🌴' },
+                { name: 'Spring', emoji: '🌸' }
+            ]}
+        ];
+
+        let currentStep = 0;
+        let gameScore = 0;
+        let locked = false;
+
+        function loadGameStep() {
+            locked = false;
+            const q = gameQuestions[currentStep];
+            document.getElementById('game-step').innerText = currentStep + 1;
+            document.getElementById('game-feedback').innerText = '';
+
+            const choicesContainer = document.getElementById('game-choices');
+            choicesContainer.innerHTML = '';
+
+            q.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'bounce-card bg-slate-50 hover:bg-orange-50 border-3 border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center transition cursor-pointer';
+                btn.innerHTML = `
+                    <span class="text-5xl mb-1">${choice.emoji}</span>
+                    <span class="font-eng font-bold text-slate-600 text-sm">${choice.name}</span>
+                `;
+                btn.onclick = () => checkGameAnswer(choice.name, btn);
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        function playCurrentTargetSound() {
+            const targetWord = gameQuestions[currentStep].target;
+            speakText(targetWord);
+        }
+
+        function checkGameAnswer(selectedName, btn) {
+            if (locked) return;
+            locked = true;
+
+            const correctWord = gameQuestions[currentStep].target;
+            const feedback = document.getElementById('game-feedback');
+
+            if (selectedName === correctWord) {
+                gameScore++;
+                document.getElementById('game-score').innerText = gameScore;
+                btn.classList.remove('bg-slate-50', 'border-slate-200');
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'ring-2', 'ring-emerald-400');
+                feedback.innerHTML = '<span class="text-emerald-600">🎉 เก่งมากค่ะ! ถูกต้องจ้า</span>';
+                speakText('Wonderful! Good job!');
+            } else {
+                btn.classList.remove('bg-slate-50', 'border-slate-200');
+                btn.classList.add('bg-red-100', 'border-red-400');
+                feedback.innerHTML = `<span class="text-red-500">❌ ยังไม่ใช่นะ คำตอบคือ ${correctWord}</span>`;
+            }
+
+            setTimeout(() => {
+                currentStep++;
+                if (currentStep < gameQuestions.length) {
+                    loadGameStep();
+                } else {
+                    showGameEnd();
+                }
+            }, 1600);
+        }
+
+        function showGameEnd() {
+            const choicesContainer = document.getElementById('game-choices');
+            document.getElementById('game-feedback').innerText = '';
+            choicesContainer.innerHTML = `
+                <div class="col-span-2 py-4">
+                    <div class="text-6xl mb-2">🏆</div>
+                    <h4 class="font-bold text-xl text-slate-800">ยอดเยี่ยมไปเลยจ้า!</h4>
+                    <p class="text-slate-600 my-2">หนูทำได้ <strong class="text-orange-600 text-xl">${gameScore} / ${gameQuestions.length}</strong> คะแนน</p>
+                    <button onclick="resetGame()" class="mt-2 bg-orange-500 hover:bg-orange-600 text-white font-bold px-6 py-2.5 rounded-xl shadow transition">
+                        เล่นใหม่อีกครั้ง 🔄
+                    </button>
+                </div>
+            `;
+        }
+
+        function resetGame() {
+            currentStep = 0;
+            gameScore = 0;
+            document.getElementById('game-score').innerText = 0;
+            loadGameStep();
+        }
+
+        // เริ่มทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        window.onload = () => {
+            renderWeatherCards('all');
+            loadGameStep();
+        };
+    </script>
+</body>
+</html>

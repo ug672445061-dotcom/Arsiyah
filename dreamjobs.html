@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Jobs - อาชีพในฝัน | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        eng: ['Fredoka', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* เอฟเฟกต์การ์ดเด้งดึ๋งน่ารักๆ */
+        .bounce-card {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bounce-card:hover {
+            transform: translateY(-6px) scale(1.02);
+        }
+        .bounce-card:active {
+            transform: scale(0.96);
+        }
+        /* แอนิเมชันดุ๊กดิ๊ก */
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+        .wiggle-hover:hover {
+            animation: wiggle 0.5s ease-in-out infinite;
+        }
+        /* พื้นหลังลายจุดโทนม่วงพาสเทลเข้ากับธีม Dream Jobs */
+        body {
+            background-color: #FAF5FF;
+            background-image: radial-gradient(#E9D5FF 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-purple-300 selection:text-slate-900">
+
+    <!-- แถบเมนูด้านบน (Navbar) -->
+    <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b-4 border-purple-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+            <!-- ปุ่มกลับหน้าหลัก -->
+            <a href="index.html" class="bounce-card flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold px-4 py-2 rounded-2xl transition shadow-xs">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าหลัก</span>
+            </a>
+
+            <!-- ชื่อบทเรียนตรงกลาง -->
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">👩‍⚕️</span>
+                <h1 class="font-eng font-bold text-xl sm:text-2xl text-purple-600">Unit 5: Dream Jobs</h1>
+            </div>
+
+            <!-- ป้ายระดับชั้น -->
+            <span class="hidden sm:inline-block bg-fuchsia-200 text-fuchsia-800 font-bold text-xs px-3 py-1.5 rounded-full shadow-xs">
+                ระดับชั้น ป.4 - ป.6
+            </span>
+        </div>
+    </nav>
+
+    <!-- ส่วนหัวบทเรียน (Header Banner) -->
+    <header class="max-w-5xl mx-auto px-4 pt-8 pb-6">
+        <div class="bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 rounded-[2.5rem] p-6 sm:p-10 text-white shadow-xl border-4 border-white relative overflow-hidden">
+            <!-- ไอคอนตกแต่งพื้นหลัง -->
+            <div class="hidden md:block absolute -right-4 -bottom-4 text-9xl opacity-25 select-none">🚀</div>
+            
+            <div class="relative z-10 text-center sm:text-left">
+                <span class="inline-block bg-white/25 backdrop-blur-xs text-white font-bold px-4 py-1 rounded-full text-sm mb-3">
+                    🌟 สื่อการเรียนรู้วิชาภาษาอังกฤษ โดย ครูอาซียะห์ อุเซ็น
+                </span>
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold mb-2 drop-shadow-xs">
+                    My Dream Jobs! ✨
+                </h2>
+                <p class="text-white/95 text-base sm:text-lg max-w-2xl">
+                    เรียนรู้คำศัพท์อาชีพต่างๆ สถานที่ทำงาน และโครงสร้างประโยคถาม-ตอบเกี่ยวกับอาชีพในฝันของนักเรียน
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ส่วนที่ 1: คลังคำศัพท์อาชีพ (Interactive Vocabulary Cards) -->
+    <section class="max-w-6xl mx-auto px-4 py-6">
+        <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+            <div>
+                <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="bg-purple-500 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">1</span>
+                    คำศัพท์อาชีพน่ารู้ (Occupations)
+                </h3>
+                <p class="text-slate-500 text-sm mt-1">กดปุ่ม <strong>🔊 ฟังเสียงอ่าน</strong> เพื่อฝึกออกเสียงและเรียนรู้สถานที่ทำงาน</p>
+            </div>
+
+            <!-- ตัวกรองประเภทสายอาชีพ -->
+            <div class="flex bg-white p-1.5 rounded-2xl shadow-sm border-2 border-purple-100">
+                <button onclick="filterJobs('all', this)" class="job-filter-btn px-3 sm:px-4 py-1.5 rounded-xl font-bold text-xs sm:text-sm bg-purple-500 text-white transition">ทั้งหมด (12)</button>
+                <button onclick="filterJobs('service', this)" class="job-filter-btn px-3 sm:px-4 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-purple-50 transition">ช่วยเหลือสังคม 🩺</button>
+                <button onclick="filterJobs('creative', this)" class="job-filter-btn px-3 sm:px-4 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-600 hover:bg-purple-50 transition">สร้างสรรค์และอื่นๆ 🎨</button>
+            </div>
+        </div>
+
+        <!-- ตารางแสดงการ์ดอาชีพ -->
+        <div id="jobs-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- การ์ดจะถูกสร้างอัตโนมัติด้วย JavaScript -->
+        </div>
+    </section>
+
+    <!-- ส่วนที่ 2: การถาม-ตอบเรื่องอาชีพในฝัน (Let's Speak & Grammar Tip!) -->
+    <section class="max-w-5xl mx-auto px-4 py-8">
+        <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 border-4 border-fuchsia-200 shadow-lg">
+            <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2 mb-2">
+                <span class="bg-fuchsia-500 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">2</span>
+                ฝึกพูดถาม-ตอบเรื่องอาชีพในฝัน (Let's Speak!)
+            </h3>
+            <p class="text-slate-500 text-sm mb-6">กดที่ปุ่มลำโพงเพื่อฟังตัวอย่างประโยคถาม-ตอบเกี่ยวกับอาชีพที่อยากเป็นในอนาคต</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <!-- กล่องประโยคที่ 1 -->
+                <div class="bg-purple-50 rounded-3xl p-5 border-2 border-purple-200 flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-purple-700 bg-white px-2.5 py-0.5 rounded-full">ประโยคคำถาม</span>
+                        <p class="font-eng font-bold text-lg sm:text-xl text-slate-800 mt-2">What do you want to be?</p>
+                        <p class="text-sm text-slate-600 mt-1">โตขึ้นเธออยากเป็นอะไร?</p>
+                    </div>
+                    <button onclick="speakText('What do you want to be?', this)" class="bounce-card w-12 h-12 shrink-0 bg-purple-500 hover:bg-purple-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+
+                <!-- กล่องประโยคที่ 2 -->
+                <div class="bg-pink-50 rounded-3xl p-5 border-2 border-pink-200 flex items-center justify-between gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-pink-700 bg-white px-2.5 py-0.5 rounded-full">ประโยคคำตอบ</span>
+                        <p class="font-eng font-bold text-lg sm:text-xl text-slate-800 mt-2">I want to be a doctor.</p>
+                        <p class="text-sm text-slate-600 mt-1">ฉันอยากเป็นคุณหมอ</p>
+                    </div>
+                    <button onclick="speakText('I want to be a doctor.', this)" class="bounce-card w-12 h-12 shrink-0 bg-pink-500 hover:bg-pink-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- กล่องเกร็ดความรู้ไวยากรณ์ (Grammar Note สำหรับ ป.4-ป.6) -->
+            <div class="bg-amber-50 rounded-2xl p-4 border-2 border-amber-200 flex items-start gap-3">
+                <span class="text-2xl">💡</span>
+                <div class="text-sm text-slate-700">
+                    <p class="font-bold text-amber-800 mb-1">เกร็ดความรู้การใช้ Article (a / an) นำหน้าอาชีพ:</p>
+                    <p>เมื่อพูดถึงอาชีพ 1 อาชีพ ต้องมี <strong class="font-eng text-purple-700 bg-white px-2 py-0.5 rounded">a</strong> หรือ <strong class="font-eng text-purple-700 bg-white px-2 py-0.5 rounded">an</strong> นำหน้าเสมอ เช่น <em>a teacher</em>, <em>a chef</em> และใช้ <strong>an</strong> กับคำที่ขึ้นต้นด้วยเสียงสระ (a, e, i, o, u) เช่น <em>an astronaut</em>, <em>an artist</em></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ส่วนที่ 3: เกมฟังเสียงแล้วทายอาชีพ (Listen & Guess) -->
+    <section class="max-w-4xl mx-auto px-4 py-6 mb-12">
+        <div class="bg-gradient-to-br from-purple-100 to-pink-100 rounded-[2.5rem] p-6 sm:p-10 border-4 border-purple-300 shadow-xl text-center">
+            <h3 class="text-2xl sm:text-3xl font-bold text-slate-800 flex items-center justify-center gap-2 mb-2">
+                <span class="bg-purple-600 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">3</span>
+                แบบฝึกหัด: ฟังเสียงแล้วทายซิ! (Listen & Guess)
+            </h3>
+            <p class="text-slate-600 text-sm mb-6">กดปุ่มลำโพงสีม่วงเพื่อฟังชื่ออาชีพ แล้วเลือกภาพให้ถูกต้อง</p>
+
+            <div class="bg-white rounded-3xl p-6 max-w-lg mx-auto shadow-md border-2 border-purple-200">
+                <div class="flex justify-between items-center text-sm font-bold text-slate-500 mb-4">
+                    <span>ข้อที่ <span id="game-step" class="text-purple-600">1</span> / 5</span>
+                    <span>คะแนน: <span id="game-score" class="text-fuchsia-600 text-lg">0</span> 🌟</span>
+                </div>
+
+                <!-- ปุ่มกดฟังเสียงโจทย์ -->
+                <div class="my-4">
+                    <button onclick="playCurrentTargetSound()" class="bounce-card bg-gradient-to-r from-purple-500 to-fuchsia-500 text-white font-bold px-8 py-4 rounded-full shadow-lg text-lg inline-flex items-center gap-3">
+                        <i class="fa-solid fa-volume-high text-2xl animate-pulse"></i>
+                        <span>กดฟังชื่ออาชีพ</span>
+                    </button>
+                </div>
+
+                <!-- ตัวเลือกรูปภาพ 4 ตัวเลือก -->
+                <div id="game-choices" class="grid grid-cols-2 gap-4 mt-6">
+                    <!-- ตัวเลือกจะถูกสร้างด้วย JS -->
+                </div>
+
+                <div id="game-feedback" class="mt-4 font-bold text-base h-7"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-white border-t-4 border-purple-200 py-6 px-4 text-center">
+        <p class="font-bold text-slate-700">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <div class="mt-3">
+            <a href="index.html" class="inline-flex items-center gap-2 text-sm font-bold text-purple-600 hover:underline">
+                <i class="fa-solid fa-house"></i> กลับไปหน้าหลัก English Fun Land
+            </a>
+        </div>
+    </footer>
+
+    <!-- JavaScript สำหรับหน้า Dream Jobs -->
+    <script>
+        // 1. ฐานข้อมูลคำศัพท์อาชีพ 12 อาชีพ
+        const jobsData = [
+            // สายช่วยเหลือสังคมและบริการสาธารณะ (Service)
+            { en: 'Doctor', th: 'คุณหมอ / แพทย์', emoji: '👩‍⚕️', category: 'service', workplace: 'Hospital (โรงพยาบาล)', bg: 'border-rose-200 bg-white' },
+            { en: 'Nurse', th: 'พยาบาล', emoji: '🩺', category: 'service', workplace: 'Hospital (โรงพยาบาล)', bg: 'border-pink-200 bg-white' },
+            { en: 'Teacher', th: 'คุณครู', emoji: '👩‍🏫', category: 'service', workplace: 'School (โรงเรียน)', bg: 'border-sky-200 bg-white' },
+            { en: 'Police Officer', th: 'ตำรวจ', emoji: '👮', category: 'service', workplace: 'Police Station (สถานีตำรวจ)', bg: 'border-blue-200 bg-white' },
+            { en: 'Firefighter', th: 'นักดับเพลิง', emoji: '🧑‍🚒', category: 'service', workplace: 'Fire Station (สถานีดับเพลิง)', bg: 'border-red-200 bg-white' },
+            { en: 'Pilot', th: 'นักบิน', emoji: '👨‍✈️', category: 'service', workplace: 'Airport / Airplane (สนามบิน)', bg: 'border-indigo-200 bg-white' },
+
+            // สายสร้างสรรค์ อาหาร และอาชีพอื่นๆ (Creative & Others)
+            { en: 'Chef', th: 'เชฟ / พ่อครัว', emoji: '👩‍🍳', category: 'creative', workplace: 'Restaurant (ร้านอาหาร)', bg: 'border-amber-200 bg-white' },
+            { en: 'Artist', th: 'จิตรกร / ศิลปิน', emoji: '👩‍🎨', category: 'creative', workplace: 'Art Studio (ห้องศิลปะ)', bg: 'border-purple-200 bg-white' },
+            { en: 'Singer', th: 'นักร้อง', emoji: '👩‍🎤', category: 'creative', workplace: 'Concert Stage (เวทีคอนเสิร์ต)', bg: 'border-fuchsia-200 bg-white' },
+            { en: 'Astronaut', th: 'นักบินอวกาศ', emoji: '👩‍🚀', category: 'creative', workplace: 'Space Station (สถานีอวกาศ)', bg: 'border-violet-200 bg-white' },
+            { en: 'Farmer', th: 'ชาวนา / เกษตรกร', emoji: '👩‍🌾', category: 'creative', workplace: 'Farm (ฟาร์ม / ไร่นา)', bg: 'border-emerald-200 bg-white' },
+            { en: 'Engineer', th: 'วิศวกร', emoji: '👷', category: 'creative', workplace: 'Construction Site (ไซต์งาน)', bg: 'border-orange-200 bg-white' }
+        ];
+
+        const gridContainer = document.getElementById('jobs-grid');
+
+        // ฟังก์ชันสร้างการ์ดคำศัพท์อาชีพ
+        function renderJobCards(filter = 'all') {
+            gridContainer.innerHTML = '';
+            const filtered = filter === 'all' 
+                ? jobsData 
+                : jobsData.filter(item => item.category === filter);
+
+            filtered.forEach(job => {
+                const badgeText = job.category === 'service' ? 'บริการสังคม' : 'สร้างสรรค์/อื่นๆ';
+                const badgeColor = job.category === 'service' ? 'bg-sky-100 text-sky-700' : 'bg-purple-100 text-purple-700';
+
+                const card = document.createElement('div');
+                card.className = `bounce-card ${job.bg} border-4 rounded-3xl p-5 shadow-md flex flex-col items-center text-center relative`;
+                card.innerHTML = `
+                    <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeColor}">${badgeText}</span>
+                    <div class="text-6xl sm:text-7xl my-3 wiggle-hover select-none cursor-pointer" onclick="speakText('${job.en}', this.parentElement)">
+                        ${job.emoji}
+                    </div>
+                    <h4 class="font-eng font-bold text-xl sm:text-2xl text-slate-800">${job.en}</h4>
+                    <p class="text-sm font-semibold text-slate-500 mb-1">${job.th}</p>
+                    <p class="text-xs text-purple-600 font-medium mb-4">📍 ${job.workplace}</p>
+                    <button onclick="speakText('${job.en}', this.parentElement)" class="w-full py-2.5 bg-purple-500 hover:bg-purple-600 text-white font-bold rounded-2xl text-sm transition flex items-center justify-center gap-2 shadow-xs">
+                        <i class="fa-solid fa-volume-high"></i> ฟังเสียงอ่าน
+                    </button>
+                `;
+                gridContainer.appendChild(card);
+            });
+        }
+
+        // ระบบกรองสายอาชีพ
+        function filterJobs(category, btn) {
+            document.querySelectorAll('.job-filter-btn').forEach(b => {
+                b.classList.remove('bg-purple-500', 'text-white');
+                b.classList.add('text-slate-600');
+            });
+            btn.classList.add('bg-purple-500', 'text-white');
+            btn.classList.remove('text-slate-600');
+
+            renderJobCards(category);
+        }
+
+        // ระบบอ่านออกเสียงภาษาอังกฤษ (Web Speech API)
+        function speakText(text, cardElement = null) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; // พูดช้าชัดเจนเหมาะกับนักเรียนประถม
+                window.speechSynthesis.speak(utterance);
+            }
+
+            if (cardElement) {
+                cardElement.classList.add('ring-4', 'ring-purple-400');
+                setTimeout(() => {
+                    cardElement.classList.remove('ring-4', 'ring-purple-400');
+                }, 600);
+            }
+        }
+
+        // 2. ระบบมินิเกม: ฟังเสียงแล้วทายอาชีพ (Listen & Guess)
+        const gameQuestions = [
+            { target: 'Astronaut', choices: [
+                { name: 'Doctor', emoji: '👩‍⚕️' },
+                { name: 'Astronaut', emoji: '👩‍🚀' },
+                { name: 'Chef', emoji: '👩‍🍳' },
+                { name: 'Farmer', emoji: '👩‍🌾' }
+            ]},
+            { target: 'Firefighter', choices: [
+                { name: 'Firefighter', emoji: '🧑‍🚒' },
+                { name: 'Pilot', emoji: '👨‍✈️' },
+                { name: 'Teacher', emoji: '👩‍🏫' },
+                { name: 'Singer', emoji: '👩‍🎤' }
+            ]},
+            { target: 'Chef', choices: [
+                { name: 'Police Officer', emoji: '👮' },
+                { name: 'Artist', emoji: '👩‍🎨' },
+                { name: 'Chef', emoji: '👩‍🍳' },
+                { name: 'Engineer', emoji: '👷' }
+            ]},
+            { target: 'Police Officer', choices: [
+                { name: 'Nurse', emoji: '🩺' },
+                { name: 'Police Officer', emoji: '👮' },
+                { name: 'Farmer', emoji: '👩‍🌾' },
+                { name: 'Doctor', emoji: '👩‍⚕️' }
+            ]},
+            { target: 'Teacher', choices: [
+                { name: 'Pilot', emoji: '👨‍✈️' },
+                { name: 'Artist', emoji: '👩‍🎨' },
+                { name: 'Astronaut', emoji: '👩‍🚀' },
+                { name: 'Teacher', emoji: '👩‍🏫' }
+            ]}
+        ];
+
+        let currentStep = 0;
+        let gameScore = 0;
+        let locked = false;
+
+        function loadGameStep() {
+            locked = false;
+            const q = gameQuestions[currentStep];
+            document.getElementById('game-step').innerText = currentStep + 1;
+            document.getElementById('game-feedback').innerText = '';
+
+            const choicesContainer = document.getElementById('game-choices');
+            choicesContainer.innerHTML = '';
+
+            q.choices.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'bounce-card bg-slate-50 hover:bg-purple-50 border-3 border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center transition cursor-pointer';
+                btn.innerHTML = `
+                    <span class="text-5xl mb-1">${choice.emoji}</span>
+                    <span class="font-eng font-bold text-slate-600 text-sm">${choice.name}</span>
+                `;
+                btn.onclick = () => checkGameAnswer(choice.name, btn);
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        function playCurrentTargetSound() {
+            const targetWord = gameQuestions[currentStep].target;
+            speakText(targetWord);
+        }
+
+        function checkGameAnswer(selectedName, btn) {
+            if (locked) return;
+            locked = true;
+
+            const correctWord = gameQuestions[currentStep].target;
+            const feedback = document.getElementById('game-feedback');
+
+            if (selectedName === correctWord) {
+                gameScore++;
+                document.getElementById('game-score').innerText = gameScore;
+                btn.classList.remove('bg-slate-50', 'border-slate-200');
+                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'ring-2', 'ring-emerald-400');
+                feedback.innerHTML = '<span class="text-emerald-600">🎉 เก่งมากค่ะ! ถูกต้องจ้า</span>';
+                speakText('Fantastic! Well done!');
+            } else {
+                btn.classList.remove('bg-slate-50', 'border-slate-200');
+                btn.classList.add('bg-red-100', 'border-red-400');
+                feedback.innerHTML = `<span class="text-red-500">❌ ยังไม่ใช่นะ คำตอบคือ ${correctWord}</span>`;
+            }
+
+            setTimeout(() => {
+                currentStep++;
+                if (currentStep < gameQuestions.length) {
+                    loadGameStep();
+                } else {
+                    showGameEnd();
+                }
+            }, 1600);
+        }
+
+        function showGameEnd() {
+            const choicesContainer = document.getElementById('game-choices');
+            document.getElementById('game-feedback').innerText = '';
+            choicesContainer.innerHTML = `
+                <div class="col-span-2 py-4">
+                    <div class="text-6xl mb-2">🏆</div>
+                    <h4 class="font-bold text-xl text-slate-800">ยอดเยี่ยมไปเลยจ้า!</h4>
+                    <p class="text-slate-600 my-2">หนูทำได้ <strong class="text-purple-600 text-xl">${gameScore} / ${gameQuestions.length}</strong> คะแนน</p>
+                    <button onclick="resetGame()" class="mt-2 bg-purple-500 hover:bg-purple-600 text-white font-bold px-6 py-2.5 rounded-xl shadow transition">
+                        เล่นใหม่อีกครั้ง 🔄
+                    </button>
+                </div>
+            `;
+        }
+
+        function resetGame() {
+            currentStep = 0;
+            gameScore = 0;
+            document.getElementById('game-score').innerText = 0;
+            loadGameStep();
+        }
+
+        // เริ่มทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        window.onload = () => {
+            renderJobCards('all');
+            loadGameStep();
+        };
+    </script>
+</body>
+</html>
