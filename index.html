@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English Fun Land - สื่อการสอนภาษาอังกฤษ ป.1-ป.6 โดย ครูอาซียะห์ อุเซ็น</title>
+    <title>English Fun Land - สื่อการสอนภาษาอังกฤษ ป.1-ป.3 โดย ครูอาซียะห์ อุเซ็น</title>
     <!-- โหลด Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
@@ -12,22 +12,24 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Prompt', 'sans-serif'],
-                        eng: ['Fredoka', 'sans-serif'],
-                    },
-                    colors: {
-                        pastelYellow: '#FEF08A',
-                        pastelBlue: '#BAE6FD',
-                        pastelPink: '#FBCFE8',
-                        pastelGreen: '#BBF7D0',
-                        pastelPurple: '#E9D5FF',
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Prompt', 'sans-serif'],
+                            eng: ['Fredoka', 'sans-serif'],
+                        },
+                        colors: {
+                            pastelYellow: '#FEF08A',
+                            pastelBlue: '#BAE6FD',
+                            pastelPink: '#FBCFE8',
+                            pastelGreen: '#BBF7D0',
+                            pastelPurple: '#E9D5FF',
+                        }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
@@ -52,10 +54,10 @@
         .floating-delay {
             animation: float 3.5s ease-in-out 1.5s infinite;
         }
-        /* พื้นหลังลายจุดน่ารัก (เข้มขึ้นจากเดิมนิดนึง) */
+        /* พื้นหลังลายจุดน่ารัก (ปรับให้อ่อนลงจากเดิมนิดนึง) */
         body {
-            background-color: #DCEEFB;
-            background-image: radial-gradient(#7DD3FC 2px, transparent 2px);
+            background-color: #E4F2FD;
+            background-image: radial-gradient(#93C5FD 2px, transparent 2px);
             background-size: 32px 32px;
         }
     </style>
@@ -79,15 +81,15 @@
             <!-- ปุ่มเมนูลัด -->
             <div class="hidden md:flex items-center gap-2">
                 <a href="#lessons" class="px-4 py-2 rounded-full font-semibold text-sky-800 hover:bg-sky-200/70 transition">📚 บทเรียน</a>
-                <a href="#flashcards" class="px-4 py-2 rounded-full font-semibold text-pink-700 hover:bg-pink-200/70 transition">🔊 ฝึกออกเสียง</a>
-                <a href="" class="px-4 py-2 rounded-full font-semibold text-emerald-800 hover:bg-emerald-200/70 transition">เกม</a>
-                <a href="profile.html" class="px-4 py-2 rounded-full font-semibold text-emerald-800 hover:bg-emerald-200/70 transition">profile</a>
+                <a href="worksheet.html" class="px-4 py-2 rounded-full font-semibold text-emerald-800 hover:bg-emerald-200/70 transition">📝 ใบงาน</a>
+                <a href="list-game.html" class="px-4 py-2 rounded-full font-semibold text-amber-800 hover:bg-amber-200/70 transition">🎮 เกม</a>
+                <a href="profile.html" class="px-4 py-2 rounded-full font-semibold text-pink-700 hover:bg-pink-200/70 transition">👩‍🏫 โปรไฟล์</a>
             </div>
         </div>
     </nav>
 
     <!-- ส่วนต้อนรับ (Hero Section) -->
-    <header class="relative overflow-hidden pt-10 pb-16 px-4">
+    <header class="relative overflow-hidden pt-10 pb-12 px-4">
         <!-- ของตกแต่งลอยไปมา -->
         <div class="hidden sm:block absolute top-10 left-10 text-5xl text-yellow-400 floating opacity-85">⭐</div>
         <div class="hidden sm:block absolute bottom-10 right-12 text-5xl text-sky-400 floating-delay opacity-85">☁️</div>
@@ -105,20 +107,23 @@
             </p>
             
             <!-- ปุ่มกดเริ่มต้น -->
-            <div class="flex flex-wrap justify-center gap-4">
-                <a href="#lessons" class="bounce-card bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-3.5 rounded-2xl shadow-lg shadow-sky-300/60 flex items-center gap-2 text-lg">
+            <div class="flex flex-wrap justify-center gap-3 sm:gap-4">
+                <a href="#lessons" class="bounce-card bg-sky-500 hover:bg-sky-600 text-white font-bold px-5 sm:px-6 py-3.5 rounded-2xl shadow-lg shadow-sky-300/60 flex items-center gap-2 text-base sm:text-lg">
                     <i class="fa-solid fa-book-open"></i> เลือกบทเรียนเลย!
                 </a>
-                <a href="list-game.html" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-6 py-3.5 rounded-2xl shadow-lg shadow-amber-300/60 flex items-center gap-2 text-lg">
+                <a href="list-game.html" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-5 sm:px-6 py-3.5 rounded-2xl shadow-lg shadow-amber-300/60 flex items-center gap-2 text-base sm:text-lg">
                     <i class="fa-solid fa-gamepad"></i> เล่นเกมทายคำศัพท์
+                </a>
+                <a href="worksheet.html" class="bounce-card bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 sm:px-6 py-3.5 rounded-2xl shadow-lg shadow-emerald-300/60 flex items-center gap-2 text-base sm:text-lg">
+                    <i class="fa-solid fa-file-lines"></i> ใบงาน
                 </a>
             </div>
         </div>
     </header>
 
     <!-- ส่วนที่ 1: เลือกหมวดหมู่สื่อการสอน (Learning Topics) -->
-    <section id="lessons" class="max-w-6xl mx-auto px-4 py-8">
-        <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+    <section id="lessons" class="max-w-6xl mx-auto px-4 py-6">
+        <div class="flex flex-col sm:flex-row justify-between items-center mb-5 gap-4">
             <div class="text-center sm:text-left">
                 <h3 class="text-2xl sm:text-3xl font-bold text-slate-800 flex items-center justify-center sm:justify-start gap-2">
                     <span class="bg-amber-300 w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-sm">🎒</span>
@@ -129,9 +134,8 @@
             
             <!-- ปุ่มกรองระดับชั้น -->
             <div class="flex bg-white p-1.5 rounded-2xl shadow-sm border-2 border-sky-100">
-                <button onclick="filterGrade('all', this)" class="grade-btn active px-4 py-1.5 rounded-xl font-bold text-sm bg-sky-500 text-white transition">ทั้งหมด</button>
-                <button onclick="filterGrade('junior', this)" class="grade-btn px-4 py-1.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-sky-50 transition">ป.1 - ป.3</button>
-                <button onclick="filterGrade('senior', this)" class="grade-btn px-4 py-1.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-sky-50 transition"></button>
+                <button onclick="filterGrade('all', this)" class="grade-btn active px-4 py-1.5 rounded-xl font-bold text-sm bg-sky-600 text-white transition cursor-pointer">ทั้งหมด</button>
+                <button onclick="filterGrade('junior', this)" class="grade-btn px-4 py-1.5 rounded-xl font-bold text-sm text-slate-700 hover:bg-sky-50 transition cursor-pointer">ป.1 - ป.3</button>
             </div>
         </div>
 
@@ -234,21 +238,6 @@
                 </a>
             </div>
 
-            <!-- การ์ดที่ 7 -->
-            <div class="lesson-card bounce-card bg-white rounded-3xl p-6 border-4 border-teal-200 shadow-md flex flex-col justify-between" data-grade="junior">
-                <div>
-                    <div class="flex justify-between items-start mb-4">
-                        <span class="bg-teal-200 text-teal-800 text-xs font-bold px-3 py-1 rounded-full">ป.1 - ป.3</span>
-                        <span class="text-4xl">🎒</span>
-                    </div>
-                    <h4 class="font-eng text-2xl font-bold text-slate-800 mb-1">School Objects</h4>
-                    <p class="text-sm font-semibold text-teal-600 mb-3">อุปกรณ์การเรียน</p>
-                    <p class="text-slate-600 text-sm mb-6">คำศัพท์สิ่งของในห้องเรียนและกระเป๋านักเรียน เช่น Pencil, Book, Ruler, Bag</p>
-                </div>
-                <a href="schoolobjects.html" class="w-full py-3 bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-play"></i> เปิดสื่อการสอน
-                </a>
-            </div>
         </div>
     </section>
 
@@ -264,10 +253,10 @@
         </div>
     </footer>
 
-    <!-- หน้าต่างป๊อปอัปแสดงรายละเอียดสื่อ (Modal แทนการใช้ alert) -->
+    <!-- หน้าต่างป๊อปอัปแสดงรายละเอียดสื่อ (Modal) -->
     <div id="media-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 border-4 border-sky-300 shadow-2xl transform transition-all text-center relative">
-            <button onclick="closeMediaModal()" class="absolute top-4 right-4 w-9 h-9 bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-red-500 rounded-full flex items-center justify-center font-bold transition">
+            <button onclick="closeMediaModal()" class="absolute top-4 right-4 w-9 h-9 bg-slate-100 hover:bg-red-100 text-slate-500 hover:text-red-500 rounded-full flex items-center justify-center font-bold transition cursor-pointer">
                 ✕
             </button>
             <div id="modal-icon" class="text-6xl mb-4">🦁</div>
@@ -284,7 +273,7 @@
             </div>
 
             <div class="flex gap-3">
-                <button onclick="closeMediaModal()" class="flex-1 py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl shadow transition">
+                <button onclick="closeMediaModal()" class="flex-1 py-3 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl shadow transition cursor-pointer">
                     เริ่มเรียนเลย! 🚀
                 </button>
             </div>
@@ -293,85 +282,59 @@
 
     <!-- JavaScript สำหรับลูกเล่นต่างๆ -->
     <script>
-        // 1. ข้อมูลบัตรคำศัพท์พูดได้ (Flashcards)
-        const flashcardsData = [
-            { word: 'Cat', th: 'แมว', emoji: '🐱', color: 'border-pink-300 bg-pink-100/80' },
-            { word: 'Dog', th: 'สุนัข', emoji: '🐶', color: 'border-amber-300 bg-amber-100/80' },
-            { word: 'Apple', th: 'แอปเปิล', emoji: '🍎', color: 'border-red-300 bg-red-100/80' },
-            { word: 'Sun', th: 'พระอาทิตย์', emoji: '☀️', color: 'border-yellow-300 bg-yellow-100/80' },
-            { word: 'Fish', th: 'ปลา', emoji: '🐠', color: 'border-sky-300 bg-sky-100/80' },
-            { word: 'Star', th: 'ดาว', emoji: '⭐', color: 'border-purple-300 bg-purple-100/80' }
-        ];
-
-        const flashcardContainer = document.getElementById('flashcard-container');
-        
-        if (flashcardContainer) {
-            flashcardsData.forEach(item => {
-                const card = document.createElement('button');
-                card.className = `bounce-card ${item.color} border-4 rounded-3xl p-4 flex flex-col items-center justify-center shadow-sm cursor-pointer focus:outline-none`;
-                card.innerHTML = `
-                    <span class="text-5xl mb-2">${item.emoji}</span>
-                    <span class="font-eng font-bold text-xl text-slate-800">${item.word}</span>
-                    <span class="text-xs text-slate-600 font-medium">${item.th}</span>
-                    <span class="mt-2 text-xs bg-white/90 px-2.5 py-0.5 rounded-full text-sky-700 font-bold shadow-xs">
-                        <i class="fa-solid fa-volume-high"></i> ฟังเสียง
-                    </span>
-                `;
-                card.onclick = () => speakWord(item.word, card);
-                flashcardContainer.appendChild(card);
-            });
-        }
-
-        // ฟังก์ชันอ่านออกเสียงภาษาอังกฤษ (Web Speech API)
-        function speakWord(text, element) {
-            try {
-                if ('speechSynthesis' in window) {
-                    window.speechSynthesis.cancel();
-                    const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'en-US';
-                    utterance.rate = 0.85;
-                    window.speechSynthesis.speak(utterance);
-                }
-            } catch (err) {
-                console.warn('Speech synthesis error:', err);
-            }
-            if (element) {
-                element.classList.add('ring-4', 'ring-amber-400');
-                setTimeout(() => {
-                    element.classList.remove('ring-4', 'ring-amber-400');
-                }, 600);
-            }
-        }
-
-        // 2. ระบบกรองระดับชั้นเรียน
+        /**
+         * กรองการ์ดบทเรียนตามระดับชั้น
+         * @param {string} grade - ระดับชั้น ('all', 'junior', 'senior')
+         * @param {HTMLElement} btn - ปุ่มที่ถูกคลิก
+         */
         function filterGrade(grade, btn) {
-            document.querySelectorAll('.grade-btn').forEach(b => {
-                b.classList.remove('bg-sky-600', 'text-white');
-                b.classList.add('text-slate-700');
-            });
-            btn.classList.add('bg-sky-600', 'text-white');
-            btn.classList.remove('text-slate-700');
+            try {
+                document.querySelectorAll('.grade-btn').forEach(b => {
+                    b.classList.remove('bg-sky-600', 'text-white');
+                    b.classList.add('text-slate-700');
+                });
+                btn.classList.add('bg-sky-600', 'text-white');
+                btn.classList.remove('text-slate-700');
 
-            const cards = document.querySelectorAll('.lesson-card');
-            cards.forEach(card => {
-                if (grade === 'all' || card.dataset.grade === grade) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
+                const cards = document.querySelectorAll('.lesson-card');
+                cards.forEach(card => {
+                    if (grade === 'all' || card.dataset.grade === grade) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาดในการกรองระดับชั้น:', error);
+            }
         }
 
-        // 3. ระบบหน้าต่างป๊อปอัป (Modal)
+        /**
+         * เปิดหน้าต่างป๊อปอัปแสดงรายละเอียดสื่อ
+         * @param {string} title - ชื่อหัวข้อ
+         * @param {string} icon - ไอคอน
+         * @param {string} desc - รายละเอียด
+         */
         function openMediaModal(title, icon, desc) {
-            document.getElementById('modal-title').innerText = title;
-            document.getElementById('modal-icon').innerText = icon;
-            document.getElementById('modal-desc').innerText = desc;
-            document.getElementById('media-modal').classList.remove('hidden');
+            try {
+                document.getElementById('modal-title').innerText = title;
+                document.getElementById('modal-icon').innerText = icon;
+                document.getElementById('modal-desc').innerText = desc;
+                document.getElementById('media-modal').classList.remove('hidden');
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาดในการเปิดป๊อปอัป:', error);
+            }
         }
 
+        /**
+         * ปิดหน้าต่างป๊อปอัป
+         */
         function closeMediaModal() {
-            document.getElementById('media-modal').classList.add('hidden');
+            try {
+                document.getElementById('media-modal').classList.add('hidden');
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาดในการปิดป๊อปอัป:', error);
+            }
         }
     </script>
 </body>

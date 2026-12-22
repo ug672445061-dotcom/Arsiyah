@@ -34,7 +34,15 @@
         .bounce-card:active {
             transform: scale(0.96);
         }
-        /* แอนิเมชันหมุนเบาๆ */
+        /* แอนิเมชันลอยเบาๆ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+        /* แอนิเมชันหมุนดุ๊กดิ๊กเมื่อชี้ */
         @keyframes spinSlow {
             0%, 100% { transform: rotate(-6deg) scale(1.05); }
             50% { transform: rotate(6deg) scale(1.05); }
@@ -42,7 +50,7 @@
         .wiggle-hover:hover {
             animation: spinSlow 0.6s ease-in-out infinite;
         }
-        /* พื้นหลังลายจุดโทนฟ้าพาสเทลเข้ากับธีม Colors & Shapes */
+        /* พื้นหลังลายจุดแบบเดียวกับเรื่องสัตว์และผลไม้ (ปรับเป็นโทนฟ้าอ่อนละมุน) */
         body {
             background-color: #F0F9FF;
             background-image: radial-gradient(#BAE6FD 2.5px, transparent 2.5px);
@@ -50,10 +58,10 @@
         }
     </style>
 </head>
-<body class="text-slate-700 antialiased selection:bg-sky-300 selection:text-slate-900">
+<body class="text-slate-700 antialiased selection:bg-sky-300 selection:text-slate-900 min-h-screen flex flex-col">
 
     <!-- แถบเมนูด้านบน (Navbar) -->
-    <nav class="bg-white/90 backdrop-blur-md sticky top-0 z-50 border-b-4 border-sky-200 shadow-sm">
+    <nav class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b-4 border-sky-200 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
             <!-- ปุ่มกลับหน้าหลัก -->
             <a href="index.html" class="bounce-card flex items-center gap-2 bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold px-4 py-2 rounded-2xl transition shadow-xs">
@@ -63,134 +71,215 @@
 
             <!-- ชื่อบทเรียนตรงกลาง -->
             <div class="flex items-center gap-2">
-                <span class="text-2xl">🎨</span>
+                <span class="text-2xl floating">🎨</span>
                 <h1 class="font-eng font-bold text-xl sm:text-2xl text-sky-600">Unit 3: Colors & Shapes</h1>
             </div>
 
             <!-- ป้ายระดับชั้น -->
-            <span class="hidden sm:inline-block bg-purple-200 text-purple-800 font-bold text-xs px-3 py-1.5 rounded-full shadow-xs">
-                ระดับชั้น ป.1 - ป.3
+            <span class="hidden sm:inline-block bg-purple-100 text-purple-700 font-bold text-xs px-3.5 py-1.5 rounded-full shadow-xs">
+                ป.1 - ป.3 • ครูอาซียะห์ อุเซ็น
             </span>
         </div>
     </nav>
 
-    <!-- ส่วนหัวบทเรียน (Header Banner) -->
-    <header class="max-w-5xl mx-auto px-4 pt-8 pb-6">
-        <div class="bg-gradient-to-r from-sky-400 via-indigo-400 to-purple-400 rounded-[2.5rem] p-6 sm:p-10 text-white shadow-xl border-4 border-white relative overflow-hidden">
+    <!-- ส่วนหัวบทเรียนแบบกล่องการ์ดสดใส -->
+    <header class="max-w-6xl mx-auto w-full px-4 pt-8 pb-4">
+        <div class="bg-gradient-to-r from-sky-400 via-violet-400 to-fuchsia-400 rounded-[2.5rem] p-6 sm:p-10 text-white shadow-xl border-4 border-white relative overflow-hidden">
             <!-- ไอคอนตกแต่งพื้นหลัง -->
-            <div class="hidden md:block absolute -right-4 -bottom-4 text-9xl opacity-25 select-none">🌈</div>
+            <div class="hidden md:flex items-center gap-3 absolute right-8 top-1/2 -translate-y-1/2 text-7xl opacity-95 select-none">
+                <span class="floating">🎨</span>
+                <span class="wiggle-hover">✨</span>
+            </div>
             
-            <div class="relative z-10 text-center sm:text-left">
-                <span class="inline-block bg-white/25 backdrop-blur-xs text-white font-bold px-4 py-1 rounded-full text-sm mb-3">
+            <div class="relative z-10 text-center md:text-left max-w-2xl">
+                <span class="inline-block bg-white/25 backdrop-blur-xs text-white font-bold px-4 py-1 rounded-full text-xs sm:text-sm mb-3">
                     🌟 สื่อการเรียนรู้วิชาภาษาอังกฤษ โดย ครูอาซียะห์ อุเซ็น
                 </span>
                 <h2 class="font-eng text-3xl sm:text-5xl font-bold mb-2 drop-shadow-xs">
-                    Colors & Shapes! 🔷
+                    Colors & Shapes! 🎨
                 </h2>
-                <p class="text-white/95 text-base sm:text-lg max-w-2xl">
-                    มาเรียนรู้คำศัพท์สีสันสดใสและรูปทรงเรขาคณิตพื้นฐาน ฝึกฟังเสียงอ่านออกเสียง แต่งประโยคง่ายๆ และเล่นเกมทายคำศัพท์กันเลยจ้า!
+                <p class="text-white/95 text-base sm:text-lg leading-relaxed">
+                    มาเรียนรู้คำศัพท์สีสันสดใสและรูปทรงเรขาคณิตพื้นฐาน ฝึกฟังเสียงอ่านออกเสียง และฝึกพูดประโยคถาม-ตอบง่ายๆ กันเลยนะคะ
                 </p>
             </div>
         </div>
     </header>
 
-    <!-- ส่วนที่ 1: คลังคำศัพท์สีสันและรูปทรง (Interactive Vocabulary Cards) -->
-    <section class="max-w-6xl mx-auto px-4 py-6">
-        <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+    <!-- ส่วนมาตรฐานการเรียนรู้ ตัวชี้วัด และจุดประสงค์การเรียนรู้ (ก่อนเข้าสู่บทเรียนคำศัพท์) -->
+    <section class="max-w-6xl mx-auto w-full px-4 py-4">
+        <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 border-4 border-sky-200 shadow-lg">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="bg-indigo-400 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-xs">
+                        <i class="fa-solid fa-bullseye"></i>
+                    </span>
+                    มาตรฐาน ตัวชี้วัด และจุดประสงค์การเรียนรู้
+                </h3>
+                <span class="self-start sm:self-auto bg-sky-50 text-sky-700 font-bold text-xs px-3.5 py-1.5 rounded-full border border-sky-200">
+                    หลักสูตรแกนกลางฯ (ป.1 - ป.3)
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- กล่องมาตรฐานการเรียนรู้และตัวชี้วัด -->
+                <div class="bg-sky-50/70 rounded-3xl p-5 border-2 border-sky-200">
+                    <h4 class="font-bold text-sky-800 text-base sm:text-lg mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open"></i> สาระที่ 1 : ภาษาเพื่อการสื่อสาร
+                    </h4>
+                    <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+                        <div>
+                            <p class="font-bold text-slate-800">• มาตรฐาน ต 1.1 เข้าใจและตีความเรื่องที่ฟังและอ่านจากสื่อประเภทต่างๆ และแสดงความคิดเห็นอย่างมีเหตุผล</p>
+                            <ul class="mt-1.5 ml-4 space-y-1.5 text-slate-600 list-disc">
+                                <li><strong class="text-sky-700">ต 1.1 ป.1/2 :</strong> ระบุตัวอักษรและเสียง อ่านออกเสียง และสะกดคำง่ายๆ ถูกต้องตามหลักการอ่าน</li>
+                                <li><strong class="text-sky-700">ต 1.1 ป.2/2 :</strong> ระบุตัวอักษรและเสียง อ่านออกเสียงคำ สะกดคำ และอ่านประโยคง่ายๆ ถูกต้องตามหลักการอ่าน</li>
+                                <li><strong class="text-sky-700">ต 1.1 ป.3/2 :</strong> อ่านออกเสียงคำ สะกดคำ อ่านกลุ่มคำ ประโยค และบทพูดเข้าจังหวะ (chant) ง่ายๆ ถูกต้องตามหลักการอ่าน</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-bold text-slate-800">• มาตรฐาน ต 1.2 มีทักษะการสื่อสารทางภาษาในการแลกเปลี่ยนข้อมูลข่าวสาร แสดงความรู้สึกและความคิดเห็นอย่างมีประสิทธิภาพ</p>
+                            <ul class="mt-1.5 ml-4 space-y-1 text-slate-600 list-disc">
+                                <li><strong class="text-sky-700">ต 1.2 ป.1/1 - ป.3/1 :</strong> พูดโต้ตอบด้วยคำสั้นๆ ง่ายๆ ในการสื่อสารระหว่างบุคคลตามแบบที่ฟัง</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- กล่องจุดประสงค์การเรียนรู้ -->
+                <div class="bg-purple-50/70 rounded-3xl p-5 border-2 border-purple-200 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-purple-800 text-base sm:text-lg mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-star"></i> จุดประสงค์การเรียนรู้
+                        </h4>
+                        <ol class="space-y-3 text-sm text-slate-700 leading-relaxed">
+                            <li class="flex items-start gap-2.5 bg-white/80 p-3 rounded-2xl border border-purple-100">
+                                <span class="bg-purple-500 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs mt-0.5">1</span>
+                                <span>นักเรียนสามารถระบุความหมายของคำศัพท์เกี่ยวกับสีและรูปทรงได้</span>
+                            </li>
+                            <li class="flex items-start gap-2.5 bg-white/80 p-3 rounded-2xl border border-purple-100">
+                                <span class="bg-purple-500 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs mt-0.5">2</span>
+                                <span>นักเรียนสามารถออกเสียงคำศัพท์และพูดประโยคถาม-ตอบสั้นๆ เกี่ยวกับสีและรูปทรงตามโครงสร้างได้ถูกต้อง</span>
+                            </li>
+                            <li class="flex items-start gap-2.5 bg-white/80 p-3 rounded-2xl border border-purple-100">
+                                <span class="bg-purple-500 text-white font-bold w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs mt-0.5">3</span>
+                                <span>นักเรียนมีความสนใจ ใฝ่เรียนรู้ และกล้าแสดงออกในการฝึกฟังและฝึกพูดภาษาอังกฤษ</span>
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ส่วนที่ 1: คลังคำศัพท์สีสัน (8 คำแรก) -->
+    <section class="max-w-6xl mx-auto w-full px-4 py-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
             <div>
                 <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                    <span class="bg-sky-500 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">1</span>
-                    คำศัพท์สีสันและรูปทรง (Vocabulary)
+                    <span class="bg-sky-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-xs">1</span>
+                    คำศัพท์หมวดสีสัน (Colors)
                 </h3>
-                <p class="text-slate-500 text-sm mt-1">กดปุ่ม <strong>🔊 ฟังเสียงอ่าน</strong> เพื่อฝึกออกเสียงตามนะคะ</p>
+                <p class="text-slate-500 text-sm mt-1">กดปุ่ม <strong class="text-sky-600">ฟังเสียงอ่าน</strong> เพื่อฝึกออกเสียงชื่อสีทั้ง 8 สีได้เลยนะคะ</p>
             </div>
-
-            <!-- ตัวกรองหมวดหมู่ สี / รูปทรง -->
-            <div class="flex bg-white p-1.5 rounded-2xl shadow-sm border-2 border-sky-100">
-                <button onclick="filterItems('all', this)" class="cs-filter-btn px-4 py-1.5 rounded-xl font-bold text-sm bg-sky-500 text-white transition">ทั้งหมด (12)</button>
-                <button onclick="filterItems('color', this)" class="cs-filter-btn px-4 py-1.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-sky-50 transition">สีสัน 🎨</button>
-                <button onclick="filterItems('shape', this)" class="cs-filter-btn px-4 py-1.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-sky-50 transition">รูปทรง 🔺</button>
-            </div>
+            <span class="self-start sm:self-auto bg-sky-100 text-sky-700 font-bold text-xs px-3.5 py-1.5 rounded-full">
+                🎨 8 คำศัพท์สีสัน
+            </span>
         </div>
 
-        <!-- ตารางแสดงการ์ดคำศัพท์ -->
-        <div id="cs-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-            <!-- การ์ดจะถูกสร้างอัตโนมัติด้วย JavaScript -->
+        <!-- ตารางการ์ดสี 8 คำ (4 คอลัมน์ x 2 แถว บนจอใหญ่) -->
+        <div id="colors-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- สร้างด้วย JavaScript -->
         </div>
     </section>
 
-    <!-- ส่วนที่ 2: ประโยคน่ารู้ (Let's Speak!) -->
-    <section class="max-w-5xl mx-auto px-4 py-8">
+    <!-- ส่วนที่ 2: คลังคำศัพท์รูปทรง (8 คำด้านล่าง) -->
+    <section class="max-w-6xl mx-auto w-full px-4 py-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div>
+                <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                    <span class="bg-purple-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-xs">2</span>
+                    คำศัพท์หมวดรูปทรง (Shapes)
+                </h3>
+                <p class="text-slate-500 text-sm mt-1">กดปุ่ม <strong class="text-purple-600">ฟังเสียงอ่าน</strong> เพื่อฝึกออกเสียงชื่อรูปทรงทั้ง 8 รูปทรงได้เลยนะคะ</p>
+            </div>
+            <span class="self-start sm:self-auto bg-purple-100 text-purple-700 font-bold text-xs px-3.5 py-1.5 rounded-full">
+                🔷 8 คำศัพท์รูปทรง
+            </span>
+        </div>
+
+        <!-- ตารางการ์ดรูปทรง 8 คำ (4 คอลัมน์ x 2 แถว บนจอใหญ่) -->
+        <div id="shapes-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+            <!-- สร้างด้วย JavaScript -->
+        </div>
+    </section>
+
+    <!-- ส่วนที่ 3: ประโยคน่ารู้ (Let's Speak!) -->
+    <section class="max-w-6xl mx-auto w-full px-4 py-6 mb-10">
         <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 border-4 border-purple-200 shadow-lg">
-            <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2 mb-2">
-                <span class="bg-purple-500 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">2</span>
-                ฝึกพูดประโยคง่ายๆ (Let's Speak!)
-            </h3>
-            <p class="text-slate-500 text-sm mb-6">ลองกดที่รูปลำโพงเพื่อฟังตัวอย่างการถาม-ตอบเกี่ยวกับสีและรูปทรง</p>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- กล่องประโยคที่ 1 -->
-                <div class="bg-sky-50 rounded-3xl p-5 border-2 border-sky-200 flex items-center justify-between gap-4">
-                    <div>
-                        <span class="text-xs font-bold text-sky-700 bg-white px-2.5 py-0.5 rounded-full">ถาม-ตอบเรื่องสี</span>
-                        <p class="font-eng font-bold text-xl text-slate-800 mt-2">What color is it? - It is blue.</p>
-                        <p class="text-sm text-slate-600 mt-1">นี่คือสีอะไร? - มันคือสีฟ้า</p>
-                    </div>
-                    <button onclick="speakText('What color is it? It is blue.', this)" class="bounce-card w-12 h-12 shrink-0 bg-sky-500 hover:bg-sky-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
-                        <i class="fa-solid fa-volume-high"></i>
-                    </button>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <span class="bg-purple-500 text-white w-10 h-10 rounded-xl flex items-center justify-center text-lg shadow-xs">3</span>
+                        ฝึกพูดประโยคง่ายๆ (Let's Speak!)
+                    </h3>
+                    <p class="text-slate-500 text-sm mt-1">กดปุ่มลำโพงเพื่อฟังตัวอย่างประโยคถาม-ตอบเรื่องสีและเรื่องรูปทรง</p>
                 </div>
-
-                <!-- กล่องประโยคที่ 2 -->
-                <div class="bg-purple-50 rounded-3xl p-5 border-2 border-purple-200 flex items-center justify-between gap-4">
-                    <div>
-                        <span class="text-xs font-bold text-purple-600 bg-white px-2.5 py-0.5 rounded-full">ถาม-ตอบเรื่องรูปทรง</span>
-                        <p class="font-eng font-bold text-xl text-slate-800 mt-2">It is a yellow star.</p>
-                        <p class="text-sm text-slate-600 mt-1">มันคือรูปดาวสีเหลือง 1 ดวง</p>
-                    </div>
-                    <button onclick="speakText('It is a yellow star.', this)" class="bounce-card w-12 h-12 shrink-0 bg-purple-500 hover:bg-purple-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md">
-                        <i class="fa-solid fa-volume-high"></i>
-                    </button>
-                </div>
+                <span class="self-start sm:self-auto bg-indigo-100 text-indigo-700 font-bold text-xs px-3.5 py-1.5 rounded-full">
+                    💬 Let's Speak
+                </span>
             </div>
-        </div>
-    </section>
 
-    <!-- ส่วนที่ 3: เกมฟังเสียงแล้วทายภาพสีและรูปทรง (Listen & Guess) -->
-    <section class="max-w-4xl mx-auto px-4 py-6 mb-12">
-        <div class="bg-gradient-to-br from-sky-100 to-purple-100 rounded-[2.5rem] p-6 sm:p-10 border-4 border-sky-300 shadow-xl text-center">
-            <h3 class="text-2xl sm:text-3xl font-bold text-slate-800 flex items-center justify-center gap-2 mb-2">
-                <span class="bg-indigo-500 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg shadow-xs">3</span>
-                แบบฝึกหัด: ฟังเสียงแล้วทายซิ! (Listen & Guess)
-            </h3>
-            <p class="text-slate-600 text-sm mb-6">กดปุ่มลำโพงสีฟ้าเพื่อฟังคำศัพท์ แล้วจิ้มเลือกภาพสีหรือรูปทรงให้ถูกต้อง</p>
-
-            <div class="bg-white rounded-3xl p-6 max-w-lg mx-auto shadow-md border-2 border-sky-200">
-                <div class="flex justify-between items-center text-sm font-bold text-slate-500 mb-4">
-                    <span>ข้อที่ <span id="game-step" class="text-sky-600">1</span> / 5</span>
-                    <span>คะแนน: <span id="game-score" class="text-purple-600 text-lg">0</span> 🌟</span>
-                </div>
-
-                <!-- ปุ่มกดฟังเสียงโจทย์ -->
-                <div class="my-4">
-                    <button onclick="playCurrentTargetSound()" class="bounce-card bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-bold px-8 py-4 rounded-full shadow-lg text-lg inline-flex items-center gap-3">
-                        <i class="fa-solid fa-volume-high text-2xl animate-pulse"></i>
-                        <span>กดฟังคำศัพท์</span>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- ชุดประโยคที่ 1 (เรื่องสี) -->
+                <div class="bg-sky-50 rounded-3xl p-5 border-2 border-sky-200 flex items-center justify-between gap-4 shadow-xs">
+                    <div>
+                        <span class="text-xs font-bold text-sky-700 bg-white px-3 py-1 rounded-full border border-sky-100">คำถามเรื่องสี</span>
+                        <p class="font-eng font-bold text-xl text-slate-800 mt-2.5">What color is it?</p>
+                        <p class="text-sm text-slate-600 mt-1">นี่คือสีอะไร?</p>
+                    </div>
+                    <button onclick="speakText('What color is it?', this)" class="bounce-card w-12 h-12 shrink-0 bg-sky-500 hover:bg-sky-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md cursor-pointer" aria-label="ฟังเสียง What color is it?">
+                        <i class="fa-solid fa-volume-high"></i>
                     </button>
                 </div>
 
-                <!-- ตัวเลือกรูปภาพ 4 ตัวเลือก -->
-                <div id="game-choices" class="grid grid-cols-2 gap-4 mt-6">
-                    <!-- ตัวเลือกจะถูกสร้างด้วย JS -->
+                <div class="bg-sky-50/70 rounded-3xl p-5 border-2 border-sky-200 flex items-center justify-between gap-4 shadow-xs">
+                    <div>
+                        <span class="text-xs font-bold text-sky-700 bg-white px-3 py-1 rounded-full border border-sky-100">คำตอบเรื่องสี</span>
+                        <p class="font-eng font-bold text-xl text-slate-800 mt-2.5">It is blue.</p>
+                        <p class="text-sm text-slate-600 mt-1">มันคือสีฟ้า</p>
+                    </div>
+                    <button onclick="speakText('It is blue.', this)" class="bounce-card w-12 h-12 shrink-0 bg-sky-500 hover:bg-sky-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md cursor-pointer" aria-label="ฟังเสียง It is blue.">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
                 </div>
 
-                <div id="game-feedback" class="mt-4 font-bold text-base h-7"></div>
+                <!-- ชุดประโยคที่ 2 (เรื่องรูปทรง) -->
+                <div class="bg-purple-50 rounded-3xl p-5 border-2 border-purple-200 flex items-center justify-between gap-4 shadow-xs">
+                    <div>
+                        <span class="text-xs font-bold text-purple-700 bg-white px-3 py-1 rounded-full border border-purple-100">คำถามเรื่องรูปทรง</span>
+                        <p class="font-eng font-bold text-xl text-slate-800 mt-2.5">What shape is it?</p>
+                        <p class="text-sm text-slate-600 mt-1">นี่คือรูปทรงอะไร?</p>
+                    </div>
+                    <button onclick="speakText('What shape is it?', this)" class="bounce-card w-12 h-12 shrink-0 bg-purple-500 hover:bg-purple-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md cursor-pointer" aria-label="ฟังเสียง What shape is it?">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+
+                <div class="bg-purple-50/70 rounded-3xl p-5 border-2 border-purple-200 flex items-center justify-between gap-4 shadow-xs">
+                    <div>
+                        <span class="text-xs font-bold text-purple-700 bg-white px-3 py-1 rounded-full border border-purple-100">คำตอบเรื่องรูปทรง</span>
+                        <p class="font-eng font-bold text-xl text-slate-800 mt-2.5">It is a star.</p>
+                        <p class="text-sm text-slate-600 mt-1">มันคือรูปดาว 1 ดวง</p>
+                    </div>
+                    <button onclick="speakText('It is a star.', this)" class="bounce-card w-12 h-12 shrink-0 bg-purple-500 hover:bg-purple-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-md cursor-pointer" aria-label="ฟังเสียง It is a star.">
+                        <i class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </section>
 
     <!-- ส่วนท้ายเว็บ (Footer) -->
-    <footer class="bg-white border-t-4 border-sky-200 py-6 px-4 text-center">
+    <footer class="bg-white border-t-4 border-sky-200 py-6 px-4 text-center mt-auto">
         <p class="font-bold text-slate-700">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
         <div class="mt-3">
             <a href="index.html" class="inline-flex items-center gap-2 text-sm font-bold text-sky-600 hover:underline">
@@ -201,222 +290,355 @@
 
     <!-- JavaScript สำหรับหน้า Colors & Shapes -->
     <script>
-        // 1. ฐานข้อมูลคำศัพท์สีและรูปทรง 12 คำ (ใช้ Inline SVG เพื่อให้ภาพสีและรูปทรงคมชัดเหมือนกันทุกอุปกรณ์)
-        const csData = [
-            // หมวดสี (Colors)
-            { 
-                en: 'Red', th: 'สีแดง', type: 'color', desc: 'Bright Red', bg: 'border-red-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><circle cx="50" cy="50" r="40" fill="#EF4444" stroke="#B91C1C" stroke-width="4"/><ellipse cx="36" cy="34" rx="10" ry="6" transform="rotate(-30 36 34)" fill="#FCA5A5" opacity="0.7"/></svg>`
+        // 1. ฐานข้อมูลคำศัพท์สีสัน 8 คำ (ภาพพู่กันป้ายสีมีมิติและประกายวิ้งๆ น่าเรียนขึ้น)
+        const colorsData = [
+            {
+                en: 'Red', th: 'สีแดง', desc: 'Bright & Cheerful',
+                border: 'border-rose-300', badge: 'bg-rose-100 text-rose-700', btn: 'bg-rose-500 hover:bg-rose-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <defs>
+                        <linearGradient id="paintRed" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FF6B8B"/>
+                            <stop offset="100%" stop-color="#E11D48"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- รอยป้ายสีน่ารัก -->
+                    <path d="M22 66 C18 44, 40 24, 66 26 C88 28, 100 46, 94 66 C89 83, 66 90, 44 86 C28 83, 24 75, 22 66 Z" fill="url(#paintRed)"/>
+                    <circle cx="96" cy="76" r="6" fill="#FB7185"/>
+                    <circle cx="24" cy="84" r="4" fill="#FDA4AF"/>
+                    <!-- ประกายวิ้ง -->
+                    <path d="M78 36 L80 41 L85 43 L80 45 L78 50 L76 45 L71 43 L76 41 Z" fill="#FFF1F2"/>
+                    <!-- พู่กันจิ๋ว -->
+                    <g transform="rotate(-28 72 68)">
+                        <rect x="64" y="64" width="12" height="32" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                        <rect x="63" y="60" width="14" height="7" rx="2" fill="#CBD5E1"/>
+                        <path d="M63 60 C63 48, 77 48, 77 60 Z" fill="#BE123C"/>
+                    </g>
+                </svg>`
             },
-            { 
-                en: 'Blue', th: 'สีฟ้า / สีน้ำเงิน', type: 'color', desc: 'Sky Blue', bg: 'border-sky-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><circle cx="50" cy="50" r="40" fill="#3B82F6" stroke="#1D4ED8" stroke-width="4"/><ellipse cx="36" cy="34" rx="10" ry="6" transform="rotate(-30 36 34)" fill="#93C5FD" opacity="0.7"/></svg>`
+            {
+                en: 'Blue', th: 'สีฟ้า / น้ำเงิน', desc: 'Cool & Sky',
+                border: 'border-sky-300', badge: 'bg-sky-100 text-sky-700', btn: 'bg-sky-500 hover:bg-sky-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <defs>
+                        <linearGradient id="paintBlue" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#7DD3FC"/>
+                            <stop offset="100%" stop-color="#0284C7"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 66 C18 44, 40 24, 66 26 C88 28, 100 46, 94 66 C89 83, 66 90, 44 86 C28 83, 24 75, 22 66 Z" fill="url(#paintBlue)"/>
+                    <circle cx="95" cy="75" r="6" fill="#38BDF8"/>
+                    <circle cx="25" cy="83" r="4" fill="#BAE6FD"/>
+                    <path d="M78 36 L80 41 L85 43 L80 45 L78 50 L76 45 L71 43 L76 41 Z" fill="#F0F9FF"/>
+                    <g transform="rotate(-28 72 68)">
+                        <rect x="64" y="64" width="12" height="32" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                        <rect x="63" y="60" width="14" height="7" rx="2" fill="#CBD5E1"/>
+                        <path d="M63 60 C63 48, 77 48, 77 60 Z" fill="#0369A1"/>
+                    </g>
+                </svg>`
             },
-            { 
-                en: 'Yellow', th: 'สีเหลือง', type: 'color', desc: 'Sunny Yellow', bg: 'border-yellow-300 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><circle cx="50" cy="50" r="40" fill="#FACC15" stroke="#CA8A04" stroke-width="4"/><ellipse cx="36" cy="34" rx="10" ry="6" transform="rotate(-30 36 34)" fill="#FEF08A" opacity="0.8"/></svg>`
+            {
+                en: 'Yellow', th: 'สีเหลือง', desc: 'Sunny & Bright',
+                border: 'border-amber-300', badge: 'bg-amber-100 text-amber-800', btn: 'bg-amber-400 hover:bg-amber-500 text-slate-900',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <defs>
+                        <linearGradient id="paintYellow" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FEF08A"/>
+                            <stop offset="100%" stop-color="#EAB308"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 66 C18 44, 40 24, 66 26 C88 28, 100 46, 94 66 C89 83, 66 90, 44 86 C28 83, 24 75, 22 66 Z" fill="url(#paintYellow)"/>
+                    <circle cx="95" cy="75" r="6" fill="#FACC15"/>
+                    <circle cx="25" cy="83" r="4" fill="#FEF9C3"/>
+                    <path d="M78 36 L80 41 L85 43 L80 45 L78 50 L76 45 L71 43 L76 41 Z" fill="#FFFFFF"/>
+                    <g transform="rotate(-28 72 68)">
+                        <rect x="64" y="64" width="12" height="32" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                        <rect x="63" y="60" width="14" height="7" rx="2" fill="#CBD5E1"/>
+                        <path d="M63 60 C63 48, 77 48, 77 60 Z" fill="#CA8A04"/>
+                    </g>
+                </svg>`
             },
-            { 
-                en: 'Green', th: 'สีเขียว', type: 'color', desc: 'Leaf Green', bg: 'border-emerald-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><circle cx="50" cy="50" r="40" fill="#22C55E" stroke="#15803D" stroke-width="4"/><ellipse cx="36" cy="34" rx="10" ry="6" transform="rotate(-30 36 34)" fill="#86EFAC" opacity="0.7"/></svg>`
+            {
+                en: 'Green', th: 'สีเขียว', desc: 'Fresh Nature',
+                border: 'border-emerald-300', badge: 'bg-emerald-100 text-emerald-700', btn: 'bg-emerald-500 hover:bg-emerald-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <defs>
+                        <linearGradient id="paintGreen" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#6EE7B7"/>
+                            <stop offset="100%" stop-color="#10B981"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 66 C18 44, 40 24, 66 26 C88 28, 100 46, 94 66 C89 83, 66 90, 44 86 C28 83, 24 75, 22 66 Z" fill="url(#paintGreen)"/>
+                    <circle cx="95" cy="75" r="6" fill="#34D399"/>
+                    <circle cx="25" cy="83" r="4" fill="#A7F3D0"/>
+                    <path d="M78 36 L80 41 L85 43 L80 45 L78 50 L76 45 L71 43 L76 41 Z" fill="#ECFDF5"/>
+                    <g transform="rotate(-28 72 68)">
+                        <rect x="64" y="64" width="12" height="32" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                        <rect x="63" y="60" width="14" height="7" rx="2" fill="#CBD5E1"/>
+                        <path d="M63 60 C63 48, 77 48, 77 60 Z" fill="#047857"/>
+                    </g>
+                </svg>`
             },
-            { 
-                en: 'Pink', th: 'สีชมพู', type: 'color', desc: 'Sweet Pink', bg: 'border-pink-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><circle cx="50" cy="50" r="40" fill="#F472B6" stroke="#BE185D" stroke-width="4"/><ellipse cx="36" cy="34" rx="10" ry="6" transform="rotate(-30 36 34)" fill="#FBCFE8" opacity="0.7"/></svg>`
+            {
+                en: 'Pink', th: 'สีชมพู', desc: 'Sweet & Cute',
+                border: 'border-pink-300', badge: 'bg-pink-100 text-pink-700', btn: 'bg-pink-500 hover:bg-pink-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <defs>
+                        <linearGradient id="paintPink" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#F9A8D4"/>
+                            <stop offset="100%" stop-color="#EC4899"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 66 C18 44, 40 24, 66 26 C88 28, 100 46, 94 66 C89 83, 66 90, 44 86 C28 83, 24 75, 22 66 Z" fill="url(#paintPink)"/>
+                    <circle cx="95" cy="75" r="6" fill="#F472B6"/>
+                    <circle cx="25" cy="83" r="4" fill="#FBCFE8"/>
+                    <path d="M78 36 L80 41 L85 43 L80 45 L78 50 L76 45 L71 43 L76 41 Z" fill="#FDF2F8"/>
+                    <g transform="rotate(-28 72 68)">
+                        <rect x="64" y="64" width="12" height="32" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                        <rect x="63" y="60" width="14" height="7" rx="2" fill="#CBD5E1"/>
+                        <path d="M63 60 C63 48, 77 48, 77 60 Z" fill="#BE185D"/>
+                    </g>
+                </svg>`
             },
-            { 
-                en: 'Purple', th: 'สีม่วง', type: 'color', desc: 'Magic Purple', bg: 'border-purple-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><circle cx="50" cy="50" r="40" fill="#A855F7" stroke="#6B21A8" stroke-width="4"/><ellipse cx="36" cy="34" rx="10" ry="6" transform="rotate(-30 36 34)" fill="#E9D5FF" opacity="0.7"/></svg>`
+            {
+                en: 'Purple', th: 'สีม่วง', desc: 'Magical & Fun',
+                border: 'border-purple-300', badge: 'bg-purple-100 text-purple-700', btn: 'bg-purple-500 hover:bg-purple-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <defs>
+                        <linearGradient id="paintPurple" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#D8B4FE"/>
+                            <stop offset="100%" stop-color="#9333EA"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 66 C18 44, 40 24, 66 26 C88 28, 100 46, 94 66 C89 83, 66 90, 44 86 C28 83, 24 75, 22 66 Z" fill="url(#paintPurple)"/>
+                    <circle cx="95" cy="75" r="6" fill="#C084FC"/>
+                    <circle cx="25" cy="83" r="4" fill="#E9D5FF"/>
+                    <path d="M78 36 L80 41 L85 43 L80 45 L78 50 L76 45 L71 43 L76 41 Z" fill="#FAF5FF"/>
+                    <g transform="rotate(-28 72 68)">
+                        <rect x="64" y="64" width="12" height="32" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                        <rect x="63" y="60" width="14" height="7" rx="2" fill="#CBD5E1"/>
+                        <path d="M63 60 C63 48, 77 48, 77 60 Z" fill="#6B21A8"/>
+                    </g>
+                </svg>`
             },
-
-            // หมวดรูปทรง (Shapes)
-            { 
-                en: 'Circle', th: 'วงกลม', type: 'shape', desc: 'Round & Smooth', bg: 'border-orange-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><circle cx="50" cy="50" r="38" fill="#FB923C" stroke="#C2410C" stroke-width="5"/></svg>`
+            {
+                en: 'Orange', th: 'สีส้ม', desc: 'Warm & Energetic',
+                border: 'border-orange-300', badge: 'bg-orange-100 text-orange-700', btn: 'bg-orange-500 hover:bg-orange-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <defs>
+                        <linearGradient id="paintOrange" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FDBA74"/>
+                            <stop offset="100%" stop-color="#EA580C"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 66 C18 44, 40 24, 66 26 C88 28, 100 46, 94 66 C89 83, 66 90, 44 86 C28 83, 24 75, 22 66 Z" fill="url(#paintOrange)"/>
+                    <circle cx="95" cy="75" r="6" fill="#FB923C"/>
+                    <circle cx="25" cy="83" r="4" fill="#FED7AA"/>
+                    <path d="M78 36 L80 41 L85 43 L80 45 L78 50 L76 45 L71 43 L76 41 Z" fill="#FFF7ED"/>
+                    <g transform="rotate(-28 72 68)">
+                        <rect x="64" y="64" width="12" height="32" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                        <rect x="63" y="60" width="14" height="7" rx="2" fill="#CBD5E1"/>
+                        <path d="M63 60 C63 48, 77 48, 77 60 Z" fill="#9A3412"/>
+                    </g>
+                </svg>`
             },
-            { 
-                en: 'Square', th: 'สี่เหลี่ยมจัตุรัส', type: 'shape', desc: '4 Equal Sides', bg: 'border-teal-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><rect x="16" y="16" width="68" height="68" rx="8" fill="#2DD4BF" stroke="#0F766E" stroke-width="5"/></svg>`
-            },
-            { 
-                en: 'Triangle', th: 'สามเหลี่ยม', type: 'shape', desc: '3 Corners', bg: 'border-indigo-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><polygon points="50,14 88,84 12,84" fill="#818CF8" stroke="#3730A3" stroke-width="5" stroke-linejoin="round"/></svg>`
-            },
-            { 
-                en: 'Rectangle', th: 'สี่เหลี่ยมผืนผ้า', type: 'shape', desc: 'Long Box Shape', bg: 'border-cyan-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><rect x="10" y="26" width="80" height="48" rx="6" fill="#38BDF8" stroke="#0369A1" stroke-width="5"/></svg>`
-            },
-            { 
-                en: 'Star', th: 'รูปดาว', type: 'shape', desc: '5 Shiny Points', bg: 'border-amber-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><polygon points="50,10 61,36 90,39 68,58 75,86 50,71 25,86 32,58 10,39 39,36" fill="#FBBF24" stroke="#B45309" stroke-width="4" stroke-linejoin="round"/></svg>`
-            },
-            { 
-                en: 'Heart', th: 'รูปหัวใจ', type: 'shape', desc: 'Love Shape', bg: 'border-rose-200 bg-white',
-                svg: `<svg viewBox="0 0 100 100" class="w-20 h-20"><path d="M50 85 C20 65 10 45 10 30 C10 18 20 10 32 10 C41 10 47 16 50 22 C53 16 59 10 68 10 C80 10 90 18 90 30 C90 45 80 65 50 85 Z" fill="#F43F5E" stroke="#9F1239" stroke-width="4"/></svg>`
+            {
+                en: 'Black', th: 'สีดำ', desc: 'Cool & Sleek',
+                border: 'border-slate-300', badge: 'bg-slate-200 text-slate-800', btn: 'bg-slate-700 hover:bg-slate-800 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <defs>
+                        <linearGradient id="paintBlack" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#475569"/>
+                            <stop offset="100%" stop-color="#0F172A"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M22 66 C18 44, 40 24, 66 26 C88 28, 100 46, 94 66 C89 83, 66 90, 44 86 C28 83, 24 75, 22 66 Z" fill="url(#paintBlack)"/>
+                    <circle cx="95" cy="75" r="6" fill="#334155"/>
+                    <circle cx="25" cy="83" r="4" fill="#94A3B8"/>
+                    <path d="M78 36 L80 41 L85 43 L80 45 L78 50 L76 45 L71 43 L76 41 Z" fill="#F8FAFC"/>
+                    <g transform="rotate(-28 72 68)">
+                        <rect x="64" y="64" width="12" height="32" rx="4" fill="#FDE68A" stroke="#D97706" stroke-width="2"/>
+                        <rect x="63" y="60" width="14" height="7" rx="2" fill="#CBD5E1"/>
+                        <path d="M63 60 C63 48, 77 48, 77 60 Z" fill="#020617"/>
+                    </g>
+                </svg>`
             }
         ];
 
-        const gridContainer = document.getElementById('cs-grid');
+        // 2. ฐานข้อมูลคำศัพท์รูปทรง 8 คำ (ตัวรูปทรงมีหน้าตาน่ารัก มีแก้มแดงและลูกเล่นน่าสนใจ)
+        const shapesData = [
+            {
+                en: 'Circle', th: 'วงกลม', desc: 'Round & Happy',
+                border: 'border-sky-300', badge: 'bg-sky-100 text-sky-700', btn: 'bg-sky-500 hover:bg-sky-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <circle cx="60" cy="60" r="42" fill="#38BDF8" stroke="#0284C7" stroke-width="4"/>
+                    <ellipse cx="44" cy="40" rx="10" ry="5" transform="rotate(-25 44 40)" fill="#E0F2FE" opacity="0.8"/>
+                    <!-- หน้ายิ้ม -->
+                    <circle cx="46" cy="62" r="4" fill="#0F172A"/>
+                    <circle cx="74" cy="62" r="4" fill="#0F172A"/>
+                    <circle cx="39" cy="68" r="5" fill="#FDA4AF" opacity="0.8"/>
+                    <circle cx="81" cy="68" r="5" fill="#FDA4AF" opacity="0.8"/>
+                    <path d="M51 69 Q60 77 69 69" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                en: 'Square', th: 'สี่เหลี่ยมจัตุรัส', desc: '4 Equal Sides',
+                border: 'border-teal-300', badge: 'bg-teal-100 text-teal-700', btn: 'bg-teal-500 hover:bg-teal-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <rect x="22" y="22" width="76" height="76" rx="14" fill="#2DD4BF" stroke="#0D9488" stroke-width="4"/>
+                    <circle cx="46" cy="58" r="4" fill="#0F172A"/>
+                    <circle cx="74" cy="58" r="4" fill="#0F172A"/>
+                    <circle cx="39" cy="64" r="5" fill="#FDA4AF" opacity="0.8"/>
+                    <circle cx="81" cy="64" r="5" fill="#FDA4AF" opacity="0.8"/>
+                    <path d="M51 66 Q60 74 69 66" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                en: 'Triangle', th: 'สามเหลี่ยม', desc: '3 Pointy Corners',
+                border: 'border-indigo-300', badge: 'bg-indigo-100 text-indigo-700', btn: 'bg-indigo-500 hover:bg-indigo-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <polygon points="60,18 102,94 18,94" fill="#818CF8" stroke="#4F46E5" stroke-width="4" stroke-linejoin="round"/>
+                    <circle cx="48" cy="70" r="3.5" fill="#0F172A"/>
+                    <circle cx="72" cy="70" r="3.5" fill="#0F172A"/>
+                    <circle cx="42" cy="75" r="4.5" fill="#FDA4AF" opacity="0.8"/>
+                    <circle cx="78" cy="75" r="4.5" fill="#FDA4AF" opacity="0.8"/>
+                    <path d="M53 76 Q60 82 67 76" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                en: 'Rectangle', th: 'สี่เหลี่ยมผืนผ้า', desc: 'Long & Friendly',
+                border: 'border-cyan-300', badge: 'bg-cyan-100 text-cyan-700', btn: 'bg-cyan-500 hover:bg-cyan-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <rect x="14" y="32" width="92" height="56" rx="12" fill="#22D3EE" stroke="#0891B2" stroke-width="4"/>
+                    <circle cx="46" cy="58" r="4" fill="#0F172A"/>
+                    <circle cx="74" cy="58" r="4" fill="#0F172A"/>
+                    <circle cx="39" cy="64" r="5" fill="#FDA4AF" opacity="0.8"/>
+                    <circle cx="81" cy="64" r="5" fill="#FDA4AF" opacity="0.8"/>
+                    <path d="M51 65 Q60 73 69 65" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                en: 'Star', th: 'รูปดาว', desc: 'Twinkle & Shine',
+                border: 'border-amber-300', badge: 'bg-amber-100 text-amber-800', btn: 'bg-amber-400 hover:bg-amber-500 text-slate-900',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <polygon points="60,14 73,43 105,47 81,68 88,100 60,84 32,100 39,68 15,47 47,43" fill="#FBBF24" stroke="#D97706" stroke-width="4" stroke-linejoin="round"/>
+                    <circle cx="49" cy="59" r="3.5" fill="#0F172A"/>
+                    <circle cx="71" cy="59" r="3.5" fill="#0F172A"/>
+                    <path d="M53 66 Q60 72 67 66" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                en: 'Heart', th: 'รูปหัวใจ', desc: 'Full of Love',
+                border: 'border-rose-300', badge: 'bg-rose-100 text-rose-700', btn: 'bg-rose-500 hover:bg-rose-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <path d="M60 98 C24 75 14 52 14 35 C14 21 26 12 40 12 C50 12 57 18 60 25 C63 18 70 12 80 12 C94 12 106 21 106 35 C106 52 96 75 60 98 Z" fill="#FB7185" stroke="#E11D48" stroke-width="4"/>
+                    <circle cx="47" cy="48" r="3.8" fill="#0F172A"/>
+                    <circle cx="73" cy="48" r="3.8" fill="#0F172A"/>
+                    <path d="M53 55 Q60 62 67 55" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                en: 'Oval', th: 'วงรี', desc: 'Smooth Egg Shape',
+                border: 'border-lime-300', badge: 'bg-lime-100 text-lime-800', btn: 'bg-lime-500 hover:bg-lime-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <ellipse cx="60" cy="60" rx="46" ry="30" fill="#A3E635" stroke="#65A30D" stroke-width="4"/>
+                    <circle cx="46" cy="58" r="4" fill="#0F172A"/>
+                    <circle cx="74" cy="58" r="4" fill="#0F172A"/>
+                    <circle cx="39" cy="64" r="5" fill="#FDA4AF" opacity="0.8"/>
+                    <circle cx="81" cy="64" r="5" fill="#FDA4AF" opacity="0.8"/>
+                    <path d="M51 65 Q60 72 69 65" fill="none" stroke="#0F172A" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>`
+            },
+            {
+                en: 'Diamond', th: 'สี่เหลี่ยมข้าวหลามตัด', desc: 'Sparkling Gem',
+                border: 'border-fuchsia-300', badge: 'bg-fuchsia-100 text-fuchsia-700', btn: 'bg-fuchsia-500 hover:bg-fuchsia-600 text-white',
+                svg: `
+                <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                    <polygon points="60,14 102,60 60,106 18,60" fill="#E879F9" stroke="#C026D3" stroke-width="4" stroke-linejoin="round"/>
+                    <circle cx="48" cy="58" r="3.8" fill="#0F172A"/>
+                    <circle cx="72" cy="58" r="3.8" fill="#0F172A"/>
+                    <path d="M53 65 Q60 71 67 65" fill="none" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round"/>
+                </svg>`
+            }
+        ];
 
-        // ฟังก์ชันสร้างการ์ดคำศัพท์สีและรูปทรง
-        function renderCards(filter = 'all') {
-            gridContainer.innerHTML = '';
-            const filtered = filter === 'all' 
-                ? csData 
-                : csData.filter(item => item.type === filter);
+        /**
+         * สร้างการ์ดคำศัพท์ลงในคอนเทนเนอร์ที่กำหนด
+         * @param {Array} data - รายการคำศัพท์
+         * @param {string} containerId - ID ของ element ที่ต้องการใส่การ์ด
+         * @param {string} labelText - ป้ายหมวดหมู่บนการ์ด
+         */
+        function renderGrid(data, containerId, labelText) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
 
-            filtered.forEach(item => {
-                const badgeText = item.type === 'color' ? 'สีสัน' : 'รูปทรง';
-                const badgeColor = item.type === 'color' ? 'bg-sky-100 text-sky-700' : 'bg-purple-100 text-purple-700';
-
+            data.forEach(item => {
                 const card = document.createElement('div');
-                card.className = `bounce-card ${item.bg} border-4 rounded-3xl p-5 shadow-md flex flex-col items-center text-center relative`;
+                card.className = `bounce-card bg-white ${item.border} border-4 rounded-3xl p-5 shadow-md flex flex-col justify-between items-center text-center relative`;
                 card.innerHTML = `
-                    <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-0.5 rounded-full ${badgeColor}">${badgeText}</span>
-                    <div class="my-3 wiggle-hover select-none cursor-pointer flex items-center justify-center" onclick="speakText('${item.en}', this.parentElement)">
+                    <div class="w-full flex justify-between items-center mb-1">
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${item.badge}">${labelText}</span>
+                        <span class="text-[11px] font-semibold text-slate-400">ป.1-ป.3</span>
+                    </div>
+                    <div class="my-3 wiggle-hover select-none cursor-pointer flex items-center justify-center" onclick="speakText('${item.en}', this.closest('.bounce-card'))">
                         ${item.svg}
                     </div>
                     <h4 class="font-eng font-bold text-2xl text-slate-800">${item.en}</h4>
-                    <p class="text-sm font-semibold text-slate-500 mb-1">${item.th}</p>
-                    <p class="text-xs text-sky-500 italic mb-4">"${item.desc}"</p>
-                    <button onclick="speakText('${item.en}', this.parentElement)" class="w-full py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-2xl text-sm transition flex items-center justify-center gap-2 shadow-xs">
+                    <p class="text-sm font-bold text-slate-600 mb-0.5">${item.th}</p>
+                    <p class="text-xs text-slate-400 italic mb-4">"${item.desc}"</p>
+                    <button onclick="speakText('${item.en}', this.closest('.bounce-card'))" class="w-full py-2.5 ${item.btn} font-bold rounded-2xl text-sm transition flex items-center justify-center gap-2 shadow-xs cursor-pointer">
                         <i class="fa-solid fa-volume-high"></i> ฟังเสียงอ่าน
                     </button>
                 `;
-                gridContainer.appendChild(card);
+                container.appendChild(card);
             });
         }
 
-        // ระบบกรองหมวดหมู่
-        function filterItems(type, btn) {
-            document.querySelectorAll('.cs-filter-btn').forEach(b => {
-                b.classList.remove('bg-sky-500', 'text-white');
-                b.classList.add('text-slate-600');
-            });
-            btn.classList.add('bg-sky-500', 'text-white');
-            btn.classList.remove('text-slate-600');
-
-            renderCards(type);
-        }
-
-        // ระบบอ่านออกเสียงภาษาอังกฤษ (Web Speech API)
+        /**
+         * อ่านออกเสียงภาษาอังกฤษ (Web Speech API)
+         * @param {string} text - ข้อความภาษาอังกฤษ
+         * @param {HTMLElement|null} cardElement - การ์ดที่ต้องการใส่เอฟเฟกต์กรอบ
+         */
         function speakText(text, cardElement = null) {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'en-US';
-                utterance.rate = 0.85; // พูดช้าชัดเจนเหมาะกับเด็กประถม
-                window.speechSynthesis.speak(utterance);
-            }
-
-            if (cardElement) {
-                cardElement.classList.add('ring-4', 'ring-sky-400');
-                setTimeout(() => {
-                    cardElement.classList.remove('ring-4', 'ring-sky-400');
-                }, 600);
-            }
-        }
-
-        // 2. ระบบมินิเกม: ฟังเสียงแล้วทายภาพสีและรูปทรง (Listen & Guess)
-        const gameQuestions = [
-            { target: 'Triangle', choices: ['Circle', 'Triangle', 'Square', 'Star'] },
-            { target: 'Red', choices: ['Blue', 'Green', 'Red', 'Yellow'] },
-            { target: 'Star', choices: ['Heart', 'Rectangle', 'Circle', 'Star'] },
-            { target: 'Purple', choices: ['Pink', 'Purple', 'Blue', 'Green'] },
-            { target: 'Square', choices: ['Square', 'Triangle', 'Heart', 'Star'] }
-        ];
-
-        let currentStep = 0;
-        let gameScore = 0;
-        let locked = false;
-
-        function getSvgByName(name) {
-            const found = csData.find(item => item.en === name);
-            return found ? found.svg : '';
-        }
-
-        function loadGameStep() {
-            locked = false;
-            const q = gameQuestions[currentStep];
-            document.getElementById('game-step').innerText = currentStep + 1;
-            document.getElementById('game-feedback').innerText = '';
-
-            const choicesContainer = document.getElementById('game-choices');
-            choicesContainer.innerHTML = '';
-
-            q.choices.forEach(choiceName => {
-                const btn = document.createElement('button');
-                btn.className = 'bounce-card bg-slate-50 hover:bg-sky-50 border-3 border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-center transition cursor-pointer';
-                btn.innerHTML = `
-                    <div class="mb-2 transform scale-75">${getSvgByName(choiceName)}</div>
-                    <span class="font-eng font-bold text-slate-600 text-sm">${choiceName}</span>
-                `;
-                btn.onclick = () => checkGameAnswer(choiceName, btn);
-                choicesContainer.appendChild(btn);
-            });
-        }
-
-        function playCurrentTargetSound() {
-            const targetWord = gameQuestions[currentStep].target;
-            speakText(targetWord);
-        }
-
-        function checkGameAnswer(selectedName, btn) {
-            if (locked) return;
-            locked = true;
-
-            const correctWord = gameQuestions[currentStep].target;
-            const feedback = document.getElementById('game-feedback');
-
-            if (selectedName === correctWord) {
-                gameScore++;
-                document.getElementById('game-score').innerText = gameScore;
-                btn.classList.remove('bg-slate-50', 'border-slate-200');
-                btn.classList.add('bg-emerald-100', 'border-emerald-500', 'ring-2', 'ring-emerald-400');
-                feedback.innerHTML = '<span class="text-emerald-600">🎉 เก่งมากค่ะ! ถูกต้องจ้า</span>';
-                speakText('Awesome! Good job!');
-            } else {
-                btn.classList.remove('bg-slate-50', 'border-slate-200');
-                btn.classList.add('bg-red-100', 'border-red-400');
-                feedback.innerHTML = `<span class="text-red-500">❌ ยังไม่ใช่นะ คำตอบคือ ${correctWord}</span>`;
-            }
-
-            setTimeout(() => {
-                currentStep++;
-                if (currentStep < gameQuestions.length) {
-                    loadGameStep();
-                } else {
-                    showGameEnd();
+            try {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.85;
+                    window.speechSynthesis.speak(utterance);
                 }
-            }, 1600);
+
+                if (cardElement) {
+                    cardElement.classList.add('ring-4', 'ring-sky-300');
+                    setTimeout(() => {
+                        cardElement.classList.remove('ring-4', 'ring-sky-300');
+                    }, 600);
+                }
+            } catch (error) {
+                console.error('เกิดข้อผิดพลาดในการอ่านออกเสียง:', error);
+            }
         }
 
-        function showGameEnd() {
-            const choicesContainer = document.getElementById('game-choices');
-            document.getElementById('game-feedback').innerText = '';
-            choicesContainer.innerHTML = `
-                <div class="col-span-2 py-4">
-                    <div class="text-6xl mb-2">🏆</div>
-                    <h4 class="font-bold text-xl text-slate-800">ยอดเยี่ยมไปเลยจ้า!</h4>
-                    <p class="text-slate-600 my-2">หนูทำได้ <strong class="text-sky-600 text-xl">${gameScore} / ${gameQuestions.length}</strong> คะแนน</p>
-                    <button onclick="resetGame()" class="mt-2 bg-sky-500 hover:bg-sky-600 text-white font-bold px-6 py-2.5 rounded-xl shadow transition">
-                        เล่นใหม่อีกครั้ง 🔄
-                    </button>
-                </div>
-            `;
-        }
-
-        function resetGame() {
-            currentStep = 0;
-            gameScore = 0;
-            document.getElementById('game-score').innerText = 0;
-            loadGameStep();
-        }
-
-        // เริ่มทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        // เริ่มแสดงการ์ดทั้ง 2 หมวดเมื่อโหลดหน้าเว็บเสร็จ
         window.onload = () => {
-            renderCards('all');
-            loadGameStep();
+            renderGrid(colorsData, 'colors-grid', 'สีสัน');
+            renderGrid(shapesData, 'shapes-grid', 'รูปทรง');
         };
     </script>
 </body>
