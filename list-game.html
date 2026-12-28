@@ -12,15 +12,17 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Prompt', 'sans-serif'],
-                        eng: ['Fredoka', 'sans-serif'],
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Prompt', 'sans-serif'],
+                            eng: ['Fredoka', 'sans-serif'],
+                        }
                     }
                 }
-            }
+            };
         }
     </script>
     <style>
@@ -42,7 +44,7 @@
         .floating {
             animation: float 3s ease-in-out infinite;
         }
-        /* พื้นหลังลายจุดโทนเหลือง-ฟ้าพาสเทลสดใส */
+        /* พื้นหลังลายจุดโทนเหลืองพาสเทลสดใส */
         body {
             background-color: #FEFCE8;
             background-image: radial-gradient(#FDE047 2.5px, transparent 2.5px);
@@ -69,36 +71,36 @@
 
             <!-- ป้ายชื่อครูผู้จัดทำ -->
             <span class="hidden sm:inline-block bg-sky-100 text-sky-700 font-bold text-xs px-3.5 py-1.5 rounded-full shadow-xs">
-                ครูอาซียะห์ อุเซ็น
+                ป.1 - ป.3 • ครูอาซียะห์ อุเซ็น
             </span>
         </div>
     </nav>
 
-    <!-- ส่วนรายการกล่องทั้ง 7 หมวดหมู่ (สอดคล้องกับหน้าแรก) -->
+    <!-- ส่วนรายการกล่องทั้ง 6 หมวดหมู่ (ลบ School Objects และ ป.4-ป.6 ออกแล้ว) -->
     <main class="flex-1 max-w-6xl mx-auto w-full px-4 py-10">
-        <!-- แถบหัวข้อและตัวกรองระดับชั้น -->
+        <!-- แถบหัวข้อ -->
         <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
             <div class="text-center sm:text-left">
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 flex items-center justify-center sm:justify-start gap-2">
                     <span class="bg-amber-400 text-slate-900 w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-xs">🎲</span>
                     เลือกหมวดเกมและแบบทดสอบ
                 </h2>
-                <p class="text-slate-500 text-sm mt-1">คลิกที่ปุ่มในแต่ละกล่องเพื่อไปยังหน้าเกมหรือแบบทดสอบที่ต้องการ</p>
+                <p class="text-slate-500 text-sm mt-1">เลือกระดับชั้น <strong>ป.1 / ป.2 / ป.3</strong> ในแต่ละกล่องเพื่อเปิดหน้าเกมที่ต้องการ</p>
             </div>
 
-            <!-- ปุ่มกรองระดับชั้น -->
+            <!-- ป้ายแสดงระดับชั้น -->
             <div class="flex bg-white p-1.5 rounded-2xl shadow-sm border-2 border-amber-200">
-                <button onclick="filterGames('all', this)" class="game-filter-btn px-4 py-1.5 rounded-xl font-bold text-sm bg-amber-400 text-slate-900 transition">ทั้งหมด (7)</button>
-                <button onclick="filterGames('junior', this)" class="game-filter-btn px-4 py-1.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-amber-50 transition">ป.1 - ป.3</button>
-                <button onclick="filterGames('senior', this)" class="game-filter-btn px-4 py-1.5 rounded-xl font-bold text-sm text-slate-600 hover:bg-amber-50 transition">ป.4 - ป.6</button>
+                <span class="px-4 py-1.5 rounded-xl font-bold text-sm bg-amber-400 text-slate-900">
+                    ทั้งหมด (6 หมวด) • ป.1 - ป.3
+                </span>
             </div>
         </div>
 
-        <!-- ตารางการ์ดทั้ง 7 หมวดหมู่ -->
+        <!-- ตารางการ์ดทั้ง 6 หมวดหมู่ -->
         <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             
             <!-- กล่องที่ 1: Cute Animals -->
-            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-pink-200 shadow-md flex flex-col justify-between" data-grade="junior">
+            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-pink-200 shadow-md flex flex-col justify-between">
                 <div>
                     <div class="flex justify-between items-start mb-4">
                         <span class="bg-pink-100 text-pink-700 text-xs font-bold px-3 py-1 rounded-full">ป.1 - ป.3</span>
@@ -106,15 +108,22 @@
                     </div>
                     <h4 class="font-eng text-2xl font-bold text-slate-800 mb-1">Cute Animals</h4>
                     <p class="text-sm font-semibold text-pink-500 mb-3">คำศัพท์หมวดสัตว์น่ารัก</p>
-                    <p class="text-slate-600 text-sm mb-6">เกมและแบบทดสอบคำศัพท์สัตว์ป่าและสัตว์เลี้ยงแสนน่ารัก</p>
+                    <p class="text-slate-600 text-sm mb-5">เกมและแบบทดสอบคำศัพท์สัตว์ป่าและสัตว์เลี้ยงแสนน่ารัก</p>
                 </div>
-                <a href="game-cuteanimal.html" class="w-full py-3 bg-pink-400 hover:bg-pink-500 text-white font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-gamepad"></i> เปิดหน้าเกม
-                </a>
+                <div>
+                    <p class="text-xs font-bold text-slate-500 mb-2 text-center">
+                        <i class="fa-solid fa-gamepad text-pink-500"></i> เลือกระดับชั้นเพื่อเปิดเกม
+                    </p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <a href="game-cuteanimal.html?grade=p1" class="py-2.5 bg-pink-400 hover:bg-pink-500 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.1</a>
+                        <a href="game-cuteanimal.html?grade=p2" class="py-2.5 bg-pink-500 hover:bg-pink-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.2</a>
+                        <a href="game-cuteanimal.html?grade=p3" class="py-2.5 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.3</a>
+                    </div>
+                </div>
             </div>
 
             <!-- กล่องที่ 2: Yummy Fruits -->
-            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-amber-200 shadow-md flex flex-col justify-between" data-grade="junior">
+            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-amber-200 shadow-md flex flex-col justify-between">
                 <div>
                     <div class="flex justify-between items-start mb-4">
                         <span class="bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full">ป.1 - ป.3</span>
@@ -122,15 +131,22 @@
                     </div>
                     <h4 class="font-eng text-2xl font-bold text-slate-800 mb-1">Yummy Fruits</h4>
                     <p class="text-sm font-semibold text-amber-500 mb-3">ผลไม้แสนอร่อย</p>
-                    <p class="text-slate-600 text-sm mb-6">เกมและแบบทดสอบคำศัพท์ผลไม้ภาษาอังกฤษและประโยคง่ายๆ</p>
+                    <p class="text-slate-600 text-sm mb-5">เกมและแบบทดสอบคำศัพท์ผลไม้ภาษาอังกฤษและประโยคง่ายๆ</p>
                 </div>
-                <a href="game-yummyfruits.html" class="w-full py-3 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-gamepad"></i> เปิดหน้าเกม
-                </a>
+                <div>
+                    <p class="text-xs font-bold text-slate-500 mb-2 text-center">
+                        <i class="fa-solid fa-gamepad text-amber-500"></i> เลือกระดับชั้นเพื่อเปิดเกม
+                    </p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <a href="game-yummyfruits.html?grade=p1" class="py-2.5 bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold rounded-xl transition shadow-sm text-center text-sm">ป.1</a>
+                        <a href="game-yummyfruits.html?grade=p2" class="py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.2</a>
+                        <a href="game-yummyfruits.html?grade=p3" class="py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.3</a>
+                    </div>
+                </div>
             </div>
 
             <!-- กล่องที่ 3: Colors & Shapes -->
-            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-sky-200 shadow-md flex flex-col justify-between" data-grade="junior">
+            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-sky-200 shadow-md flex flex-col justify-between">
                 <div>
                     <div class="flex justify-between items-start mb-4">
                         <span class="bg-sky-100 text-sky-700 text-xs font-bold px-3 py-1 rounded-full">ป.1 - ป.3</span>
@@ -138,75 +154,87 @@
                     </div>
                     <h4 class="font-eng text-2xl font-bold text-slate-800 mb-1">Colors & Shapes</h4>
                     <p class="text-sm font-semibold text-sky-500 mb-3">สีสันและรูปทรง</p>
-                    <p class="text-slate-600 text-sm mb-6">เกมและแบบทดสอบเรื่องสีพื้นฐานและรูปทรงเรขาคณิตต่างๆ</p>
+                    <p class="text-slate-600 text-sm mb-5">เกมและแบบทดสอบเรื่องสีพื้นฐานและรูปทรงเรขาคณิตต่างๆ</p>
                 </div>
-                <a href="game-colorshapes.html" class="w-full py-3 bg-sky-400 hover:bg-sky-500 text-white font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-gamepad"></i> เปิดหน้าเกม
-                </a>
+                <div>
+                    <p class="text-xs font-bold text-slate-500 mb-2 text-center">
+                        <i class="fa-solid fa-gamepad text-sky-500"></i> เลือกระดับชั้นเพื่อเปิดเกม
+                    </p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <a href="game-colorshapes.html?grade=p1" class="py-2.5 bg-sky-400 hover:bg-sky-500 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.1</a>
+                        <a href="game-colorshapes.html?grade=p2" class="py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.2</a>
+                        <a href="game-colorshapes.html?grade=p3" class="py-2.5 bg-blue-500 hover:bg-blue-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.3</a>
+                    </div>
+                </div>
             </div>
 
             <!-- กล่องที่ 4: Daily Routine -->
-            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-emerald-200 shadow-md flex flex-col justify-between" data-grade="senior">
+            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-emerald-200 shadow-md flex flex-col justify-between">
                 <div>
                     <div class="flex justify-between items-start mb-4">
-                        <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">ป.4 - ป.6</span>
+                        <span class="bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">ป.1 - ป.3</span>
                         <span class="text-4xl floating">⏰</span>
                     </div>
                     <h4 class="font-eng text-2xl font-bold text-slate-800 mb-1">Daily Routine</h4>
                     <p class="text-sm font-semibold text-emerald-500 mb-3">กิจวัตรประจำวัน</p>
-                    <p class="text-slate-600 text-sm mb-6">เกมและแบบทดสอบคำศัพท์กิจวัตรประจำวันและการบอกเวลา</p>
+                    <p class="text-slate-600 text-sm mb-5">เกมและแบบทดสอบคำศัพท์กิจวัตรประจำวันและการบอกเวลา</p>
                 </div>
-                <a href="game-dailyroutine.html" class="w-full py-3 bg-emerald-400 hover:bg-emerald-500 text-white font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-gamepad"></i> เปิดหน้าเกม
-                </a>
+                <div>
+                    <p class="text-xs font-bold text-slate-500 mb-2 text-center">
+                        <i class="fa-solid fa-gamepad text-emerald-500"></i> เลือกระดับชั้นเพื่อเปิดเกม
+                    </p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <a href="game-dailyroutine.html?grade=p1" class="py-2.5 bg-emerald-400 hover:bg-emerald-500 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.1</a>
+                        <a href="game-dailyroutine.html?grade=p2" class="py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.2</a>
+                        <a href="game-dailyroutine.html?grade=p3" class="py-2.5 bg-teal-500 hover:bg-teal-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.3</a>
+                    </div>
+                </div>
             </div>
 
             <!-- กล่องที่ 5: Dream Jobs -->
-            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-purple-200 shadow-md flex flex-col justify-between" data-grade="senior">
+            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-purple-200 shadow-md flex flex-col justify-between">
                 <div>
                     <div class="flex justify-between items-start mb-4">
-                        <span class="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">ป.4 - ป.6</span>
+                        <span class="bg-purple-100 text-purple-700 text-xs font-bold px-3 py-1 rounded-full">ป.1 - ป.3</span>
                         <span class="text-4xl floating">👩‍⚕️</span>
                     </div>
                     <h4 class="font-eng text-2xl font-bold text-slate-800 mb-1">Dream Jobs</h4>
                     <p class="text-sm font-semibold text-purple-500 mb-3">อาชีพในฝัน</p>
-                    <p class="text-slate-600 text-sm mb-6">เกมและแบบทดสอบคำศัพท์อาชีพต่างๆ และการถาม-ตอบ</p>
+                    <p class="text-slate-600 text-sm mb-5">เกมและแบบทดสอบคำศัพท์อาชีพต่างๆ และการถาม-ตอบ</p>
                 </div>
-                <a href="game-dreamjobs.html" class="w-full py-3 bg-purple-400 hover:bg-purple-500 text-white font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-gamepad"></i> เปิดหน้าเกม
-                </a>
+                <div>
+                    <p class="text-xs font-bold text-slate-500 mb-2 text-center">
+                        <i class="fa-solid fa-gamepad text-purple-500"></i> เลือกระดับชั้นเพื่อเปิดเกม
+                    </p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <a href="game-dreamjobs.html?grade=p1" class="py-2.5 bg-purple-400 hover:bg-purple-500 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.1</a>
+                        <a href="game-dreamjobs.html?grade=p2" class="py-2.5 bg-purple-500 hover:bg-purple-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.2</a>
+                        <a href="game-dreamjobs.html?grade=p3" class="py-2.5 bg-fuchsia-500 hover:bg-fuchsia-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.3</a>
+                    </div>
+                </div>
             </div>
 
             <!-- กล่องที่ 6: Weather & Seasons -->
-            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-orange-200 shadow-md flex flex-col justify-between" data-grade="senior">
+            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-orange-200 shadow-md flex flex-col justify-between">
                 <div>
                     <div class="flex justify-between items-start mb-4">
-                        <span class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded-full">ป.4 - ป.6</span>
+                        <span class="bg-orange-100 text-orange-700 text-xs font-bold px-3 py-1 rounded-full">ป.1 - ป.3</span>
                         <span class="text-4xl floating">🌦️</span>
                     </div>
                     <h4 class="font-eng text-2xl font-bold text-slate-800 mb-1">Weather & Seasons</h4>
                     <p class="text-sm font-semibold text-orange-500 mb-3">สภาพอากาศและฤดูกาล</p>
-                    <p class="text-slate-600 text-sm mb-6">เกมและแบบทดสอบคำศัพท์บอกสภาพอากาศและฤดูกาลทั้ง 4 ฤดู</p>
+                    <p class="text-slate-600 text-sm mb-5">เกมและแบบทดสอบคำศัพท์บอกสภาพอากาศและฤดูกาลทั้ง 4 ฤดู</p>
                 </div>
-                <a href="game-weatherseasons.html" class="w-full py-3 bg-orange-400 hover:bg-orange-500 text-white font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-gamepad"></i> เปิดหน้าเกม
-                </a>
-            </div>
-
-            <!-- กล่องที่ 7: School Objects / My School Bag -->
-            <div class="game-card bounce-card bg-white rounded-3xl p-6 border-4 border-teal-200 shadow-md flex flex-col justify-between" data-grade="junior">
                 <div>
-                    <div class="flex justify-between items-start mb-4">
-                        <span class="bg-teal-100 text-teal-700 text-xs font-bold px-3 py-1 rounded-full">ป.1 - ป.3</span>
-                        <span class="text-4xl floating">🎒</span>
+                    <p class="text-xs font-bold text-slate-500 mb-2 text-center">
+                        <i class="fa-solid fa-gamepad text-orange-500"></i> เลือกระดับชั้นเพื่อเปิดเกม
+                    </p>
+                    <div class="grid grid-cols-3 gap-2">
+                        <a href="game-weatherseasons.html?grade=p1" class="py-2.5 bg-orange-400 hover:bg-orange-500 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.1</a>
+                        <a href="game-weatherseasons.html?grade=p2" class="py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.2</a>
+                        <a href="game-weatherseasons.html?grade=p3" class="py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl transition shadow-sm text-center text-sm">ป.3</a>
                     </div>
-                    <h4 class="font-eng text-2xl font-bold text-slate-800 mb-1">School Objects</h4>
-                    <p class="text-sm font-semibold text-teal-500 mb-3">อุปกรณ์การเรียน (My School Bag)</p>
-                    <p class="text-slate-600 text-sm mb-6">แบบทดสอบ 10 ข้อ เรื่องสิ่งของในกระเป๋านักเรียน สี และตัวเลข 1-10</p>
                 </div>
-                <a href="myschoolbag-quiz.html" class="w-full py-3 bg-teal-400 hover:bg-teal-500 text-white font-bold rounded-2xl transition shadow-sm flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-gamepad"></i> เปิดหน้าแบบทดสอบ
-                </a>
             </div>
 
         </div>
@@ -222,27 +250,5 @@
         </div>
     </footer>
 
-    <!-- JavaScript สำหรับกรองระดับชั้น -->
-    <script>
-        function filterGames(grade, btn) {
-            // เปลี่ยนสีปุ่มที่เลือก
-            document.querySelectorAll('.game-filter-btn').forEach(b => {
-                b.classList.remove('bg-amber-400', 'text-slate-900');
-                b.classList.add('text-slate-600');
-            });
-            btn.classList.add('bg-amber-400', 'text-slate-900');
-            btn.classList.remove('text-slate-600');
-
-            // แสดง/ซ่อนการ์ดตามระดับชั้น
-            const cards = document.querySelectorAll('.game-card');
-            cards.forEach(card => {
-                if (grade === 'all' || card.dataset.grade === grade) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        }
-    </script>
 </body>
 </html>
