@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมสร้างประโยคผลไม้ (ป.3) - Fruit Sentence Capsule | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลด Tone.js สำหรับเสียงเอฟเฟกต์ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- โหลด Canvas Confetti สำหรับพลุฉลอง -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Prompt', 'sans-serif'],
+                            eng: ['Fredoka', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        /* เอฟเฟกต์ปุ่มและการ์ดเด้งดึ๋งน่ารักๆ เหมือนบทเรียนและเกม ป.1-ป.2 */
+        .bounce-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bounce-card:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.03);
+        }
+        .bounce-card:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        /* แอนิเมชันลอยเบาๆ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* แอนิเมชันหมุน/เด้งตอนสุ่มแคปซูลผลไม้ */
+        @keyframes capsulePop {
+            0% { transform: scale(0.75) rotate(-12deg); }
+            55% { transform: scale(1.12) rotate(8deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .capsule-pop {
+            animation: capsulePop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* แอนิเมชันสั่นเบาๆ เมื่อเลือกคำผิด */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* พื้นหลังลายจุดโทนเหลือง-ส้มพาสเทลเหมือนบทเรียนและเกม ป.1-ป.2 */
+        body {
+            background-color: #FFFBEB;
+            background-image: radial-gradient(#FDE68A 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-amber-300 selection:text-slate-900 flex flex-col justify-between">
+
+    <!-- แถบเมนูด้านบน (Navbar) -->
+    <nav class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b-4 border-amber-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- ปุ่มกลับหน้าศูนย์รวมเกม -->
+            <a href="list-game.html" class="bounce-card flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-4 py-2 rounded-2xl transition shadow-xs">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
+
+            <!-- โลโก้และชื่อเกมตรงกลาง -->
+            <div class="flex items-center gap-2">
+                <span class="text-2xl floating select-none">🫧</span>
+                <h1 class="font-eng font-bold text-lg sm:text-2xl text-amber-600">Sentence Capsule</h1>
+            </div>
+
+            <!-- ปุ่มเปิด/ปิดเสียง -->
+            <button onclick="toggleMute()" id="mute-btn" class="bounce-card w-11 h-11 rounded-2xl bg-lime-100 hover:bg-lime-200 text-lime-800 flex items-center justify-center text-lg transition cursor-pointer shadow-xs" title="เปิด/ปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- เนื้อหาหลัก -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8 flex items-center justify-center">
+        <div class="w-full">
+
+            <!-- ========================================== -->
+            <!-- 1. หน้าเริ่มต้นเกม (Start Screen)           -->
+            <!-- ========================================== -->
+            <div id="start-view" class="max-w-3xl mx-auto bg-white rounded-[2.5rem] p-6 sm:p-10 shadow-xl border-4 border-amber-300 text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-amber-400 via-orange-400 to-lime-400"></div>
+
+                <span class="inline-block bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm mb-3 mt-2 border-2 border-amber-200">
+                    🫧 ระดับชั้น ป.3 • ครูอาซียะห์ อุเซ็น
+                </span>
+
+                <h1 class="font-eng text-3xl sm:text-5xl font-bold text-slate-800 mb-2">
+                    Fruit Sentence <span class="text-amber-500 underline decoration-wavy decoration-lime-400">Capsule!</span>
+                </h1>
+
+                <h2 class="font-eng text-lg sm:text-2xl font-bold text-lime-600 mb-6">
+                    Spin a Fruit &amp; Build Your Sentence!
+                </h2>
+
+                <!-- ตัวอย่างน่ารักๆ แบบเรียบง่าย -->
+                <div class="bg-amber-50/80 rounded-3xl p-5 mb-6 border-4 border-amber-200 max-w-xl mx-auto">
+                    <div class="text-5xl mb-2 floating select-none">🍓</div>
+                    <p class="text-sm font-bold text-slate-700 mb-2">
+                        สุ่มแคปซูลผลไม้ + โจทย์ แล้วจิ้มประกอบประโยคสั้นๆ
+                    </p>
+                    <p class="font-eng font-bold text-xl sm:text-2xl text-lime-700">
+                        "I like a strawberry."
+                    </p>
+                </div>
+
+                <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-7 leading-relaxed">
+                    กดสุ่มแคปซูลผลไม้แล้วจิ้มเลือกคำให้เป็นประโยค <strong class="text-amber-600">It is ...</strong> หรือ <strong class="text-lime-700">I like ...</strong> ครบทั้ง <strong class="text-rose-600">8 รอบ</strong> 🍓⭐
+                </p>
+
+                <button onclick="startGame()" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-8 py-4 rounded-2xl shadow-lg shadow-amber-300/60 text-lg sm:text-xl inline-flex items-center gap-3 cursor-pointer">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start Spinning</span>
+                </button>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 2. หน้าเล่นเกมตู้กดสร้างประโยค (Play)       -->
+            <!-- ========================================== -->
+            <div id="play-view" class="hidden space-y-5">
+                <!-- แถบบอกรอบและคะแนนแบบเรียบง่าย -->
+                <div class="flex flex-wrap items-center justify-between gap-3 px-2">
+                    <span id="round-label" class="bg-amber-400 text-slate-900 font-bold px-4 py-1.5 rounded-2xl text-sm shadow-xs">
+                        รอบที่ 1 / 8
+                    </span>
+
+                    <div class="flex items-center gap-2">
+                        <span class="bg-white text-rose-700 font-bold px-4 py-1.5 rounded-2xl text-sm border-2 border-amber-200 shadow-xs">
+                            ⭐ <span id="score-text">0</span> / 8
+                        </span>
+                        <button onclick="startGame()" class="bounce-card bg-white hover:bg-amber-100 text-amber-800 font-bold px-3.5 py-1.5 rounded-2xl text-sm border-2 border-amber-200 transition cursor-pointer shadow-xs" title="เริ่มใหม่">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- การ์ดหลักเพียงใบเดียว: แคปซูลผลไม้ + แถบประโยค + ปุ่มคำให้จิ้ม -->
+                <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 border-4 border-amber-300 shadow-xl text-center">
+                    <!-- แคปซูลผลไม้และปุ่มสุ่ม -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-5">
+                        <div id="capsule-orb" class="w-28 h-28 rounded-full bg-amber-50 border-4 border-amber-300 flex flex-col items-center justify-center shadow-inner select-none">
+                            <span id="capsule-emoji" class="text-5xl leading-none">❓</span>
+                            <span id="capsule-en" class="font-eng font-bold text-xs text-amber-700 mt-1">SPIN!</span>
+                        </div>
+
+                        <div class="text-center sm:text-left">
+                            <p id="task-question" class="font-eng font-bold text-xl sm:text-2xl text-slate-800">
+                                กดปุ่มสุ่มวงล้อแคปซูลเลยจ้า!
+                            </p>
+                            <p id="task-thai" class="text-sm font-bold text-amber-700 mt-0.5">
+                                รอสุ่มผลไม้และคำถามของรอบนี้
+                            </p>
+                            <p id="task-clue" class="text-xs font-semibold text-slate-500 italic mt-0.5">
+                                เดี๋ยวมีคำใบ้และคำถามขึ้นมาหลังกดสุ่มนะ
+                            </p>
+                            <div class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <button id="spin-btn" type="button" onclick="spinCapsuleWheel()" class="bounce-card bg-lime-400 hover:bg-lime-500 text-slate-900 font-bold px-4 py-2 rounded-2xl text-xs sm:text-sm inline-flex items-center gap-1.5 shadow-xs cursor-pointer">
+                                    <i class="fa-solid fa-dharmachakra"></i>
+                                    <span>หมุนวงล้อแคปซูล</span>
+                                </button>
+                                <button type="button" onclick="speakQuestionOrAnswer()" class="bounce-card bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-3.5 py-2 rounded-2xl text-xs sm:text-sm inline-flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                    <span>ฟังเสียง</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- แถบแสดงประโยคที่กำลังประกอบ -->
+                    <div id="sentence-display" class="bg-amber-50/80 border-2 border-dashed border-amber-300 rounded-3xl py-4 px-5 min-h-[68px] flex flex-wrap items-center justify-center gap-2 mb-3">
+                        <!-- แสดงชิ้นคำที่จิ้มด้วย JS -->
+                    </div>
+
+                    <!-- ข้อความแจ้งเตือน/เฉลยสั้นๆ -->
+                    <p id="status-msg" class="text-sm font-bold text-amber-800 min-h-[24px] mb-4">
+                        จิ้มคำด้านล่างเรียงเป็นประโยคให้ถูกต้องนะจ้า!
+                    </p>
+
+                    <!-- ปุ่มคำให้จิ้มประกอบประโยค -->
+                    <div id="word-buttons" class="flex flex-wrap items-center justify-center gap-2.5 max-w-xl mx-auto">
+                        <!-- สร้างด้วย JS -->
+                    </div>
+
+                    <!-- ปุ่มล้าง / ตรวจ / ข้อถัดไป -->
+                    <div class="mt-6 flex flex-wrap items-center justify-center gap-3 min-h-[48px]">
+                        <button id="clear-btn" type="button" onclick="clearPicked()" class="bounce-card bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-5 py-2.5 rounded-2xl text-sm cursor-pointer">
+                            ล้างคำ
+                        </button>
+                        <button id="check-btn" type="button" onclick="checkSentence()" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-7 py-2.5 rounded-2xl text-base shadow-md cursor-pointer">
+                            ตรวจประโยค
+                        </button>
+                        <button id="next-btn" type="button" onclick="nextRound()" class="hidden bounce-card bg-lime-500 hover:bg-lime-600 text-white font-bold px-7 py-3 rounded-2xl text-base shadow-md cursor-pointer">
+                            <span>รอบถัดไป</span>
+                            <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 3. หน้าสรุปคะแนน (Result Screen)            -->
+            <!-- ========================================== -->
+            <div id="result-view" class="hidden max-w-xl mx-auto bg-white rounded-[2.5rem] p-8 sm:p-10 border-4 border-lime-300 shadow-xl text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-amber-400 via-orange-400 to-lime-400"></div>
+
+                <div class="text-6xl sm:text-7xl mb-3 mt-2 floating select-none">🏆</div>
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold text-amber-500 mb-1">Great Job!</h2>
+                <p class="text-lime-700 font-bold text-base sm:text-lg mb-3">
+                    เก่งมากๆ เลยจ้า! ประกอบประโยคผลไม้ครบทั้ง 8 รอบแล้ว!
+                </p>
+
+                <div id="result-stars" class="text-4xl mb-5 tracking-widest select-none">⭐⭐⭐</div>
+
+                <div class="bg-amber-50 rounded-3xl py-5 px-8 border-4 border-amber-200 mb-8 inline-block">
+                    <p class="text-xs font-bold text-amber-800 mb-1">ถูกตั้งแต่ครั้งแรก</p>
+                    <p class="font-eng text-4xl sm:text-5xl font-bold text-amber-600"><span id="final-score">0</span> <span class="text-2xl text-slate-400">/ 8</span></p>
+                </div>
+
+                <div>
+                    <button onclick="startGame()" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-8 py-4 rounded-2xl shadow-lg shadow-amber-300/60 text-lg inline-flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i> เล่นใหม่อีกครั้ง
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-white border-t-4 border-amber-200 py-6 px-4 text-center mt-8">
+        <p class="font-bold text-slate-700">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="text-xs text-slate-500 mt-1">Yummy Fruits Sentence Capsule • ชั้นประถมศึกษาปีที่ 3</p>
+    </footer>
+
+    <!-- JavaScript ระบบเกมตู้กดสร้างประโยคผลไม้สำหรับ ป.3 -->
+    <script>
+        /**
+         * โจทย์แคปซูลผลไม้สำหรับ ป.3:
+         * แต่ละข้อมีเพียงโครงสร้างเดียว (It is a/an ... หรือ I like a/an ...)
+         * และแยกคำเป็นทีละคำ เช่น ['It', 'is', 'an', 'apple.']
+         */
+        const capsuleRounds = [
+            {
+                emoji: '🍎',
+                fruitEn: 'Apple',
+                question: 'What is it?',
+                thaiTask: 'คำถาม: นี่คืออะไร? (ตอบโครงสร้าง It is ...)',
+                clue: '"Red & Crunchy"',
+                thaiMeaning: 'มันคือแอปเปิล 1 ผล',
+                target: ['It', 'is', 'an', 'apple.'],
+                pool: ['It', 'is', 'a', 'an', 'apple.']
+            },
+            {
+                emoji: '🍌',
+                fruitEn: 'Banana',
+                question: 'What fruit do you like?',
+                thaiTask: 'คำถาม: เธอชอบผลไม้อะไร? (ตอบโครงสร้าง I like ...)',
+                clue: '"Yellow & Soft"',
+                thaiMeaning: 'ฉันชอบกล้วย 1 ผล',
+                target: ['I', 'like', 'a', 'banana.'],
+                pool: ['I', 'like', 'a', 'an', 'banana.']
+            },
+            {
+                emoji: '🍊',
+                fruitEn: 'Orange',
+                question: 'What is it?',
+                thaiTask: 'คำถาม: นี่คืออะไร? (ตอบโครงสร้าง It is ...)',
+                clue: '"Vitamin C!"',
+                thaiMeaning: 'มันคือส้ม 1 ผล',
+                target: ['It', 'is', 'an', 'orange.'],
+                pool: ['It', 'is', 'a', 'an', 'orange.']
+            },
+            {
+                emoji: '🍉',
+                fruitEn: 'Watermelon',
+                question: 'What fruit do you like?',
+                thaiTask: 'คำถาม: เธอชอบผลไม้อะไร? (ตอบโครงสร้าง I like ...)',
+                clue: '"Juicy & Sweet"',
+                thaiMeaning: 'ฉันชอบแตงโม 1 ผล',
+                target: ['I', 'like', 'a', 'watermelon.'],
+                pool: ['I', 'like', 'a', 'an', 'watermelon.']
+            },
+            {
+                emoji: '🍍',
+                fruitEn: 'Pineapple',
+                question: 'What is it?',
+                thaiTask: 'คำถาม: นี่คืออะไร? (ตอบโครงสร้าง It is ...)',
+                clue: '"Spiky Crown"',
+                thaiMeaning: 'มันคือสับปะรด 1 ผล',
+                target: ['It', 'is', 'a', 'pineapple.'],
+                pool: ['It', 'is', 'a', 'an', 'pineapple.']
+            },
+            {
+                emoji: '🍓',
+                fruitEn: 'Strawberry',
+                question: 'What fruit do you like?',
+                thaiTask: 'คำถาม: เธอชอบผลไม้อะไร? (ตอบโครงสร้าง I like ...)',
+                clue: '"Sweet & Sour"',
+                thaiMeaning: 'ฉันชอบสตรอว์เบอร์รี 1 ผล',
+                target: ['I', 'like', 'a', 'strawberry.'],
+                pool: ['I', 'like', 'a', 'an', 'strawberry.']
+            },
+            {
+                emoji: '🥭',
+                fruitEn: 'Mango',
+                question: 'What is it?',
+                thaiTask: 'คำถาม: นี่คืออะไร? (ตอบโครงสร้าง It is ...)',
+                clue: '"Golden Yellow"',
+                thaiMeaning: 'มันคือมะม่วง 1 ผล',
+                target: ['It', 'is', 'a', 'mango.'],
+                pool: ['It', 'is', 'a', 'an', 'mango.']
+            },
+            {
+                emoji: '🥥',
+                fruitEn: 'Coconut',
+                question: 'What fruit do you like?',
+                thaiTask: 'คำถาม: เธอชอบผลไม้อะไร? (ตอบโครงสร้าง I like ...)',
+                clue: '"Fresh & White"',
+                thaiMeaning: 'ฉันชอบมะพร้าว 1 ผล',
+                target: ['I', 'like', 'a', 'coconut.'],
+                pool: ['I', 'like', 'a', 'an', 'coconut.']
+            }
+        ];
+
+        const spinPreviewFruits = [
+            { emoji: '🍎', label: '???' },
+            { emoji: '🍌', label: '???' },
+            { emoji: '🍊', label: '???' },
+            { emoji: '🍉', label: '???' },
+            { emoji: '🍍', label: '???' },
+            { emoji: '🍓', label: '???' }
+        ];
+
+        const TOTAL_ROUNDS = 8;
+
+        let deck = [];
+        let roundIndex = 0;
+        let firstTryScore = 0;
+        let madeMistake = false;
+        let hasSpun = false;
+        let isSpinning = false;
+        let spinTimer = null;
+        let pickedWords = []; // [{ id, text }]
+        let choiceButtons = []; // [{ id, text, used }]
+        let roundSolved = false;
+        let isMuted = false;
+        let synth = null;
+
+        /**
+         * สลับลำดับข้อมูลแบบสุ่ม (Fisher-Yates Shuffle)
+         */
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * อ่านออกเสียงภาษาอังกฤษด้วย Web Speech API
+         */
+        function speakText(text, rate = 0.85) {
+            try {
+                if (isMuted || !('speechSynthesis' in window) || !text) return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = rate;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
+        }
+
+        /**
+         * ฟังเสียงคำถามหรือประโยคคำตอบ
+         */
+        function speakQuestionOrAnswer() {
+            const item = deck[roundIndex];
+            if (!item || !hasSpun || isSpinning) return;
+            if (roundSolved) {
+                speakText(item.target.join(' '), 0.85);
+            } else if (pickedWords.length > 0) {
+                speakText(pickedWords.map(w => w.text).join(' '), 0.85);
+            } else {
+                speakText(item.question, 0.85);
+            }
+        }
+
+        /**
+         * เล่นเสียงเอฟเฟกต์ด้วย Tone.js
+         */
+        function playTone(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'spin') synth.triggerAttackRelease(['C4', 'E4', 'G4'], '16n', now);
+                if (type === 'tap') synth.triggerAttackRelease(['G4'], '32n', now);
+                if (type === 'ok') synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                if (type === 'no') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (e) {}
+        }
+
+        /**
+         * เปิด/ปิดเสียง
+         */
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('mute-icon').className = isMuted
+                ? 'fa-solid fa-volume-xmark text-slate-400'
+                : 'fa-solid fa-volume-high';
+        }
+
+        /**
+         * เริ่มเล่นเกม
+         */
+        function startGame() {
+            if (spinTimer) {
+                clearInterval(spinTimer);
+                spinTimer = null;
+            }
+            deck = shuffle(capsuleRounds).slice(0, TOTAL_ROUNDS);
+            roundIndex = 0;
+            firstTryScore = 0;
+
+            document.getElementById('score-text').innerText = '0';
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('play-view').classList.remove('hidden');
+
+            prepareBlankRound();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * ตั้งต้นรอบใหม่ให้ว่างก่อน จนกว่าเด็กจะกดปุ่มหมุนวงล้อแคปซูล
+         */
+        function prepareBlankRound() {
+            madeMistake = false;
+            hasSpun = false;
+            isSpinning = false;
+            roundSolved = false;
+            pickedWords = [];
+            choiceButtons = [];
+
+            document.getElementById('round-label').innerText = `รอบที่ ${roundIndex + 1} / ${TOTAL_ROUNDS}`;
+            document.getElementById('capsule-emoji').innerText = '❓';
+            document.getElementById('capsule-en').innerText = 'SPIN!';
+            document.getElementById('task-question').innerText = 'กดปุ่มสุ่มวงล้อแคปซูลเลยจ้า!';
+            document.getElementById('task-thai').innerText = 'ยังไม่มีรูปและคำถาม จนกว่าจะกดหมุนวงล้อ';
+            document.getElementById('task-clue').innerText = 'กดปุ่ม "หมุนวงล้อแคปซูล" ด้านล่างได้เลย';
+
+            const statusMsg = document.getElementById('status-msg');
+            statusMsg.className = 'text-sm font-bold text-amber-800 min-h-[24px] mb-4';
+            statusMsg.innerText = 'แตะปุ่ม "หมุนวงล้อแคปซูล" เพื่อสุ่มผลไม้และคำถามก่อนนะจ้า!';
+
+            document.getElementById('spin-btn').disabled = false;
+            document.getElementById('check-btn').classList.add('hidden');
+            document.getElementById('clear-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            renderBoard();
+        }
+
+        /**
+         * หมุนวงล้อแคปซูลให้หมุนติ้วๆ ก่อนเปิดรูปผลไม้และคำถามของรอบนี้
+         */
+        function spinCapsuleWheel() {
+            if (isSpinning || hasSpun || roundSolved) return;
+
+            const item = deck[roundIndex];
+            if (!item) return;
+
+            isSpinning = true;
+            document.getElementById('spin-btn').disabled = true;
+            document.getElementById('task-question').innerText = 'กำลังหมุนวงล้อ...';
+            document.getElementById('task-thai').innerText = 'ลุ้นดูว่าผลไม้อะไรจะออกมา!';
+
+            playTone('spin');
+
+            let tick = 0;
+            const orb = document.getElementById('capsule-orb');
+            orb.classList.remove('capsule-pop');
+
+            spinTimer = setInterval(() => {
+                const preview = spinPreviewFruits[tick % spinPreviewFruits.length];
+                document.getElementById('capsule-emoji').innerText = preview.emoji;
+                document.getElementById('capsule-en').innerText = preview.label;
+                tick++;
+
+                if (tick >= 10) {
+                    clearInterval(spinTimer);
+                    spinTimer = null;
+
+                    isSpinning = false;
+                    hasSpun = true;
+
+                    choiceButtons = shuffle(item.pool).map((txt, idx) => ({
+                        id: `w-${roundIndex}-${idx}`,
+                        text: txt,
+                        used: false
+                    }));
+
+                    document.getElementById('capsule-emoji').innerText = item.emoji;
+                    document.getElementById('capsule-en').innerText = item.fruitEn;
+                    document.getElementById('task-question').innerText = item.question;
+                    document.getElementById('task-thai').innerText = item.thaiTask;
+                    document.getElementById('task-clue').innerText = item.clue;
+
+                    void orb.offsetWidth;
+                    orb.classList.add('capsule-pop');
+
+                    const statusMsg = document.getElementById('status-msg');
+                    statusMsg.className = 'text-sm font-bold text-amber-800 min-h-[24px] mb-4';
+                    statusMsg.innerText = 'จิ้มคำด้านล่างเรียงเป็นประโยคให้ถูกต้องนะจ้า!';
+
+                    document.getElementById('check-btn').classList.remove('hidden');
+                    document.getElementById('clear-btn').classList.remove('hidden');
+
+                    renderBoard();
+                    speakText(item.question, 0.85);
+                }
+            }, 85);
+        }
+
+        /**
+         * วาดแถบประโยคและปุ่มคำ
+         */
+        function renderBoard() {
+            const item = deck[roundIndex];
+            const displayEl = document.getElementById('sentence-display');
+            const buttonsEl = document.getElementById('word-buttons');
+
+            displayEl.innerHTML = '';
+            buttonsEl.innerHTML = '';
+
+            if (!hasSpun) {
+                const waitMsg = document.createElement('span');
+                waitMsg.className = 'text-amber-700/80 font-bold text-sm sm:text-base';
+                waitMsg.innerText = isSpinning
+                    ? 'วงล้อกำลังหมุน... รอสักครู่จ้า'
+                    : 'กดปุ่ม "หมุนวงล้อแคปซูล" ด้านบนเพื่อเปิดโจทย์ก่อนนะ';
+                displayEl.appendChild(waitMsg);
+                return;
+            }
+
+            if (pickedWords.length === 0) {
+                const placeholder = document.createElement('span');
+                placeholder.className = 'text-slate-400 font-bold text-sm sm:text-base';
+                placeholder.innerText = 'แตะคำทีละคำเพื่อเรียงเป็นประโยค...';
+                displayEl.appendChild(placeholder);
+            } else {
+                pickedWords.forEach((w, idx) => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = `bounce-card px-4 py-2 rounded-2xl font-eng font-bold text-lg sm:text-xl border-2 shadow-xs cursor-pointer ${
+                        roundSolved
+                            ? 'bg-emerald-100 border-emerald-400 text-emerald-900'
+                            : 'bg-white border-amber-400 text-slate-900'
+                    }`;
+                    chip.innerText = w.text;
+                    chip.disabled = roundSolved;
+                    chip.onclick = () => unpickWord(idx);
+                    displayEl.appendChild(chip);
+                });
+            }
+
+            choiceButtons.forEach(btnObj => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `bounce-card px-4 py-2.5 rounded-2xl font-eng font-bold text-lg sm:text-xl border-2 shadow-sm cursor-pointer ${
+                    btnObj.used || roundSolved
+                        ? 'bg-slate-100 border-slate-200 text-slate-300 opacity-50 cursor-default'
+                        : 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-slate-800'
+                }`;
+                btn.innerText = btnObj.text;
+                btn.disabled = btnObj.used || roundSolved || (item && pickedWords.length >= item.target.length);
+                btn.onclick = () => pickWord(btnObj.id);
+                buttonsEl.appendChild(btn);
+            });
+        }
+
+        /**
+         * จิ้มคำขึ้นมาใส่แถบประโยค
+         */
+        function pickWord(id) {
+            const item = deck[roundIndex];
+            if (roundSolved || pickedWords.length >= item.target.length) return;
+
+            const found = choiceButtons.find(b => b.id === id && !b.used);
+            if (!found) return;
+
+            found.used = true;
+            pickedWords.push({ id: found.id, text: found.text });
+            playTone('tap');
+            speakText(found.text.replace('.', ''), 0.85);
+            renderBoard();
+        }
+
+        /**
+         * เอาคำออกจากแถบประโยค
+         */
+        function unpickWord(pos) {
+            if (roundSolved) return;
+            const [removed] = pickedWords.splice(pos, 1);
+            if (removed) {
+                const found = choiceButtons.find(b => b.id === removed.id);
+                if (found) found.used = false;
+                playTone('tap');
+                renderBoard();
+            }
+        }
+
+        /**
+         * ล้างคำที่จิ้มทั้งหมด
+         */
+        function clearPicked() {
+            if (roundSolved || pickedWords.length === 0) return;
+            pickedWords = [];
+            choiceButtons.forEach(b => { b.used = false; });
+            playTone('tap');
+            renderBoard();
+        }
+
+        /**
+         * ตรวจประโยคที่สร้าง
+         */
+        function checkSentence() {
+            const item = deck[roundIndex];
+            if (!item || roundSolved) return;
+
+            const statusMsg = document.getElementById('status-msg');
+
+            if (pickedWords.length < item.target.length) {
+                playTone('no');
+                statusMsg.className = 'text-sm font-bold text-rose-600 min-h-[24px] mb-4';
+                statusMsg.innerText = `จิ้มคำให้ครบ ${item.target.length} คำก่อนนะจ้า!`;
+                return;
+            }
+
+            const isRight = pickedWords.every((w, i) => w.text === item.target[i]);
+
+            if (isRight) {
+                roundSolved = true;
+                playTone('ok');
+                speakText(item.target.join(' '), 0.85);
+
+                if (!madeMistake) {
+                    firstTryScore++;
+                    document.getElementById('score-text').innerText = String(firstTryScore);
+                }
+
+                statusMsg.className = 'text-sm font-bold text-emerald-700 min-h-[24px] mb-4';
+                statusMsg.innerText = `🎉 เยี่ยมมาก! "${item.target.join(' ')}" (${item.thaiMeaning})`;
+
+                document.getElementById('check-btn').classList.add('hidden');
+                document.getElementById('clear-btn').classList.add('hidden');
+
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+                nextBtn.innerHTML = roundIndex === TOTAL_ROUNDS - 1
+                    ? '<span>ดูคะแนน</span> <i class="fa-solid fa-trophy ml-1"></i>'
+                    : '<span>รอบถัดไป</span> <i class="fa-solid fa-arrow-right ml-1"></i>';
+
+                renderBoard();
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 25,
+                        spread: 48,
+                        colors: ['#F59E0B', '#84CC16', '#FB7185', '#FDE047'],
+                        origin: { y: 0.72 }
+                    });
+                }
+            } else {
+                madeMistake = true;
+                playTone('no');
+                const displayEl = document.getElementById('sentence-display');
+                displayEl.classList.add('shake');
+
+                statusMsg.className = 'text-sm font-bold text-rose-600 min-h-[24px] mb-4';
+                statusMsg.innerText = 'ยังไม่ตรงนะ แตะคำในแถบเพื่อเปลี่ยนได้เลยจ้า!';
+
+                setTimeout(() => {
+                    displayEl.classList.remove('shake');
+                }, 400);
+            }
+        }
+
+        /**
+         * ไปรอบถัดไป หรือสรุปผล
+         */
+        function nextRound() {
+            roundIndex++;
+            if (roundIndex < TOTAL_ROUNDS) {
+                prepareBlankRound();
+            } else {
+                showResult();
+            }
+        }
+
+        /**
+         * แสดงหน้าสรุปคะแนน
+         */
+        function showResult() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('final-score').innerText = String(firstTryScore);
+
+            const starsEl = document.getElementById('result-stars');
+            if (firstTryScore >= 7) {
+                starsEl.innerText = '⭐⭐⭐';
+            } else if (firstTryScore >= 4) {
+                starsEl.innerText = '⭐⭐';
+            } else {
+                starsEl.innerText = '⭐';
+            }
+
+            playTone('win');
+            speakText('Great job!', 0.85);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 75,
+                    colors: ['#F59E0B', '#84CC16', '#FB7185', '#FDE047'],
+                    origin: { y: 0.6 }
+                });
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

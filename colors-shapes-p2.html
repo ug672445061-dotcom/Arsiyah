@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมจิ๊กซอว์เติมตัวอักษรสีและรูปทรง (ป.2) - Missing Letter Jigsaw | ครูอาซียะห์ อุเซ็น</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; }
+        .hidden { display: none !important; }
+        .font-eng { font-family: 'Fredoka', 'Prompt', sans-serif; }
+
+        body {
+            margin: 0;
+            font-family: 'Prompt', sans-serif;
+            color: #334155;
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#BAE6FD 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 4px solid #BAE6FD;
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.08);
+        }
+
+        .nav-inner {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .nav-title-wrap { display: flex; align-items: center; gap: 8px; }
+        .nav-title {
+            margin: 0;
+            font-size: clamp(1.05rem, 2.5vw, 1.45rem);
+            font-weight: 700;
+            color: #0284C7;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: #E0F2FE;
+            color: #075985;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 9px 16px;
+            border-radius: 16px;
+            border: 2px solid #BAE6FD;
+        }
+        .back-link:hover { background: #BAE6FD; }
+
+        .mute-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            border: 2px solid #D8B4FE;
+            background: #F3E8FF;
+            color: #6B21A8;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .mute-btn:hover { background: #E9D5FF; }
+
+        .bounce-card {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bounce-card:hover:not(:disabled) { transform: translateY(-4px) scale(1.03); }
+        .bounce-card:active:not(:disabled) { transform: scale(0.96); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .floating { display: inline-block; animation: float 3s ease-in-out infinite; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .shake { animation: shake 0.35s ease-in-out; }
+
+        .main-wrap {
+            flex: 1;
+            max-width: 920px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 28px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .view-box { width: 100%; }
+
+        .start-card {
+            max-width: 720px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FCFF 100%);
+            border-radius: 36px;
+            padding: 28px 24px 36px;
+            border: 4px solid #7DD3FC;
+            box-shadow: 0 18px 40px rgba(14, 165, 233, 0.14);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-rainbow-bar {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 10px;
+            background: linear-gradient(90deg, #38BDF8, #A855F7, #F472B6, #FACC15);
+        }
+
+        .grade-pill {
+            display: inline-block;
+            margin-top: 8px; margin-bottom: 12px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: #F3E8FF;
+            color: #6B21A8;
+            border: 2px solid #D8B4FE;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .hero-title {
+            margin: 0 0 6px;
+            font-size: clamp(1.9rem, 5vw, 2.85rem);
+            font-weight: 700;
+            color: #0F172A;
+        }
+        .hero-title span {
+            color: #0284C7;
+            text-decoration: underline wavy #C084FC 3px;
+            text-underline-offset: 6px;
+        }
+
+        .hero-subtitle {
+            margin: 0 0 20px;
+            font-size: clamp(1.05rem, 2.5vw, 1.38rem);
+            font-weight: 700;
+            color: #7E22CE;
+        }
+
+        .jigsaw-preview {
+            max-width: 520px;
+            margin: 0 auto 22px;
+            background: linear-gradient(135deg, #E0F2FE 0%, #F3E8FF 100%);
+            border: 3px solid #BAE6FD;
+            border-radius: 26px;
+            padding: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .demo-tile {
+            width: 48px;
+            height: 52px;
+            border-radius: 14px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .demo-given {
+            background: #FFFFFF;
+            border: 3px solid #7DD3FC;
+            color: #0F172A;
+        }
+
+        .demo-blank {
+            background: #FAF5FF;
+            border: 3px dashed #A855F7;
+            color: #7E22CE;
+        }
+
+        .start-desc {
+            max-width: 560px;
+            margin: 0 auto 24px;
+            font-size: 1rem;
+            line-height: 1.65;
+            color: #475569;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #0EA5E9 0%, #7C3AED 100%);
+            color: #FFFFFF;
+            border: 3px solid #FFFFFF;
+            border-radius: 20px;
+            padding: 14px 32px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(99, 102, 241, 0.32);
+        }
+
+        .play-hud {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+
+        .hud-badge-main {
+            background: linear-gradient(135deg, #0284C7 0%, #7C3AED 100%);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+            border-radius: 16px;
+        }
+
+        .hud-right { display: flex; align-items: center; gap: 8px; }
+        .hud-stat {
+            background: #FFFFFF;
+            color: #6B21A8;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border-radius: 16px;
+            border: 2px solid #D8B4FE;
+        }
+
+        .reset-btn {
+            background: #FFFFFF;
+            color: #0369A1;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 13px;
+            border-radius: 16px;
+            border: 2px solid #BAE6FD;
+            cursor: pointer;
+        }
+        .reset-btn:hover { background: #E0F2FE; }
+
+        .game-box {
+            background: #FFFFFF;
+            border-radius: 34px;
+            padding: 24px 20px 28px;
+            border: 4px solid #7DD3FC;
+            box-shadow: 0 16px 36px rgba(14, 165, 233, 0.14);
+            text-align: center;
+        }
+
+        .visual-stage {
+            max-width: 560px;
+            margin: 0 auto 18px;
+            background: linear-gradient(135deg, #E0F2FE 0%, #F3E8FF 100%);
+            border: 3px solid #BAE6FD;
+            border-radius: 26px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clue-th {
+            margin: 2px 0 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .clue-sub {
+            margin: 0 0 6px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #6B21A8;
+        }
+
+        .listen-btn {
+            background: #FFFFFF;
+            color: #0284C7;
+            border: 2px solid #7DD3FC;
+            border-radius: 14px;
+            padding: 7px 16px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+        .listen-btn:hover { background: #E0F2FE; }
+
+        .slots-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 64px;
+            margin: 14px auto;
+        }
+
+        .letter-slot {
+            width: 48px;
+            height: 56px;
+            border-radius: 16px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.65rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #93C5FD;
+            background: #F0F9FF;
+            color: #0F172A;
+            padding: 0;
+        }
+
+        .letter-slot.missing-empty {
+            border: 3px dashed #A855F7;
+            background: #FAF5FF;
+            color: #7E22CE;
+            cursor: pointer;
+        }
+
+        .letter-slot.missing-filled {
+            border: 3px solid #7C3AED;
+            background: #EDE9FE;
+            color: #4C1D95;
+            cursor: pointer;
+        }
+
+        .letter-slot.solved-slot {
+            border: 3px solid #22C55E;
+            background: #DCFCE7;
+            color: #14532D;
+            cursor: default;
+        }
+
+        .bank-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            max-width: 540px;
+            margin: 14px auto 0;
+        }
+
+        .tile-btn {
+            min-width: 52px;
+            height: 54px;
+            padding: 0 14px;
+            border-radius: 18px;
+            border: 3px solid #818CF8;
+            background: linear-gradient(145deg, #EFF6FF 0%, #F5F3FF 100%);
+            color: #1E1B4B;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(99, 102, 241, 0.14);
+        }
+
+        .tile-btn:hover:not(:disabled) {
+            border-color: #7C3AED;
+            background: linear-gradient(145deg, #E0F2FE 0%, #EDE9FE 100%);
+        }
+
+        .tile-btn:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        .feedback-text {
+            margin: 16px 0 0;
+            min-height: 24px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0369A1;
+        }
+
+        .action-row {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .clear-btn {
+            background: #F1F5F9;
+            color: #334155;
+            border: 2px solid #CBD5E1;
+            border-radius: 16px;
+            padding: 10px 20px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .check-btn {
+            background: linear-gradient(135deg, #0EA5E9 0%, #7C3AED 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 18px;
+            padding: 11px 28px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(99, 102, 241, 0.28);
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 18px;
+            padding: 12px 28px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+        }
+
+        .result-card {
+            max-width: 520px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 36px;
+            padding: 36px 26px;
+            border: 4px solid #A855F7;
+            box-shadow: 0 18px 40px rgba(126, 34, 206, 0.14);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-trophy { font-size: 4rem; margin: 8px 0 10px; }
+        .result-title { margin: 0 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 700; color: #0284C7; }
+        .result-sub { margin: 0 0 14px; font-size: 1rem; font-weight: 700; color: #7E22CE; }
+        .result-stars { font-size: 2.2rem; margin-bottom: 18px; letter-spacing: 6px; }
+
+        .score-box {
+            display: inline-block;
+            background: #F0F9FF;
+            border: 3px solid #BAE6FD;
+            border-radius: 24px;
+            padding: 16px 32px;
+            margin-bottom: 24px;
+        }
+        .score-label { margin: 0 0 4px; font-size: 0.82rem; font-weight: 700; color: #0369A1; }
+        .score-num { margin: 0; font-size: 2.6rem; font-weight: 700; color: #7E22CE; }
+        .score-num span { font-size: 1.25rem; color: #64748B; }
+
+        .site-footer {
+            background: #FFFFFF;
+            border-top: 4px solid #BAE6FD;
+            padding: 18px 16px;
+            text-align: center;
+        }
+        .site-footer p { margin: 0; font-weight: 700; color: #334155; }
+        .site-footer .sub-foot { margin-top: 4px; font-size: 0.8rem; font-weight: 400; color: #64748B; }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="nav-inner">
+            <a href="list-game.html" class="back-link bounce-card">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
+
+            <div class="nav-title-wrap">
+                <span class="floating" style="font-size:1.5rem;">🧩</span>
+                <h1 class="nav-title font-eng">Missing Letter Jigsaw</h1>
+            </div>
+
+            <button type="button" onclick="toggleMute()" id="mute-btn" class="mute-btn bounce-card" title="เปิด/ปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-wrap">
+        <div class="view-box">
+
+            <div id="start-view" class="start-card">
+                <div class="top-rainbow-bar"></div>
+                <span class="grade-pill">🧩 ระดับชั้น ป.2 • ครูอาซียะห์ อุเซ็น</span>
+                <h2 class="hero-title font-eng">Missing Letter <span>Jigsaw!</span></h2>
+                <h3 class="hero-subtitle font-eng">Fill the Missing Letters of Colors &amp; Shapes</h3>
+
+                <div class="jigsaw-preview">
+                    <span class="demo-tile demo-given">S</span>
+                    <span class="demo-tile demo-given">T</span>
+                    <span class="demo-tile demo-blank">?</span>
+                    <span class="demo-tile demo-given">R</span>
+                    <span class="demo-emoji" style="font-size:2.1rem; margin-left:6px;">⭐</span>
+                </div>
+
+                <p class="start-desc">
+                    ดูภาพสีและรูปทรงพร้อมคำใบ้ภาษาไทย แล้วแตะตัวอักษรมาเติมจิ๊กซอว์คำศัพท์ให้ครบถ้วน เล่นทั้งหมด <strong style="color:#0284C7;">2 รอบ</strong> (รอบ 1: สีสัน 🎨 • รอบ 2: รูปทรง 🔷) รอบละ 5 ข้อ รวม 10 ข้อจ้า!
+                </p>
+
+                <button type="button" onclick="startGame()" class="start-btn bounce-card">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start Jigsaw</span>
+                </button>
+            </div>
+
+            <div id="play-view" class="hidden">
+                <div class="play-hud">
+                    <span id="stage-badge" class="hud-badge-main">🎨 รอบที่ 1 / 2: หมวดสี</span>
+                    <div class="hud-right">
+                        <span class="hud-stat">⭐ คะแนน <span id="score-text">0</span> / 10</span>
+                        <button type="button" onclick="startGame()" class="reset-btn bounce-card" title="เริ่มใหม่">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="game-box">
+                    <p id="q-counter" style="margin:0 0 10px; font-size:0.85rem; font-weight:700; color:#64748B;">
+                        ข้อที่ 1 / 5
+                    </p>
+
+                    <div class="visual-stage">
+                        <div id="item-svg-box"></div>
+                        <p id="clue-th" class="clue-th">สีแดง</p>
+                        <p id="clue-sub" class="clue-sub">Bright &amp; Cheerful</p>
+                        <button type="button" onclick="speakCurrentWord()" class="listen-btn bounce-card">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>ฟังเสียงคำศัพท์</span>
+                        </button>
+                    </div>
+
+                    <div id="slots-row" class="slots-row"></div>
+                    <div id="bank-row" class="bank-row"></div>
+
+                    <p id="feedback-text" class="feedback-text">แตะตัวอักษรด้านล่างมาเติมในช่องว่างได้เลยจ้า!</p>
+
+                    <div class="action-row">
+                        <button id="clear-btn" type="button" onclick="clearFilled()" class="clear-btn bounce-card">
+                            ล้างตัวอักษร
+                        </button>
+                        <button id="check-btn" type="button" onclick="checkWord()" class="check-btn bounce-card">
+                            ตรวจคำศัพท์
+                        </button>
+                        <button id="next-btn" type="button" onclick="nextQuestion()" class="hidden next-btn bounce-card">
+                            <span>ข้อถัดไป</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="result-view" class="hidden result-card">
+                <div class="top-rainbow-bar"></div>
+                <div class="result-trophy floating">🏆</div>
+                <h2 class="result-title font-eng">Great Job!</h2>
+                <p class="result-sub">เก่งมากๆ เลยจ้า! เติมจิ๊กซอว์คำศัพท์สีและรูปทรงครบทั้ง 2 รอบแล้ว!</p>
+                <div id="result-stars" class="result-stars">⭐⭐⭐</div>
+                <div class="score-box">
+                    <p class="score-label">คะแนนที่ได้</p>
+                    <p class="score-num font-eng"><span id="final-score">0</span> <span>/ 10</span></p>
+                </div>
+                <div>
+                    <button type="button" onclick="startGame()" class="start-btn bounce-card">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>เล่นใหม่อีกครั้ง</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="sub-foot">Colors &amp; Shapes Missing Letter Jigsaw • ชั้นประถมศึกษาปีที่ 2</p>
+    </footer>
+
+    <script>
+        const colorBank = [
+            {
+                word: 'RED',
+                th: 'สีแดง',
+                sub: 'Bright & Cheerful',
+                missing: [1],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(225,29,72,0.32));">
+                    <defs><linearGradient id="jRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF5A7E"/><stop offset="100%" stop-color="#E11D48"/></linearGradient></defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#jRed)" stroke="#BE123C" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FFF1F2" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                word: 'BLUE',
+                th: 'สีฟ้า / น้ำเงิน',
+                sub: 'Cool & Sky',
+                missing: [1, 3],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(2,132,199,0.32));">
+                    <defs><linearGradient id="jBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#jBlue)" stroke="#0369A1" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#F0F9FF" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                word: 'YELLOW',
+                th: 'สีเหลือง',
+                sub: 'Sunny & Bright',
+                missing: [1, 4],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(202,138,4,0.32));">
+                    <defs><linearGradient id="jYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#EAB308"/></linearGradient></defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#jYellow)" stroke="#CA8A04" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FFFFFF" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                word: 'GREEN',
+                th: 'สีเขียว',
+                sub: 'Fresh Nature',
+                missing: [1, 3],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(5,150,105,0.32));">
+                    <defs><linearGradient id="jGreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#059669"/></linearGradient></defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#jGreen)" stroke="#047857" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#ECFDF5" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                word: 'PINK',
+                th: 'สีชมพู',
+                sub: 'Sweet & Cute',
+                missing: [1, 3],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(219,39,119,0.32));">
+                    <defs><linearGradient id="jPink" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F472B6"/><stop offset="100%" stop-color="#DB2777"/></linearGradient></defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#jPink)" stroke="#BE185D" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FDF2F8" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                word: 'PURPLE',
+                th: 'สีม่วง',
+                sub: 'Magical & Fun',
+                missing: [1, 4],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(147,51,234,0.32));">
+                    <defs><linearGradient id="jPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C084FC"/><stop offset="100%" stop-color="#7E22CE"/></linearGradient></defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#jPurple)" stroke="#6B21A8" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FAF5FF" opacity="0.85"/>
+                </svg>`
+            }
+        ];
+
+        const shapeBank = [
+            {
+                word: 'CIRCLE',
+                th: 'วงกลม',
+                sub: 'Round & Happy',
+                missing: [1, 4],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(2,132,199,0.3));">
+                    <circle cx="60" cy="60" r="44" fill="#0EA5E9" stroke="#0369A1" stroke-width="5"/>
+                    <ellipse cx="43" cy="39" rx="11" ry="5" transform="rotate(-25 43 39)" fill="#E0F2FE" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                word: 'SQUARE',
+                th: 'สี่เหลี่ยมจัตุรัส',
+                sub: '4 Equal Sides',
+                missing: [1, 4],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(13,148,136,0.3));">
+                    <rect x="20" y="20" width="80" height="80" rx="14" fill="#14B8A6" stroke="#0F766E" stroke-width="5"/>
+                    <rect x="30" y="30" width="22" height="8" rx="4" fill="#F0FDFA" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                word: 'TRIANGLE',
+                th: 'สามเหลี่ยม',
+                sub: '3 Pointy Corners',
+                missing: [2, 5],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(79,70,229,0.3));">
+                    <polygon points="60,16 104,96 16,96" fill="#6366F1" stroke="#4338CA" stroke-width="5" stroke-linejoin="round"/>
+                </svg>`
+            },
+            {
+                word: 'STAR',
+                th: 'รูปดาว',
+                sub: 'Twinkle in the Sky',
+                missing: [1, 2],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(217,119,6,0.32));">
+                    <polygon points="60,12 75,44 110,49 84,73 91,108 60,91 29,108 36,73 10,49 45,44" fill="#F59E0B" stroke="#B45309" stroke-width="4.5" stroke-linejoin="round"/>
+                </svg>`
+            },
+            {
+                word: 'HEART',
+                th: 'รูปหัวใจ',
+                sub: 'Sweet & Lovely',
+                missing: [1, 3],
+                svg: `<svg viewBox="0 0 120 120" style="width:92px;height:92px;filter:drop-shadow(0 6px 10px rgba(225,29,72,0.32));">
+                    <path d="M60 102 C20 74, 14 40, 36 25 C49 17, 57 26, 60 34 C63 26, 71 17, 84 25 C106 40, 100 74, 60 102 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="4.5" stroke-linejoin="round"/>
+                </svg>`
+            }
+        ];
+
+        const STAGES = [
+            { title: '🎨 รอบที่ 1 / 2: หมวดสี (Colors)', count: 5, bank: colorBank },
+            { title: '🔷 รอบที่ 2 / 2: หมวดรูปทรง (Shapes)', count: 5, bank: shapeBank }
+        ];
+
+        const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+        let questions = [];
+        let qIndex = 0;
+        let score = 0;
+        let firstTry = true;
+        let solved = false;
+        let filledMap = {}; // slotIndex -> { bankId, letter }
+        let bankTiles = []; // [{ id, letter, used }]
+        let isMuted = false;
+        let synth = null;
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function speakText(text) {
+            try {
+                if (isMuted || !('speechSynthesis' in window) || !text) return;
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = 0.85;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        function speakCurrentWord() {
+            const q = questions[qIndex];
+            if (q) speakText(q.word);
+        }
+
+        function playTone(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'tap') synth.triggerAttackRelease(['G4'], '32n', now);
+                if (type === 'ok') synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                if (type === 'no') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (e) {}
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('mute-icon').className = isMuted
+                ? 'fa-solid fa-volume-xmark'
+                : 'fa-solid fa-volume-high';
+        }
+
+        function startGame() {
+            const built = [];
+            STAGES.forEach((stage, sIdx) => {
+                const picks = shuffle(stage.bank).slice(0, stage.count);
+                picks.forEach((item, idx) => {
+                    built.push({
+                        stageIndex: sIdx,
+                        stageTitle: stage.title,
+                        roundNum: idx + 1,
+                        roundTotal: stage.count,
+                        word: item.word,
+                        th: item.th,
+                        sub: item.sub,
+                        missing: item.missing,
+                        svg: item.svg
+                    });
+                });
+            });
+
+            questions = built;
+            qIndex = 0;
+            score = 0;
+            document.getElementById('score-text').innerText = '0';
+
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('play-view').classList.remove('hidden');
+
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderQuestion() {
+            const q = questions[qIndex];
+            solved = false;
+            firstTry = true;
+            filledMap = {};
+
+            const neededLetters = q.missing.map(pos => q.word[pos]);
+            const extraPool = shuffle(ALPHABET.filter(ch => !neededLetters.includes(ch))).slice(0, 3);
+            bankTiles = shuffle([...neededLetters, ...extraPool]).map((letter, i) => ({
+                id: `tile-${qIndex}-${i}`,
+                letter,
+                used: false
+            }));
+
+            document.getElementById('stage-badge').innerText = q.stageTitle;
+            document.getElementById('q-counter').innerText = `ข้อที่ ${q.roundNum} / ${q.roundTotal} (รวม ${qIndex + 1} / ${questions.length})`;
+            document.getElementById('item-svg-box').innerHTML = q.svg;
+            document.getElementById('clue-th').innerText = q.th;
+            document.getElementById('clue-sub').innerText = q.sub;
+
+            const fb = document.getElementById('feedback-text');
+            fb.style.color = '#0369A1';
+            fb.innerText = 'แตะตัวอักษรด้านล่างมาเติมในช่องว่างได้เลยจ้า!';
+
+            document.getElementById('check-btn').classList.remove('hidden');
+            document.getElementById('clear-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            renderSlotsAndBank();
+        }
+
+        function renderSlotsAndBank() {
+            const q = questions[qIndex];
+            const slotsRow = document.getElementById('slots-row');
+            const bankRow = document.getElementById('bank-row');
+            slotsRow.innerHTML = '';
+            bankRow.innerHTML = '';
+
+            for (let i = 0; i < q.word.length; i++) {
+                const isMissing = q.missing.includes(i);
+                const slot = document.createElement('button');
+                slot.type = 'button';
+
+                if (!isMissing) {
+                    slot.className = 'letter-slot';
+                    slot.innerText = q.word[i];
+                    slot.disabled = true;
+                } else if (solved) {
+                    slot.className = 'letter-slot solved-slot';
+                    slot.innerText = q.word[i];
+                    slot.disabled = true;
+                } else if (filledMap[i]) {
+                    slot.className = 'letter-slot missing-filled bounce-card';
+                    slot.innerText = filledMap[i].letter;
+                    slot.onclick = () => removeSlotLetter(i);
+                } else {
+                    slot.className = 'letter-slot missing-empty';
+                    slot.innerText = '?';
+                    slot.disabled = true;
+                }
+
+                slotsRow.appendChild(slot);
+            }
+
+            bankTiles.forEach(t => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'tile-btn bounce-card';
+                btn.innerText = t.letter;
+                btn.disabled = t.used || solved;
+                btn.onclick = () => placeLetterInNextSlot(t.id);
+                bankRow.appendChild(btn);
+            });
+        }
+
+        function placeLetterInNextSlot(tileId) {
+            if (solved) return;
+            const q = questions[qIndex];
+            const tile = bankTiles.find(t => t.id === tileId && !t.used);
+            if (!tile) return;
+
+            const emptySlotIdx = q.missing.find(pos => !filledMap[pos]);
+            if (emptySlotIdx === undefined) return;
+
+            tile.used = true;
+            filledMap[emptySlotIdx] = { bankId: tile.id, letter: tile.letter };
+            playTone('tap');
+            speakText(tile.letter);
+            renderSlotsAndBank();
+        }
+
+        function removeSlotLetter(slotIdx) {
+            if (solved || !filledMap[slotIdx]) return;
+            const removed = filledMap[slotIdx];
+            const tile = bankTiles.find(t => t.id === removed.bankId);
+            if (tile) tile.used = false;
+            delete filledMap[slotIdx];
+            playTone('tap');
+            renderSlotsAndBank();
+        }
+
+        function clearFilled() {
+            if (solved) return;
+            filledMap = {};
+            bankTiles.forEach(t => { t.used = false; });
+            playTone('tap');
+            renderSlotsAndBank();
+        }
+
+        function checkWord() {
+            if (solved) return;
+            const q = questions[qIndex];
+            const fb = document.getElementById('feedback-text');
+
+            const allFilled = q.missing.every(pos => Boolean(filledMap[pos]));
+            if (!allFilled) {
+                playTone('no');
+                fb.style.color = '#DC2626';
+                fb.innerText = 'เติมตัวอักษรให้ครบทุกช่องว่างก่อนนะจ้า!';
+                return;
+            }
+
+            const isCorrect = q.missing.every(pos => filledMap[pos].letter === q.word[pos]);
+
+            if (isCorrect) {
+                solved = true;
+                playTone('ok');
+                speakText(q.word);
+
+                if (firstTry) {
+                    score++;
+                    document.getElementById('score-text').innerText = String(score);
+                }
+
+                fb.style.color = '#15803D';
+                fb.innerText = `🎉 เยี่ยมมาก! สะกดถูกต้อง "${q.word}" (${q.th})`;
+
+                document.getElementById('check-btn').classList.add('hidden');
+                document.getElementById('clear-btn').classList.add('hidden');
+
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+                nextBtn.innerHTML = qIndex === questions.length - 1
+                    ? '<span>ดูคะแนน</span> <i class="fa-solid fa-trophy"></i>'
+                    : '<span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right"></i>';
+
+                renderSlotsAndBank();
+            } else {
+                firstTry = false;
+                playTone('no');
+                const slotsRow = document.getElementById('slots-row');
+                slotsRow.classList.add('shake');
+                fb.style.color = '#DC2626';
+                fb.innerText = 'ยังไม่ตรงนะ ลองแตะตัวอักษรในช่องเพื่อเปลี่ยนใหม่จ้า!';
+                setTimeout(() => slotsRow.classList.remove('shake'), 380);
+            }
+        }
+
+        function nextQuestion() {
+            qIndex++;
+            if (qIndex < questions.length) {
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('final-score').innerText = String(score);
+
+            const stars = document.getElementById('result-stars');
+            if (score >= 8) stars.innerText = '⭐⭐⭐';
+            else if (score >= 5) stars.innerText = '⭐⭐';
+            else stars.innerText = '⭐';
+
+            playTone('win');
+            speakText('Great job!');
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 75,
+                    colors: ['#38BDF8', '#A855F7', '#F472B6', '#FACC15'],
+                    origin: { y: 0.6 }
+                });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

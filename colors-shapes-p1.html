@@ -1,0 +1,1149 @@
+<!-- ... existing code ... -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมพลิกการ์ดจับคู่สีและรูปทรง (ป.1) - Colors &amp; Shapes Flip | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลด Tone.js สำหรับเสียงเอฟเฟกต์ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- โหลด Canvas Confetti สำหรับพลุฉลอง -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .font-eng {
+            font-family: 'Fredoka', 'Prompt', sans-serif;
+        }
+
+        /* พื้นหลังลายจุดโทนฟ้าอ่อนละมุนเหมือนหน้าบทเรียน Colors & Shapes */
+        body {
+            margin: 0;
+            font-family: 'Prompt', sans-serif;
+            color: #334155;
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#BAE6FD 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* แถบเมนูด้านบน */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 4px solid #BAE6FD;
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.08);
+        }
+
+        .nav-inner {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .nav-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-title {
+            margin: 0;
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            font-weight: 700;
+            color: #0284C7;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: #E0F2FE;
+            color: #075985;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 9px 16px;
+            border-radius: 16px;
+            border: 2px solid #BAE6FD;
+        }
+
+        .back-link:hover {
+            background: #BAE6FD;
+        }
+
+        .mute-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            border: 2px solid #D8B4FE;
+            background: #F3E8FF;
+            color: #6B21A8;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .mute-btn:hover {
+            background: #E9D5FF;
+        }
+
+        /* เอฟเฟกต์ปุ่มและการ์ดเด้งดึ๋งน่ารักๆ */
+        .bounce-card {
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;
+        }
+        .bounce-card:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.02);
+        }
+        .bounce-card:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        /* แอนิเมชันลอยเบาๆ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .floating {
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* พื้นที่หลัก */
+        .main-wrap {
+            flex: 1;
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 28px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .view-box {
+            width: 100%;
+        }
+
+        /* การ์ดหน้าเริ่มเกม */
+        .start-card {
+            max-width: 760px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FCFF 100%);
+            border-radius: 36px;
+            padding: 28px 24px 36px;
+            border: 4px solid #7DD3FC;
+            box-shadow: 0 18px 40px rgba(14, 165, 233, 0.14);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-rainbow-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: linear-gradient(90deg, #38BDF8, #A855F7, #F472B6, #FACC15);
+        }
+
+        .grade-pill {
+            display: inline-block;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: #E0F2FE;
+            color: #0369A1;
+            border: 2px solid #BAE6FD;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .hero-title {
+            margin: 0 0 6px;
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .hero-title span {
+            color: #0284C7;
+            text-decoration: underline wavy #C084FC 3px;
+            text-underline-offset: 6px;
+        }
+
+        .hero-subtitle {
+            margin: 0 0 22px;
+            font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+            font-weight: 700;
+            color: #7E22CE;
+        }
+
+        .preview-showcase {
+            max-width: 560px;
+            margin: 0 auto 22px;
+            background: linear-gradient(135deg, #E0F2FE 0%, #F3E8FF 100%);
+            border: 3px solid #BAE6FD;
+            border-radius: 26px;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .mini-sample {
+            background: #FFFFFF;
+            border-radius: 18px;
+            padding: 12px 6px;
+            border: 2px solid #E2E8F0;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .color-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+        }
+
+        .mini-label {
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .start-desc {
+            max-width: 560px;
+            margin: 0 auto 24px;
+            font-size: 1rem;
+            line-height: 1.65;
+            color: #475569;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #0EA5E9 0%, #6366F1 100%);
+            color: #FFFFFF;
+            border: 3px solid #FFFFFF;
+            border-radius: 20px;
+            padding: 14px 32px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(59, 130, 246, 0.35);
+        }
+
+        /* แถบสถานะด้านบนกระดานเล่นเกม */
+        .play-hud {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 0 4px;
+        }
+
+        .hud-badge-main {
+            background: linear-gradient(135deg, #0284C7 0%, #7C3AED 100%);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
+        }
+
+        .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hud-stat {
+            background: #FFFFFF;
+            color: #334155;
+            font-weight: 700;
+            font-size: 0.88rem;
+            padding: 8px 14px;
+            border-radius: 16px;
+            border: 2px solid #BAE6FD;
+            box-shadow: 0 2px 8px rgba(14, 165, 233, 0.08);
+        }
+
+        .reset-btn {
+            background: #FFFFFF;
+            color: #0369A1;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 13px;
+            border-radius: 16px;
+            border: 2px solid #BAE6FD;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(14, 165, 233, 0.08);
+        }
+
+        .reset-btn:hover {
+            background: #E0F2FE;
+        }
+
+        /* กล่องกระดานพลิกการ์ด */
+        .board-panel {
+            background: #FFFFFF;
+            border-radius: 34px;
+            padding: 22px 18px 26px;
+            border: 4px solid #7DD3FC;
+            box-shadow: 0 16px 36px rgba(14, 165, 233, 0.14);
+        }
+
+        .feedback-banner {
+            margin: 0 0 18px;
+            min-height: 24px;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0369A1;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .cards-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 16px;
+            }
+            .board-panel {
+                padding: 26px;
+            }
+        }
+
+        /* ระบบพลิกการ์ด 3 มิติ (ภาพสี/รูปทรง <-> คำศัพท์) */
+        .flip-scene {
+            perspective: 1000px;
+        }
+        .flip-card {
+            position: relative;
+            width: 100%;
+            min-height: 146px;
+            background: transparent;
+            border: none;
+            padding: 0;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.34, 1.45, 0.64, 1);
+            cursor: pointer;
+        }
+        .flip-card.flipped,
+        .flip-card.matched {
+            transform: rotateY(180deg);
+        }
+        .flip-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+        }
+        .flip-back {
+            transform: rotateY(0deg);
+            background: linear-gradient(135deg, #38BDF8 0%, #818CF8 55%, #A855F7 100%);
+            border: 4px solid #FFFFFF;
+            color: #FFFFFF;
+        }
+        .flip-back-icon {
+            font-size: 2.1rem;
+            line-height: 1;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.16));
+        }
+        .flip-back-tag {
+            margin-top: 6px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+        .flip-front {
+            transform: rotateY(180deg);
+            border: 4px solid #E2E8F0;
+        }
+        .card-tag {
+            margin-top: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.92);
+            padding: 2px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            color: #334155;
+        }
+        .word-en {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0F172A;
+            line-height: 1.15;
+        }
+        .word-th {
+            margin-top: 3px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #475569;
+        }
+        .flip-card.matched .flip-front {
+            background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%) !important;
+            border-color: #22C55E !important;
+            box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.35);
+        }
+        @keyframes shakeFlipped {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            25% { transform: rotateY(180deg) translateX(-6px); }
+            50% { transform: rotateY(180deg) translateX(6px); }
+            75% { transform: rotateY(180deg) translateX(-4px); }
+        }
+        .shake-flipped {
+            animation: shakeFlipped 0.38s ease-in-out;
+        }
+
+        /* หน้าสรุปคะแนน */
+        .result-card {
+            max-width: 540px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 36px;
+            padding: 36px 26px;
+            border: 4px solid #A855F7;
+            box-shadow: 0 18px 40px rgba(126, 34, 206, 0.14);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-trophy {
+            font-size: 4rem;
+            margin-top: 8px;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            margin: 0 0 6px;
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            font-weight: 700;
+            color: #0284C7;
+        }
+
+        .result-sub {
+            margin: 0 0 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #7E22CE;
+        }
+
+        .result-stars {
+            font-size: 2.2rem;
+            margin-bottom: 18px;
+            letter-spacing: 6px;
+        }
+
+        .score-box {
+            display: inline-block;
+            background: #F0F9FF;
+            border: 3px solid #BAE6FD;
+            border-radius: 24px;
+            padding: 16px 32px;
+            margin-bottom: 24px;
+        }
+
+        .score-label {
+            margin: 0 0 4px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #0369A1;
+        }
+
+        .score-num {
+            margin: 0;
+            font-size: 2.6rem;
+            font-weight: 700;
+            color: #7E22CE;
+        }
+
+        .score-num span {
+            font-size: 1.25rem;
+            color: #64748B;
+        }
+
+        .score-flips {
+            margin: 6px 0 0;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        /* ส่วนท้ายเว็บ */
+        .site-footer {
+            background: #FFFFFF;
+            border-top: 4px solid #BAE6FD;
+            padding: 18px 16px;
+            text-align: center;
+        }
+
+        .site-footer p {
+            margin: 0;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .site-footer .sub-foot {
+            margin-top: 4px;
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #64748B;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- แถบเมนูด้านบน (Navbar) -->
+    <nav class="top-nav">
+        <div class="nav-inner">
+            <!-- ปุ่มกลับหน้าศูนย์รวมเกม -->
+            <a href="list-game.html" class="back-link bounce-card">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
+
+            <!-- โลโก้และชื่อเกมตรงกลาง -->
+            <div class="nav-title-wrap">
+                <span class="floating" style="font-size:1.5rem;">🃏</span>
+                <h1 class="nav-title font-eng">Colors &amp; Shapes Flip</h1>
+            </div>
+
+            <!-- ปุ่มเปิด/ปิดเสียง -->
+            <button type="button" onclick="toggleMute()" id="mute-btn" class="mute-btn bounce-card" title="เปิด/ปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- เนื้อหาหลัก -->
+    <main class="main-wrap">
+        <div class="view-box">
+
+            <!-- ========================================== -->
+            <!-- 1. หน้าเริ่มต้นเกม (Start Screen)           -->
+            <!-- ========================================== -->
+            <div id="start-view" class="start-card">
+                <div class="top-rainbow-bar"></div>
+
+                <span class="grade-pill">
+                    🎨 ระดับชั้น ป.1 • ครูอาซียะห์ อุเซ็น
+                </span>
+
+                <h2 class="hero-title font-eng">
+                    Colors &amp; Shapes <span>Card Flip!</span>
+                </h2>
+
+                <h3 class="hero-subtitle font-eng">
+                    Flip &amp; Match Picture with Word!
+                </h3>
+
+                <!-- ตัวอย่างสีและรูปทรงน่ารักๆ -->
+                <div class="preview-showcase">
+                    <div class="mini-sample">
+                        <span class="color-dot" style="background: linear-gradient(135deg, #FB7185, #E11D48);"></span>
+                        <span class="mini-label font-eng" style="color:#E11D48;">Red</span>
+                    </div>
+                    <div class="mini-sample">
+                        <span class="color-dot" style="background: linear-gradient(135deg, #38BDF8, #0284C7);"></span>
+                        <span class="mini-label font-eng" style="color:#0284C7;">Blue</span>
+                    </div>
+                    <div class="mini-sample">
+                        <span style="font-size:1.55rem; line-height:1;">⭐</span>
+                        <span class="mini-label font-eng" style="color:#D97706;">Star</span>
+                    </div>
+                    <div class="mini-sample">
+                        <span style="font-size:1.55rem; line-height:1;">💜</span>
+                        <span class="mini-label font-eng" style="color:#7E22CE;">Heart</span>
+                    </div>
+                </div>
+
+                <p class="start-desc">
+                    แตะเพื่อ <strong style="color:#0284C7;">พลิกการ์ดทีละ 2 ใบ</strong> เล่นทั้งหมด <strong style="color:#7E22CE;">2 รอบ</strong> (รอบ 1: สีสัน 🎨 • รอบ 2: รูปทรง ⭐) รอบละ 4 คู่ (8 ใบ) ชัดเจนสะใจ ป.1
+                </p>
+
+                <button type="button" onclick="startGame()" class="start-btn bounce-card">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start Flipping</span>
+                </button>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 2. หน้าเล่นเกมพลิกการ์ดจับคู่ (Flip Board)   -->
+            <!-- ========================================== -->
+            <div id="play-view" class="hidden">
+                <!-- แถบบอกรอบ คู่ที่จับได้ และจำนวนครั้งที่พลิก -->
+                <div class="play-hud">
+                    <span id="stage-badge" class="hud-badge-main">
+                        🎨 รอบที่ 1 / 2: หมวดสี (Colors)
+                    </span>
+
+                    <div class="hud-right">
+                        <span class="hud-stat" style="color:#6B21A8;">
+                            ⭐ จับคู่แล้ว <span id="matched-pairs">0</span> / <span id="stage-pairs-total">4</span>
+                        </span>
+                        <span class="hud-stat" style="color:#0369A1;">
+                            พลิก <span id="flips-count">0</span> ครั้ง
+                        </span>
+                        <button type="button" onclick="startGame()" class="reset-btn bounce-card" title="สับไพ่เริ่มใหม่">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- กระดานพลิกการ์ด -->
+                <div class="board-panel">
+                    <p id="feedback-msg" class="feedback-banner">
+                        รอบที่ 1: จับคู่ภาพสีกับคำศัพท์ให้ครบทั้ง 4 คู่กันเลยจ้า!
+                    </p>
+                    <div id="cards-board" class="cards-grid">
+                        <!-- สร้างด้วย JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 3. หน้าสรุปคะแนน (Result Screen)            -->
+            <!-- ========================================== -->
+            <div id="result-view" class="hidden result-card">
+                <div class="top-rainbow-bar"></div>
+
+                <div class="result-trophy floating">🏆</div>
+                <h2 class="result-title font-eng">Great Job!</h2>
+                <p class="result-sub">
+                    เก่งมากๆ เลยจ้า! เล่นครบทั้ง 2 รอบ (หมวดสีและหมวดรูปทรง) แล้ว!
+                </p>
+
+                <div id="result-stars" class="result-stars">⭐⭐⭐</div>
+
+                <div class="score-box">
+                    <p class="score-label">จับคู่สำเร็จครบทั้ง 2 รอบ</p>
+                    <p class="score-num font-eng">8 <span>/ 8 คู่</span></p>
+                    <p class="score-flips">
+                        จำนวนครั้งที่พลิกทั้งหมด: <span id="final-flips" style="color:#0284C7;">0</span> ครั้ง
+                    </p>
+                </div>
+
+                <div>
+                    <button type="button" onclick="startGame()" class="start-btn bounce-card">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>เล่นใหม่อีกครั้ง</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="site-footer">
+        <p>สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="sub-foot">Colors &amp; Shapes Card Flip • ชั้นประถมศึกษาปีที่ 1</p>
+    </footer>
+
+    <!-- JavaScript ระบบเกมพลิกการ์ดจับคู่สีและรูปทรง ป.1 -->
+    <script>
+        /**
+         * คลังคำศัพท์หมวดสี (รอบที่ 1) และหมวดรูปทรง (รอบที่ 2) สำหรับเกมพลิกการ์ด ป.1
+         * ปรับภาพให้ใหญ่ขึ้น สีสันสดชัดขึ้น และมีไฮไลต์มิติชัดเจน
+         */
+        const colorItems = [
+            {
+                id: 'red',
+                en: 'Red',
+                th: 'สีแดง',
+                bgStyle: 'background: linear-gradient(145deg, #FFE4E6 0%, #FECDD3 100%); border-color: #FB7185;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(225,29,72,0.32));">
+                    <defs>
+                        <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FF5A7E"/>
+                            <stop offset="100%" stop-color="#E11D48"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#gRed)" stroke="#BE123C" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FFF1F2" opacity="0.85"/>
+                    <circle cx="101" cy="79" r="6.5" fill="#F43F5E"/>
+                </svg>`
+            },
+            {
+                id: 'blue',
+                en: 'Blue',
+                th: 'สีฟ้า / น้ำเงิน',
+                bgStyle: 'background: linear-gradient(145deg, #E0F2FE 0%, #BAE6FD 100%); border-color: #38BDF8;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(2,132,199,0.32));">
+                    <defs>
+                        <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#38BDF8"/>
+                            <stop offset="100%" stop-color="#0284C7"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#gBlue)" stroke="#0369A1" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#F0F9FF" opacity="0.85"/>
+                    <circle cx="101" cy="79" r="6.5" fill="#0EA5E9"/>
+                </svg>`
+            },
+            {
+                id: 'yellow',
+                en: 'Yellow',
+                th: 'สีเหลือง',
+                bgStyle: 'background: linear-gradient(145deg, #FEF9C3 0%, #FEF08A 100%); border-color: #FACC15;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(202,138,4,0.32));">
+                    <defs>
+                        <linearGradient id="gYellow" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#FDE047"/>
+                            <stop offset="100%" stop-color="#EAB308"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#gYellow)" stroke="#CA8A04" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FFFFFF" opacity="0.85"/>
+                    <circle cx="101" cy="79" r="6.5" fill="#EAB308"/>
+                </svg>`
+            },
+            {
+                id: 'green',
+                en: 'Green',
+                th: 'สีเขียว',
+                bgStyle: 'background: linear-gradient(145deg, #D1FAE5 0%, #A7F3D0 100%); border-color: #34D399;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(5,150,105,0.32));">
+                    <defs>
+                        <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#34D399"/>
+                            <stop offset="100%" stop-color="#059669"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#gGreen)" stroke="#047857" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#ECFDF5" opacity="0.85"/>
+                    <circle cx="101" cy="79" r="6.5" fill="#10B981"/>
+                </svg>`
+            },
+            {
+                id: 'pink',
+                en: 'Pink',
+                th: 'สีชมพู',
+                bgStyle: 'background: linear-gradient(145deg, #FCE7F3 0%, #FBCFE8 100%); border-color: #F472B6;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(219,39,119,0.32));">
+                    <defs>
+                        <linearGradient id="gPink" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#F472B6"/>
+                            <stop offset="100%" stop-color="#DB2777"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#gPink)" stroke="#BE185D" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FDF2F8" opacity="0.85"/>
+                    <circle cx="101" cy="79" r="6.5" fill="#EC4899"/>
+                </svg>`
+            },
+            {
+                id: 'purple',
+                en: 'Purple',
+                th: 'สีม่วง',
+                bgStyle: 'background: linear-gradient(145deg, #F3E8FF 0%, #E9D5FF 100%); border-color: #C084FC;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(147,51,234,0.32));">
+                    <defs>
+                        <linearGradient id="gPurple" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#C084FC"/>
+                            <stop offset="100%" stop-color="#7E22CE"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#gPurple)" stroke="#6B21A8" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FAF5FF" opacity="0.85"/>
+                    <circle cx="101" cy="79" r="6.5" fill="#9333EA"/>
+                </svg>`
+            }
+        ];
+
+        const shapeItems = [
+            {
+                id: 'circle',
+                en: 'Circle',
+                th: 'วงกลม',
+                bgStyle: 'background: linear-gradient(145deg, #E0F2FE 0%, #BAE6FD 100%); border-color: #0284C7;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(2,132,199,0.3));">
+                    <circle cx="60" cy="60" r="44" fill="#0EA5E9" stroke="#0369A1" stroke-width="5"/>
+                    <ellipse cx="43" cy="39" rx="11" ry="5" transform="rotate(-25 43 39)" fill="#E0F2FE" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                id: 'square',
+                en: 'Square',
+                th: 'สี่เหลี่ยมจัตุรัส',
+                bgStyle: 'background: linear-gradient(145deg, #CCFBF1 0%, #99F6E4 100%); border-color: #0D9488;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(13,148,136,0.3));">
+                    <rect x="20" y="20" width="80" height="80" rx="14" fill="#14B8A6" stroke="#0F766E" stroke-width="5"/>
+                    <rect x="30" y="30" width="22" height="8" rx="4" fill="#F0FDFA" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                id: 'triangle',
+                en: 'Triangle',
+                th: 'สามเหลี่ยม',
+                bgStyle: 'background: linear-gradient(145deg, #E0E7FF 0%, #C7D2FE 100%); border-color: #4F46E5;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(79,70,229,0.3));">
+                    <polygon points="60,16 104,96 16,96" fill="#6366F1" stroke="#4338CA" stroke-width="5" stroke-linejoin="round"/>
+                </svg>`
+            },
+            {
+                id: 'star',
+                en: 'Star',
+                th: 'รูปดาว',
+                bgStyle: 'background: linear-gradient(145deg, #FEF3C7 0%, #FDE68A 100%); border-color: #D97706;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(217,119,6,0.32));">
+                    <polygon points="60,12 75,44 110,49 84,73 91,108 60,91 29,108 36,73 10,49 45,44" fill="#F59E0B" stroke="#B45309" stroke-width="4.5" stroke-linejoin="round"/>
+                </svg>`
+            },
+            {
+                id: 'heart',
+                en: 'Heart',
+                th: 'รูปหัวใจ',
+                bgStyle: 'background: linear-gradient(145deg, #FCE7F3 0%, #FBCFE8 100%); border-color: #E11D48;',
+                svg: `<svg viewBox="0 0 120 120" style="width:86px;height:86px;filter:drop-shadow(0 6px 10px rgba(225,29,72,0.32));">
+                    <path d="M60 102 C20 74, 14 40, 36 25 C49 17, 57 26, 60 34 C63 26, 71 17, 84 25 C106 40, 100 74, 60 102 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="4.5" stroke-linejoin="round"/>
+                </svg>`
+            }
+        ];
+
+        const STAGES = [
+            {
+                key: 'colors',
+                title: '🎨 รอบที่ 1 / 2: หมวดสี (Colors)',
+                pairsCount: 4,
+                startMsg: 'รอบที่ 1 (หมวดสี): จับคู่ภาพสีสดๆ กับคำศัพท์ให้ครบทั้ง 4 คู่กันเลยจ้า!',
+                items: colorItems
+            },
+            {
+                key: 'shapes',
+                title: '⭐ รอบที่ 2 / 2: หมวดรูปทรง (Shapes)',
+                pairsCount: 4,
+                startMsg: 'รอบที่ 2 (หมวดรูปทรง): จับคู่ภาพรูปทรงกับคำศัพท์ให้ครบทั้ง 4 คู่กันเลยจ้า!',
+                items: shapeItems
+            }
+        ];
+
+        let stageIndex = 0;
+        let deck = [];
+        let openedCards = [];
+        let matchedPairs = 0;
+        let flipsCount = 0;
+        let boardLocked = false;
+        let isMuted = false;
+        let synth = null;
+
+        /**
+         * สลับลำดับข้อมูลแบบสุ่ม (Fisher-Yates Shuffle)
+         */
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * อ่านออกเสียงภาษาอังกฤษด้วย Web Speech API
+         */
+        function speakText(text, rate = 0.85) {
+            try {
+                if (isMuted || !('speechSynthesis' in window) || !text) return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = rate;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
+        }
+
+        /**
+         * เล่นเสียงเอฟเฟกต์ด้วย Tone.js
+         */
+        function playTone(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'flip') synth.triggerAttackRelease(['G4'], '32n', now);
+                if (type === 'ok') synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                if (type === 'no') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (e) {}
+        }
+
+        /**
+         * เปิด/ปิดเสียง
+         */
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('mute-icon').className = isMuted
+                ? 'fa-solid fa-volume-xmark'
+                : 'fa-solid fa-volume-high';
+        }
+
+        /**
+         * เริ่มเล่นเกมใหม่ตั้งแต่รอบที่ 1 (หมวดสี)
+         */
+        function startGame() {
+            stageIndex = 0;
+            flipsCount = 0;
+            document.getElementById('flips-count').innerText = '0';
+
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('play-view').classList.remove('hidden');
+
+            setupStage(0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * ตั้งค่ากระดานสำหรับแต่ละรอบ (0 = หมวดสี, 1 = หมวดรูปทรง)
+         */
+        function setupStage(idx) {
+            stageIndex = idx;
+            const stage = STAGES[stageIndex];
+            openedCards = [];
+            matchedPairs = 0;
+            boardLocked = false;
+
+            const chosen = shuffle(stage.items).slice(0, stage.pairsCount);
+            const cards = [];
+
+            chosen.forEach((item, i) => {
+                cards.push({
+                    uid: `pic-${stage.key}-${item.id}-${i}`,
+                    pairId: item.id,
+                    side: 'picture',
+                    item
+                });
+                cards.push({
+                    uid: `word-${stage.key}-${item.id}-${i}`,
+                    pairId: item.id,
+                    side: 'word',
+                    item
+                });
+            });
+
+            deck = shuffle(cards);
+
+            document.getElementById('stage-badge').innerText = stage.title;
+            document.getElementById('stage-pairs-total').innerText = String(stage.pairsCount);
+            document.getElementById('matched-pairs').innerText = '0';
+
+            const feedback = document.getElementById('feedback-msg');
+            feedback.style.color = '#0369A1';
+            feedback.innerText = stage.startMsg;
+
+            renderFlipBoard();
+        }
+
+        /**
+         * วาดการ์ดพลิกของรอบปัจจุบันลงบนกระดาน
+         */
+        function renderFlipBoard() {
+            const board = document.getElementById('cards-board');
+            board.innerHTML = '';
+
+            deck.forEach(card => {
+                const scene = document.createElement('div');
+                scene.className = 'flip-scene bounce-card';
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = card.uid;
+                btn.className = 'flip-card';
+
+                const frontInner = card.side === 'picture'
+                    ? `
+                        ${card.item.svg}
+                        <span class="card-tag">ภาพ</span>
+                    `
+                    : `
+                        <span class="word-en font-eng" style="font-size:1.5rem;">${card.item.en}</span>
+                        <span class="word-th" style="font-size:0.88rem;">${card.item.th}</span>
+                        <span class="card-tag">คำศัพท์</span>
+                    `;
+
+                btn.innerHTML = `
+                    <div class="flip-face flip-back">
+                        <span class="flip-back-icon">${stageIndex === 0 ? '🎨' : '⭐'}</span>
+                        <span class="flip-back-tag font-eng">FLIP</span>
+                    </div>
+                    <div class="flip-face flip-front" style="${card.item.bgStyle}">
+                        ${frontInner}
+                    </div>
+                `;
+
+                btn.onclick = () => onFlipCard(card, btn);
+                scene.appendChild(btn);
+                board.appendChild(scene);
+            });
+        }
+
+        /**
+         * จัดการเมื่อเด็กแตะพลิกการ์ด
+         */
+        function onFlipCard(card, btn) {
+            if (boardLocked) return;
+            if (btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
+
+            btn.classList.add('flipped');
+            flipsCount++;
+            document.getElementById('flips-count').innerText = String(flipsCount);
+
+            playTone('flip');
+            speakText(card.item.en, 0.85);
+
+            openedCards.push({ card, btn });
+
+            if (openedCards.length === 2) {
+                checkFlipMatch();
+            }
+        }
+
+        /**
+         * ตรวจว่าการ์ด 2 ใบที่พลิกเปิดเป็นคู่ภาพกับคำศัพท์ที่ตรงกันหรือไม่
+         */
+        function checkFlipMatch() {
+            boardLocked = true;
+            const [a, b] = openedCards;
+            const stage = STAGES[stageIndex];
+            const feedback = document.getElementById('feedback-msg');
+
+            const isPair = a.card.pairId === b.card.pairId && a.card.side !== b.card.side;
+
+            if (isPair) {
+                playTone('ok');
+                a.btn.classList.add('matched');
+                b.btn.classList.add('matched');
+
+                matchedPairs++;
+                document.getElementById('matched-pairs').innerText = String(matchedPairs);
+
+                feedback.style.color = '#15803D';
+                feedback.innerText = `🎉 จับคู่ถูกแล้ว! "${a.card.item.en}" (${a.card.item.th})`;
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 28,
+                        spread: 50,
+                        colors: ['#38BDF8', '#A855F7', '#F472B6', '#FACC15'],
+                        origin: { y: 0.72 }
+                    });
+                }
+
+                openedCards = [];
+                boardLocked = false;
+
+                if (matchedPairs === stage.pairsCount) {
+                    if (stageIndex + 1 < STAGES.length) {
+                        feedback.style.color = '#7E22CE';
+                        feedback.innerText = '✨ เยี่ยมมาก! จบหมวดสีแล้ว กำลังไปรอบที่ 2: หมวดรูปทรง...';
+                        boardLocked = true;
+                        setTimeout(() => {
+                            setupStage(stageIndex + 1);
+                        }, 1100);
+                    } else {
+                        setTimeout(() => showResult(), 950);
+                    }
+                }
+            } else {
+                playTone('no');
+                a.btn.classList.add('shake-flipped');
+                b.btn.classList.add('shake-flipped');
+
+                feedback.style.color = '#DC2626';
+                feedback.innerText = 'ยังไม่ตรงกันนะ ลองจำตำแหน่งแล้วพลิกใหม่จ้า!';
+
+                setTimeout(() => {
+                    a.btn.classList.remove('shake-flipped', 'flipped');
+                    b.btn.classList.remove('shake-flipped', 'flipped');
+                    openedCards = [];
+                    boardLocked = false;
+                }, 900);
+            }
+        }
+
+        /**
+         * แสดงหน้าสรุปคะแนนตอนจบหลังเล่นครบทั้ง 2 รอบ
+         */
+        function showResult() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('final-flips').innerText = String(flipsCount);
+
+            const starsEl = document.getElementById('result-stars');
+            if (flipsCount <= 16) {
+                starsEl.innerText = '⭐⭐⭐';
+            } else if (flipsCount <= 24) {
+                starsEl.innerText = '⭐⭐';
+            } else {
+                starsEl.innerText = '⭐';
+            }
+
+            playTone('win');
+            speakText('Great job!', 0.85);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 95,
+                    spread: 75,
+                    colors: ['#38BDF8', '#A855F7', '#F472B6', '#FACC15'],
+                    origin: { y: 0.6 }
+                });
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

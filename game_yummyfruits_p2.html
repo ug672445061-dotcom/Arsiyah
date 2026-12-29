@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมเติมตัวอักษรที่หายไป (ป.2) - Yummy Fruits Missing Letter | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลด Tone.js สำหรับเสียงเอฟเฟกต์ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- โหลด Canvas Confetti สำหรับพลุฉลอง -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Prompt', 'sans-serif'],
+                            eng: ['Fredoka', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        /* เอฟเฟกต์ปุ่มและการ์ดเด้งดึ๋งน่ารักๆ */
+        .bounce-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bounce-card:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.03);
+        }
+        .bounce-card:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        /* แอนิเมชันลอยเบาๆ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* แอนิเมชันสั่นเมื่อเลือกตัวอักษรผิด */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* แอนิเมชันเด้งเมื่อเติมตัวอักษรถูก */
+        @keyframes popIn {
+            0% { transform: scale(0.8); }
+            55% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+        .pop-in {
+            animation: popIn 0.3s ease-out;
+        }
+
+        /* ช่องตัวอักษรที่กำลังรอเติม */
+        .slot-active {
+            background-color: #FEF9C3 !important;
+            border-color: #F59E0B !important;
+            box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.35);
+            transform: scale(1.06);
+        }
+
+        /* ช่องตัวอักษรที่เติมถูกแล้ว */
+        .slot-filled {
+            background-color: #DCFCE7 !important;
+            border-color: #22C55E !important;
+            color: #15803D !important;
+            border-style: solid !important;
+        }
+
+        /* พื้นหลังลายจุดโทนเหลือง-ส้มพาสเทลเข้ากับธีม Yummy Fruits */
+        body {
+            background-color: #FFFBEB;
+            background-image: radial-gradient(#FDE68A 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-amber-300 selection:text-slate-900 flex flex-col justify-between">
+
+    <!-- แถบเมนูด้านบน (Navbar) -->
+    <nav class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b-4 border-amber-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- ปุ่มกลับหน้าศูนย์รวมเกม -->
+            <a href="list-game.html" class="bounce-card flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-4 py-2 rounded-2xl transition shadow-xs">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
+
+            <!-- โลโก้และชื่อเกมตรงกลาง -->
+            <div class="flex items-center gap-2">
+                <span class="text-2xl floating select-none">🔤</span>
+                <h1 class="font-eng font-bold text-lg sm:text-2xl text-amber-600">Missing Letter</h1>
+            </div>
+
+            <!-- ปุ่มเปิด/ปิดเสียง -->
+            <button onclick="toggleMute()" id="mute-btn" class="bounce-card w-11 h-11 rounded-2xl bg-lime-100 hover:bg-lime-200 text-lime-800 flex items-center justify-center text-lg transition cursor-pointer shadow-xs" title="เปิด/ปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- เนื้อหาหลัก -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-8 flex items-center justify-center">
+        <div class="w-full">
+
+            <!-- ========================================== -->
+            <!-- 1. หน้าเริ่มต้นเกม (Start Screen)           -->
+            <!-- ========================================== -->
+            <div id="start-view" class="max-w-3xl mx-auto bg-white rounded-[2.5rem] p-6 sm:p-10 shadow-xl border-4 border-amber-300 text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-amber-400 via-orange-400 to-lime-400"></div>
+
+                <span class="inline-block bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm mb-3 mt-2 border-2 border-amber-200">
+                    ✏️ ระดับชั้น ป.2 • ครูอาซียะห์ อุเซ็น
+                </span>
+
+                <h1 class="font-eng text-3xl sm:text-5xl font-bold text-slate-800 mb-2">
+                    Yummy Fruits <span class="text-amber-500 underline decoration-wavy decoration-lime-400">Spelling!</span>
+                </h1>
+
+                <h2 class="font-eng text-lg sm:text-2xl font-bold text-lime-600 mb-6">
+                    Fill in the Missing Letters!
+                </h2>
+
+                <!-- ตัวอย่างโจทย์น่ารักๆ -->
+                <div class="bg-amber-50/80 rounded-3xl p-5 sm:p-6 mb-6 border-4 border-amber-200 max-w-lg mx-auto">
+                    <p class="text-xs font-bold text-amber-800 mb-3">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i> ตัวอย่างการเล่น
+                    </p>
+                    <div class="flex flex-col items-center gap-3">
+                        <span class="text-6xl floating select-none">🍌</span>
+                        <div class="flex items-center justify-center gap-1.5 sm:gap-2 font-eng font-bold text-2xl sm:text-3xl">
+                            <span class="w-10 h-12 bg-white border-4 border-amber-200 rounded-xl flex items-center justify-center text-slate-800 shadow-xs">B</span>
+                            <span class="w-10 h-12 bg-amber-100 border-4 border-dashed border-amber-400 rounded-xl flex items-center justify-center text-amber-600">?</span>
+                            <span class="w-10 h-12 bg-white border-4 border-amber-200 rounded-xl flex items-center justify-center text-slate-800 shadow-xs">N</span>
+                            <span class="w-10 h-12 bg-amber-100 border-4 border-dashed border-amber-400 rounded-xl flex items-center justify-center text-amber-600">?</span>
+                            <span class="w-10 h-12 bg-white border-4 border-amber-200 rounded-xl flex items-center justify-center text-slate-800 shadow-xs">N</span>
+                            <span class="w-10 h-12 bg-amber-100 border-4 border-dashed border-amber-400 rounded-xl flex items-center justify-center text-amber-600">?</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-7 leading-relaxed">
+                    ดูภาพผลไม้และฟังเสียงอ่าน จากนั้นแตะเลือก <strong class="text-amber-600">ตัวอักษรภาษาอังกฤษที่หายไป</strong> มาเติมให้ครบสมบูรณ์ทั้ง <strong class="text-lime-700">12 คำศัพท์</strong> 🍎⭐
+                </p>
+
+                <button onclick="startGame()" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-8 py-4 rounded-2xl shadow-lg shadow-amber-300/60 text-lg sm:text-xl inline-flex items-center gap-3 cursor-pointer">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start Game</span>
+                </button>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 2. หน้าเล่นเกมเติมตัวอักษร (Play Screen)    -->
+            <!-- ========================================== -->
+            <div id="play-view" class="hidden space-y-6">
+                <!-- แถบสถานะด้านบน -->
+                <div class="bg-white rounded-3xl p-4 sm:px-6 border-4 border-amber-200 shadow-md flex flex-wrap items-center justify-between gap-3">
+                    <span id="q-counter" class="bg-amber-400 text-slate-900 font-bold px-4 py-1.5 rounded-2xl text-sm shadow-xs">
+                        ข้อที่ 1 / 12
+                    </span>
+
+                    <div id="feedback-box" class="text-sm font-bold text-lime-800 bg-lime-100/80 px-4 py-1.5 rounded-full border-2 border-lime-200 text-center">
+                        เลือกตัวอักษรที่หายไปมาเติมให้ถูกต้องจ้า!
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="bg-rose-100 text-rose-700 font-bold px-4 py-1.5 rounded-2xl text-sm flex items-center gap-1.5 border-2 border-rose-200 shadow-xs">
+                            <span>⭐</span> <span id="score-text">0</span> / 12
+                        </span>
+                        <button onclick="startGame()" class="bounce-card bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-3.5 py-1.5 rounded-2xl text-sm transition cursor-pointer shadow-xs" title="เริ่มเล่นใหม่">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- กล่องโจทย์หลัก -->
+                <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 border-4 border-lime-200 shadow-xl text-center">
+                    <!-- ภาพผลไม้ + ปุ่มฟังเสียงคำศัพท์ -->
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-5 mb-6">
+                        <div class="w-32 h-32 sm:w-36 sm:h-36 bg-amber-50 rounded-3xl border-4 border-amber-200 flex items-center justify-center shadow-inner">
+                            <span id="fruit-emoji" class="text-7xl sm:text-8xl floating select-none">🍎</span>
+                        </div>
+
+                        <div class="text-center sm:text-left">
+                            <span class="inline-block bg-lime-100 text-lime-800 text-xs font-bold px-3 py-1 rounded-full mb-2">
+                                ฟังเสียงแล้วเติมตัวอักษร
+                            </span>
+                            <p id="fruit-hint" class="text-sm text-slate-500 font-semibold italic mb-3">"Red &amp; Crunchy"</p>
+                            <button type="button" onclick="speakCurrentWord()" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-5 py-2.5 rounded-2xl text-sm inline-flex items-center gap-2 shadow-sm cursor-pointer">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <span>ฟังเสียงอ่านคำศัพท์</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- แถวกล่องตัวอักษรของคำศัพท์ -->
+                    <div id="word-slots" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 min-h-[72px] mb-4">
+                        <!-- สร้างด้วย JavaScript -->
+                    </div>
+
+                    <!-- แถบเฉลยคำแปลภาษาไทย (แสดงเมื่อเติมคำสำเร็จแล้ว) -->
+                    <div id="thai-reveal" class="hidden inline-block bg-emerald-100 text-emerald-800 font-bold text-sm sm:text-base px-5 py-1.5 rounded-full border-2 border-emerald-300 mt-1 mb-2">
+                    </div>
+
+                    <!-- เส้นคั่น -->
+                    <hr class="my-5 border-t-2 border-dashed border-amber-100">
+
+                    <!-- โซนปุ่มเลือกตัวอักษร -->
+                    <p class="text-xs sm:text-sm font-bold text-slate-500 mb-3">
+                        👇 แตะเลือกตัวอักษรเพื่อเติมลงในช่องสีเหลืองที่กระพริบ
+                    </p>
+                    <div id="letter-choices" class="flex flex-wrap items-center justify-center gap-3 max-w-xl mx-auto">
+                        <!-- สร้างด้วย JavaScript -->
+                    </div>
+
+                    <!-- ปุ่มไปข้อถัดไป (แสดงเมื่อเติมครบ) -->
+                    <div class="mt-6 min-h-[48px] flex justify-center">
+                        <button id="next-btn" onclick="nextQuestion()" class="hidden bounce-card bg-lime-500 hover:bg-lime-600 text-white font-bold px-8 py-3.5 rounded-2xl shadow-lg shadow-lime-300/60 text-base sm:text-lg inline-flex items-center gap-2 cursor-pointer">
+                            <span>ข้อถัดไป</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 3. หน้าสรุปคะแนน (Result Screen)            -->
+            <!-- ========================================== -->
+            <div id="result-view" class="hidden max-w-xl mx-auto bg-white rounded-[2.5rem] p-8 sm:p-10 border-4 border-lime-300 shadow-xl text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-amber-400 via-orange-400 to-lime-400"></div>
+
+                <div id="end-emoji" class="text-6xl sm:text-7xl mb-3 mt-2 floating select-none">🏆</div>
+                <h2 id="end-title" class="font-eng text-3xl sm:text-5xl font-bold text-amber-500 mb-1">Great Job!</h2>
+                <p id="end-desc" class="text-lime-700 font-bold text-base sm:text-lg mb-3">
+                    เก่งมากๆ เลยจ้า! สะกดคำศัพท์ผลไม้ครบทั้ง 12 คำแล้ว!
+                </p>
+
+                <div id="end-stars" class="text-4xl mb-5 tracking-widest select-none">⭐⭐⭐</div>
+
+                <div class="grid grid-cols-2 gap-3 max-w-md mx-auto mb-8">
+                    <div class="bg-amber-50 rounded-3xl py-4 px-3 border-4 border-amber-200">
+                        <p class="text-xs font-bold text-amber-800 mb-1">สะกดครบทั้งหมด</p>
+                        <p class="font-eng text-3xl sm:text-4xl font-bold text-amber-600">12 <span class="text-lg text-slate-400">/ 12</span></p>
+                    </div>
+                    <div class="bg-lime-50 rounded-3xl py-4 px-3 border-4 border-lime-200">
+                        <p class="text-xs font-bold text-lime-800 mb-1">ถูกตั้งแต่ครั้งแรก</p>
+                        <p class="font-eng text-3xl sm:text-4xl font-bold text-lime-600"><span id="final-score">12</span> <span class="text-lg text-slate-400">/ 12</span></p>
+                    </div>
+                </div>
+
+                <div>
+                    <button onclick="startGame()" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-8 py-4 rounded-2xl shadow-lg shadow-amber-300/60 text-lg inline-flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i> เล่นใหม่อีกครั้ง
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-white border-t-4 border-amber-200 py-6 px-4 text-center mt-8">
+        <p class="font-bold text-slate-700">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="text-xs text-slate-500 mt-1">Yummy Fruits Missing Letter • ชั้นประถมศึกษาปีที่ 2</p>
+    </footer>
+
+    <!-- JavaScript ระบบเกมเติมตัวอักษรที่หายไป 12 คำศัพท์ผลไม้ -->
+    <script>
+        /**
+         * ฐานข้อมูลคำศัพท์ผลไม้ 12 ชนิด (ตรงกับบทเรียน Yummy Fruits)
+         * กำหนด missingIndices คือตำแหน่งตัวอักษรที่จะซ่อนให้เด็ก ป.2 เติม
+         */
+        const fruitsQuestions = [
+            { en: 'APPLE', th: 'แอปเปิล', emoji: '🍎', hint: 'Red & Crunchy', missingIndices: [1, 3] },
+            { en: 'BANANA', th: 'กล้วย', emoji: '🍌', hint: 'Yellow & Soft', missingIndices: [1, 3, 5] },
+            { en: 'ORANGE', th: 'ส้ม', emoji: '🍊', hint: 'Vitamin C!', missingIndices: [1, 4] },
+            { en: 'MANGO', th: 'มะม่วง', emoji: '🥭', hint: 'Golden Yellow', missingIndices: [1, 4] },
+            { en: 'GRAPE', th: 'องุ่น', emoji: '🍇', hint: 'Purple Bunch', missingIndices: [2, 4] },
+            { en: 'LEMON', th: 'มะนาวเหลือง', emoji: '🍋', hint: 'Very Sour!', missingIndices: [1, 3] },
+            { en: 'MELON', th: 'เมลอน', emoji: '🍈', hint: 'Green & Sweet', missingIndices: [1, 3] },
+            { en: 'CHERRY', th: 'เชอร์รี', emoji: '🍒', hint: 'Little Red Twins', missingIndices: [2, 5] },
+            { en: 'COCONUT', th: 'มะพร้าว', emoji: '🥥', hint: 'Fresh & White', missingIndices: [1, 3, 5] },
+            { en: 'PINEAPPLE', th: 'สับปะรด', emoji: '🍍', hint: 'Spiky Crown', missingIndices: [1, 3, 6] },
+            { en: 'WATERMELON', th: 'แตงโม', emoji: '🍉', hint: 'Juicy & Sweet', missingIndices: [1, 4, 7] },
+            { en: 'STRAWBERRY', th: 'สตรอว์เบอร์รี', emoji: '🍓', hint: 'Sweet & Sour', missingIndices: [3, 6, 9] }
+        ];
+
+        const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+        let currentList = [];
+        let currentIdx = 0;
+        let firstTryScore = 0;
+        let hasMistakeInCurrent = false;
+        let slotStates = []; // เก็บข้อมูลแต่ละช่องตัวอักษร
+        let activeSlotPos = 0; // ตำแหน่งใน missingIndices ที่กำลังรอเติม
+        let isMuted = false;
+        let synth = null;
+
+        /**
+         * สลับลำดับข้อมูลในอาร์เรย์แบบสุ่ม (Fisher-Yates Shuffle)
+         */
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * อ่านออกเสียงคำศัพท์ภาษาอังกฤษด้วย Web Speech API
+         */
+        function speakText(text, rate = 0.85) {
+            try {
+                if (isMuted || !('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = rate;
+                window.speechSynthesis.speak(utter);
+            } catch (err) {
+                console.error('ไม่สามารถอ่านออกเสียงได้:', err);
+            }
+        }
+
+        /**
+         * อ่านออกเสียงคำศัพท์ของข้อปัจจุบัน
+         */
+        function speakCurrentWord() {
+            const q = currentList[currentIdx];
+            if (q) speakText(q.en.toLowerCase(), 0.82);
+        }
+
+        /**
+         * เล่นเสียงเอฟเฟกต์ด้วย Tone.js
+         */
+        function playTone(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'correct') synth.triggerAttackRelease(['E5', 'G5'], '16n', now);
+                if (type === 'wordDone') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '16n', now);
+                if (type === 'wrong') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (e) {}
+        }
+
+        /**
+         * เปิด/ปิดเสียงทั้งหมด
+         */
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('mute-icon').className = isMuted
+                ? 'fa-solid fa-volume-xmark text-slate-400'
+                : 'fa-solid fa-volume-high';
+        }
+
+        /**
+         * เริ่มต้นเกม
+         */
+        function startGame() {
+            currentList = shuffle(fruitsQuestions);
+            currentIdx = 0;
+            firstTryScore = 0;
+
+            document.getElementById('score-text').innerText = '0';
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('play-view').classList.remove('hidden');
+
+            loadQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * โหลดคำถามข้อปัจจุบัน
+         */
+        function loadQuestion() {
+            const q = currentList[currentIdx];
+            if (!q) return;
+
+            hasMistakeInCurrent = false;
+            activeSlotPos = 0;
+
+            document.getElementById('q-counter').innerText = `ข้อที่ ${currentIdx + 1} / ${currentList.length}`;
+            document.getElementById('fruit-emoji').innerText = q.emoji;
+            document.getElementById('fruit-hint').innerText = `"${q.hint}"`;
+            document.getElementById('thai-reveal').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.className = 'text-sm font-bold text-lime-800 bg-lime-100/80 px-4 py-1.5 rounded-full border-2 border-lime-200 text-center';
+            feedbackBox.innerHTML = '<span>เลือกตัวอักษรที่หายไปมาเติมให้ถูกต้องจ้า!</span>';
+
+            // เตรียมสถานะของแต่ละช่องตัวอักษร
+            slotStates = q.en.split('').map((ch, idx) => ({
+                char: ch,
+                isMissing: q.missingIndices.includes(idx),
+                filled: !q.missingIndices.includes(idx)
+            }));
+
+            renderSlots();
+            renderLetterChoices(q);
+
+            setTimeout(() => speakCurrentWord(), 250);
+        }
+
+        /**
+         * วาดช่องตัวอักษรของคำศัพท์
+         */
+        function renderSlots() {
+            const q = currentList[currentIdx];
+            const slotsEl = document.getElementById('word-slots');
+            slotsEl.innerHTML = '';
+
+            const targetIndex = activeSlotPos < q.missingIndices.length ? q.missingIndices[activeSlotPos] : -1;
+
+            slotStates.forEach((slot, idx) => {
+                const box = document.createElement('div');
+                box.id = `slot-${idx}`;
+                const baseSize = q.en.length >= 9
+                    ? 'w-9 h-11 sm:w-11 sm:h-13 text-xl sm:text-2xl'
+                    : 'w-11 h-13 sm:w-13 sm:h-15 text-2xl sm:text-3xl';
+
+                if (!slot.isMissing) {
+                    box.className = `${baseSize} bg-white border-4 border-amber-200 rounded-2xl flex items-center justify-center font-eng font-bold text-slate-800 shadow-xs`;
+                    box.innerText = slot.char;
+                } else if (slot.filled) {
+                    box.className = `${baseSize} slot-filled border-4 rounded-2xl flex items-center justify-center font-eng font-bold shadow-xs pop-in`;
+                    box.innerText = slot.char;
+                } else if (idx === targetIndex) {
+                    box.className = `${baseSize} slot-active border-4 border-dashed rounded-2xl flex items-center justify-center font-eng font-bold text-amber-600`;
+                    box.innerText = '?';
+                } else {
+                    box.className = `${baseSize} bg-amber-50 border-4 border-dashed border-amber-300 rounded-2xl flex items-center justify-center font-eng font-bold text-amber-400`;
+                    box.innerText = '_';
+                }
+
+                slotsEl.appendChild(box);
+            });
+        }
+
+        /**
+         * สร้างปุ่มตัวอักษรตัวเลือก (รวมตัวอักษรที่ต้องใช้ + ตัวหลอก)
+         */
+        function renderLetterChoices(q) {
+            const choicesEl = document.getElementById('letter-choices');
+            choicesEl.innerHTML = '';
+
+            const neededLetters = q.missingIndices.map(i => q.en[i]);
+            const uniqueLetters = [...new Set(neededLetters)];
+
+            // เพิ่มตัวอักษรหลอกให้ครบประมาณ 6 ปุ่ม
+            while (uniqueLetters.length < 6) {
+                const randChar = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+                if (!uniqueLetters.includes(randChar)) {
+                    uniqueLetters.push(randChar);
+                }
+            }
+
+            shuffle(uniqueLetters).forEach(letter => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'bounce-card w-13 h-13 sm:w-14 sm:h-14 bg-white hover:bg-amber-50 border-4 border-amber-300 text-slate-800 font-eng font-bold text-2xl sm:text-3xl rounded-2xl shadow-md cursor-pointer flex items-center justify-center';
+                btn.innerText = letter;
+                btn.onclick = () => pickLetter(letter, btn);
+                choicesEl.appendChild(btn);
+            });
+        }
+
+        /**
+         * ตรวจคำตอบเมื่อนักเรียนกดเลือกตัวอักษร
+         */
+        function pickLetter(letter, btn) {
+            const q = currentList[currentIdx];
+            if (!q || activeSlotPos >= q.missingIndices.length) return;
+
+            const targetIndex = q.missingIndices[activeSlotPos];
+            const expectedChar = q.en[targetIndex];
+            const feedbackBox = document.getElementById('feedback-box');
+
+            if (letter === expectedChar) {
+                slotStates[targetIndex].filled = true;
+                activeSlotPos++;
+                renderSlots();
+
+                if (activeSlotPos >= q.missingIndices.length) {
+                    // เติมครบทุกช่องในคำนี้แล้ว
+                    playTone('wordDone');
+                    speakText(q.en.toLowerCase(), 0.85);
+
+                    if (!hasMistakeInCurrent) {
+                        firstTryScore++;
+                        document.getElementById('score-text').innerText = firstTryScore;
+                    }
+
+                    const thaiReveal = document.getElementById('thai-reveal');
+                    thaiReveal.innerText = `✨ ${q.en} = ${q.th} ${q.emoji}`;
+                    thaiReveal.classList.remove('hidden');
+
+                    feedbackBox.className = 'text-sm font-bold text-emerald-800 bg-emerald-100 px-4 py-1.5 rounded-full border-2 border-emerald-300 text-center';
+                    feedbackBox.innerHTML = `<span>🎉 เก่งมาก! สะกดคำว่า "${q.en}" ได้ถูกต้องจ้า</span>`;
+
+                    // ปิดปุ่มตัวเลือกชั่วคราว
+                    document.querySelectorAll('#letter-choices button').forEach(b => {
+                        b.disabled = true;
+                        b.classList.add('opacity-50', 'cursor-default');
+                    });
+
+                    // แสดงปุ่มข้อถัดไป
+                    const nextBtn = document.getElementById('next-btn');
+                    nextBtn.classList.remove('hidden');
+                    if (currentIdx === currentList.length - 1) {
+                        nextBtn.innerHTML = `<span>ดูผลคะแนน</span> <i class="fa-solid fa-trophy"></i>`;
+                    } else {
+                        nextBtn.innerHTML = `<span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right"></i>`;
+                    }
+
+                    if (typeof confetti === 'function') {
+                        confetti({
+                            particleCount: 28,
+                            spread: 50,
+                            colors: ['#F59E0B', '#84CC16', '#FB7185', '#FDE047'],
+                            origin: { y: 0.72 }
+                        });
+                    }
+                } else {
+                    playTone('correct');
+                    feedbackBox.className = 'text-sm font-bold text-emerald-800 bg-emerald-100 px-4 py-1.5 rounded-full border-2 border-emerald-300 text-center';
+                    feedbackBox.innerHTML = `<span>👍 เยี่ยมเลย! เติมตัว "${letter}" ถูกแล้ว ไปช่องถัดไปเลยจ้า</span>`;
+                }
+            } else {
+                hasMistakeInCurrent = true;
+                playTone('wrong');
+                btn.classList.add('shake', 'bg-red-50', 'border-red-400', 'text-red-500');
+
+                const activeBox = document.getElementById(`slot-${targetIndex}`);
+                if (activeBox) activeBox.classList.add('shake');
+
+                feedbackBox.className = 'text-sm font-bold text-rose-700 bg-rose-100 px-4 py-1.5 rounded-full border-2 border-rose-300 text-center';
+                feedbackBox.innerHTML = '<span>♡ ยังไม่ใช่ตัวนี้นะ ลองฟังเสียงอ่านแล้วเลือกใหม่จ้า!</span>';
+
+                setTimeout(() => {
+                    btn.classList.remove('shake', 'bg-red-50', 'border-red-400', 'text-red-500');
+                    if (activeBox) activeBox.classList.remove('shake');
+                }, 400);
+            }
+        }
+
+        /**
+         * ไปข้อถัดไป หรือแสดงสรุปคะแนน
+         */
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx < currentList.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        /**
+         * แสดงหน้าสรุปผลคะแนนตอนจบครบทั้ง 12 คำ
+         */
+        function showResult() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('final-score').innerText = firstTryScore;
+
+            const emojiEl = document.getElementById('end-emoji');
+            const titleEl = document.getElementById('end-title');
+            const descEl = document.getElementById('end-desc');
+            const starsEl = document.getElementById('end-stars');
+
+            if (firstTryScore >= 10) {
+                emojiEl.innerText = '🏆';
+                titleEl.innerText = 'Awesome Job!';
+                descEl.innerText = 'สุดยอดเลยจ้า! สะกดคำศัพท์ผลไม้ได้แม่นมากๆ!';
+                starsEl.innerText = '⭐⭐⭐';
+            } else if (firstTryScore >= 7) {
+                emojiEl.innerText = '🌟';
+                titleEl.innerText = 'Great Job!';
+                descEl.innerText = 'เก่งมากเลยจ้า ลองเล่นอีกครั้งเพื่อเก็บ 3 ดาวเต็มนะ!';
+                starsEl.innerText = '⭐⭐';
+            } else {
+                emojiEl.innerText = '💪';
+                titleEl.innerText = 'Good Try!';
+                descEl.innerText = 'เก่งมากที่ทำจนครบ 12 คำ ฝึกฟังและเล่นใหม่อีกครั้งจ้า!';
+                starsEl.innerText = '⭐';
+            }
+
+            playTone('win');
+            speakText('Awesome job! You spelled all fruits!', 0.85);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 95,
+                    spread: 75,
+                    colors: ['#F59E0B', '#84CC16', '#FB7185', '#FDE047'],
+                    origin: { y: 0.6 }
+                });
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

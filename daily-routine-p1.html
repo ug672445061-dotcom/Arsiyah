@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมคำศัพท์กิจวัตรประจำวัน (ป.1) - Daily Routine Vocab | ครูอาซียะห์ อุเซ็น</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* พื้นหลังลายจุดโทนเขียวมิ้นต์พาสเทลเหมือนหน้าบทเรียน Daily Routine */
+        * {
+            box-sizing: border-box;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .font-eng {
+            font-family: 'Fredoka', 'Prompt', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Prompt', sans-serif;
+            color: #334155;
+            background-color: #ECFDF5;
+            background-image: radial-gradient(#A7F3D0 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* แถบนำทางด้านบน */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 4px solid #A7F3D0;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.08);
+        }
+
+        .nav-inner {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .nav-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-title {
+            margin: 0;
+            font-size: clamp(1rem, 2.5vw, 1.45rem);
+            font-weight: 700;
+            color: #059669;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: #D1FAE5;
+            color: #065F46;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 9px 16px;
+            border-radius: 16px;
+            border: 2px solid #A7F3D0;
+        }
+
+        .back-link:hover {
+            background: #A7F3D0;
+        }
+
+        .mute-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            border: 2px solid #99F6E4;
+            background: #CCFBF1;
+            color: #0F766E;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .mute-btn:hover {
+            background: #99F6E4;
+        }
+
+        /* เอฟเฟกต์การ์ดเด้งดึ๋งน่ารักๆ */
+        .bounce-card {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+        }
+
+        .bounce-card:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.03);
+        }
+
+        .bounce-card:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .floating {
+            display: inline-block;
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        .shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* พื้นที่เนื้อหาหลัก */
+        .main-wrap {
+            flex: 1;
+            max-width: 920px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 26px 16px 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .view-box {
+            width: 100%;
+        }
+
+        /* หน้าแรก */
+        .start-card {
+            max-width: 720px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 36px;
+            padding: 28px 24px 36px;
+            border: 4px solid #6EE7B7;
+            box-shadow: 0 18px 40px rgba(16, 185, 129, 0.14);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-bar-grad {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: linear-gradient(90deg, #10B981, #14B8A6, #06B6D4, #FBBF24);
+        }
+
+        .grade-pill {
+            display: inline-block;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: #ECFDF5;
+            color: #047857;
+            border: 2px solid #A7F3D0;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .hero-title {
+            margin: 0 0 6px;
+            font-size: clamp(1.9rem, 4.8vw, 2.8rem);
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .hero-title span {
+            color: #059669;
+            text-decoration: underline wavy #2DD4BF 3px;
+            text-underline-offset: 6px;
+        }
+
+        .hero-subtitle {
+            margin: 0 0 20px;
+            font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+            font-weight: 700;
+            color: #0F766E;
+        }
+
+        .sample-row {
+            max-width: 520px;
+            margin: 0 auto 22px;
+            background: #ECFDF5;
+            border: 3px solid #A7F3D0;
+            border-radius: 26px;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .sample-tile {
+            background: #FFFFFF;
+            border-radius: 18px;
+            padding: 12px 8px;
+            border: 2px solid #D1FAE5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .sample-emoji {
+            font-size: 2rem;
+            line-height: 1.1;
+        }
+
+        .sample-word {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #065F46;
+        }
+
+        .start-desc {
+            max-width: 560px;
+            margin: 0 auto 24px;
+            font-size: 1rem;
+            line-height: 1.65;
+            color: #475569;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #10B981 0%, #0D9488 100%);
+            color: #FFFFFF;
+            border: 3px solid #FFFFFF;
+            border-radius: 20px;
+            padding: 14px 32px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(16, 185, 129, 0.3);
+        }
+
+        /* แถบสถานะหน้าเล่นเกม */
+        .play-hud {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+
+        .hud-badge {
+            background: linear-gradient(135deg, #059669 0%, #0D9488 100%);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+            border-radius: 16px;
+        }
+
+        .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hud-score {
+            background: #FFFFFF;
+            color: #065F46;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border-radius: 16px;
+            border: 2px solid #6EE7B7;
+        }
+
+        .reset-btn {
+            background: #FFFFFF;
+            color: #047857;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 13px;
+            border-radius: 16px;
+            border: 2px solid #A7F3D0;
+            cursor: pointer;
+        }
+
+        .reset-btn:hover {
+            background: #D1FAE5;
+        }
+
+        /* การ์ดคำศัพท์หลักของเกม ป.1 */
+        .game-panel {
+            background: #FFFFFF;
+            border-radius: 34px;
+            padding: 24px 20px 28px;
+            border: 4px solid #6EE7B7;
+            box-shadow: 0 16px 36px rgba(16, 185, 129, 0.14);
+            text-align: center;
+        }
+
+        .picture-card {
+            max-width: 520px;
+            margin: 0 auto 20px;
+            background: #ECFDF5;
+            border: 3px solid #A7F3D0;
+            border-radius: 28px;
+            padding: 20px;
+        }
+
+        .period-tag {
+            display: inline-block;
+            background: #FFFFFF;
+            color: #047857;
+            border: 1px solid #A7F3D0;
+            border-radius: 999px;
+            padding: 3px 12px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .big-emoji {
+            font-size: 4.5rem;
+            line-height: 1.15;
+            margin: 4px 0 8px;
+            user-select: none;
+        }
+
+        .th-hint {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .listen-btn {
+            margin-top: 12px;
+            background: #FFFFFF;
+            color: #059669;
+            border: 2px solid #6EE7B7;
+            border-radius: 16px;
+            padding: 8px 18px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .listen-btn:hover {
+            background: #D1FAE5;
+        }
+
+        .choices-grid {
+            max-width: 560px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .choices-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .word-choice-btn {
+            min-height: 76px;
+            padding: 12px 10px;
+            border-radius: 22px;
+            border: 3px solid #34D399;
+            background: #FFFFFF;
+            color: #064E3B;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(16, 185, 129, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .word-choice-btn:hover:not(:disabled) {
+            background: #ECFDF5;
+            border-color: #059669;
+        }
+
+        .word-choice-btn.correct {
+            background: #DCFCE7 !important;
+            border-color: #16A34A !important;
+            color: #14532D !important;
+        }
+
+        .word-choice-btn.wrong {
+            background: #FEE2E2 !important;
+            border-color: #EF4444 !important;
+            color: #991B1B !important;
+        }
+
+        .feedback-msg {
+            margin: 16px 0 0;
+            min-height: 24px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #047857;
+        }
+
+        .next-wrap {
+            margin-top: 16px;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 18px;
+            padding: 12px 28px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+        }
+
+        /* หน้าสรุปผล */
+        .result-card {
+            max-width: 520px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 36px;
+            padding: 36px 26px;
+            border: 4px solid #6EE7B7;
+            box-shadow: 0 18px 40px rgba(16, 185, 129, 0.14);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-trophy { font-size: 4rem; margin: 8px 0 10px; }
+        .result-title { margin: 0 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 700; color: #059669; }
+        .result-sub { margin: 0 0 14px; font-size: 1rem; font-weight: 700; color: #0F766E; }
+        .result-stars { font-size: 2.2rem; margin-bottom: 18px; letter-spacing: 6px; }
+
+        .score-box {
+            display: inline-block;
+            background: #ECFDF5;
+            border: 3px solid #A7F3D0;
+            border-radius: 24px;
+            padding: 16px 32px;
+            margin-bottom: 24px;
+        }
+
+        .score-label { margin: 0 0 4px; font-size: 0.82rem; font-weight: 700; color: #047857; }
+        .score-num { margin: 0; font-size: 2.6rem; font-weight: 700; color: #059669; }
+        .score-num span { font-size: 1.25rem; color: #64748B; }
+
+        .site-footer {
+            background: #FFFFFF;
+            border-top: 4px solid #A7F3D0;
+            padding: 18px 16px;
+            text-align: center;
+        }
+
+        .site-footer p { margin: 0; font-weight: 700; color: #334155; }
+        .site-footer .sub-foot { margin-top: 4px; font-size: 0.8rem; font-weight: 400; color: #64748B; }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="nav-inner">
+            <a href="daily-routine.html" class="back-link bounce-card">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับบทเรียน</span>
+            </a>
+
+            <div class="nav-title-wrap">
+                <span class="floating" style="font-size:1.5rem;">⏰</span>
+                <h1 class="nav-title font-eng">Daily Routine Vocab (P.1)</h1>
+            </div>
+
+            <button type="button" onclick="toggleMute()" id="mute-btn" class="mute-btn bounce-card" title="เปิด/ปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-wrap">
+        <div class="view-box">
+
+            <!-- หน้าเริ่มต้น -->
+            <div id="start-view" class="start-card">
+                <div class="top-bar-grad"></div>
+                <span class="grade-pill">🌟 ระดับชั้น ป.1 • ครูอาซียะห์ อุเซ็น</span>
+                <h2 class="hero-title font-eng">Daily Routine <span>Vocab!</span></h2>
+                <h3 class="hero-subtitle font-eng">Tap the Right Activity Word</h3>
+
+                <div class="sample-row">
+                    <div class="sample-tile">
+                        <span class="sample-emoji">⏰</span>
+                        <span class="sample-word">Wake up</span>
+                    </div>
+                    <div class="sample-tile">
+                        <span class="sample-emoji">🪥</span>
+                        <span class="sample-word">Brush my teeth</span>
+                    </div>
+                    <div class="sample-tile">
+                        <span class="sample-emoji">🛌</span>
+                        <span class="sample-word">Go to bed</span>
+                    </div>
+                </div>
+
+                <p class="start-desc">
+                    ดูรูปและคำแปลกิจวัตรประจำวัน แล้วแตะเลือก <strong style="color:#059669;">คำศัพท์ภาษาอังกฤษ</strong> ให้ถูกต้อง เล่นทั้งหมด <strong style="color:#0F766E;">8 ข้อ</strong> จ้า!
+                </p>
+
+                <button type="button" onclick="startGame()" class="start-btn bounce-card">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start Vocab Game</span>
+                </button>
+            </div>
+
+            <!-- หน้าเล่นเกม -->
+            <div id="play-view" class="hidden">
+                <div class="play-hud">
+                    <span id="q-badge" class="hud-badge">ข้อที่ 1 / 8</span>
+                    <div class="hud-right">
+                        <span class="hud-score">⭐ คะแนน <span id="score-text">0</span> / 8</span>
+                        <button type="button" onclick="startGame()" class="reset-btn bounce-card" title="เริ่มใหม่">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="game-panel">
+                    <div class="picture-card">
+                        <span id="period-badge" class="period-tag">ช่วงเช้า</span>
+                        <div id="q-emoji" class="big-emoji">⏰</div>
+                        <p id="q-th" class="th-hint">ตื่นนอน</p>
+                        <button type="button" onclick="speakAnswer()" class="listen-btn bounce-card">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>ฟังเสียงคำศัพท์</span>
+                        </button>
+                    </div>
+
+                    <div id="choices-grid" class="choices-grid"></div>
+
+                    <p id="feedback-msg" class="feedback-msg">แตะเลือกคำศัพท์ภาษาอังกฤษที่ตรงกับภาพได้เลยจ้า!</p>
+
+                    <div class="next-wrap">
+                        <button id="next-btn" type="button" onclick="nextQuestion()" class="hidden next-btn bounce-card">
+                            <span>ข้อถัดไป</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- หน้าสรุปผล -->
+            <div id="result-view" class="hidden result-card">
+                <div class="top-bar-grad"></div>
+                <div class="result-trophy floating">🏆</div>
+                <h2 class="result-title font-eng">Great Job!</h2>
+                <p class="result-sub">เก่งมากๆ เลยจ้า! ทายคำศัพท์กิจวัตรประจำวันครบทั้ง 8 ข้อแล้ว!</p>
+                <div id="result-stars" class="result-stars">⭐⭐⭐</div>
+                <div class="score-box">
+                    <p class="score-label">ถูกตั้งแต่ครั้งแรก</p>
+                    <p class="score-num font-eng"><span id="final-score">0</span> <span>/ 8</span></p>
+                </div>
+                <div>
+                    <button type="button" onclick="startGame()" class="start-btn bounce-card">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>เล่นใหม่อีกครั้ง</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="sub-foot">Unit 4: Daily Routine Vocabulary • ชั้นประถมศึกษาปีที่ 1</p>
+    </footer>
+
+    <script>
+        /**
+         * คลังคำศัพท์กิจวัตรประจำวัน (เน้นเฉพาะคำศัพท์สำหรับ ป.1)
+         */
+        const vocabItems = [
+            { en: 'Wake up', th: 'ตื่นนอน', emoji: '⏰', period: 'ช่วงเช้า' },
+            { en: 'Brush my teeth', th: 'แปรงฟัน', emoji: '🪥', period: 'ช่วงเช้า' },
+            { en: 'Take a shower', th: 'อาบน้ำ', emoji: '🚿', period: 'ช่วงเช้า' },
+            { en: 'Get dressed', th: 'แต่งตัว', emoji: '👕', period: 'ช่วงเช้า' },
+            { en: 'Have breakfast', th: 'รับประทานอาหารเช้า', emoji: '🍳', period: 'ช่วงเช้า' },
+            { en: 'Go to school', th: 'ไปโรงเรียน', emoji: '🚌', period: 'ช่วงเช้า' },
+            { en: 'Study English', th: 'เรียนวิชาภาษาอังกฤษ', emoji: '📚', period: 'กลางวัน-เย็น' },
+            { en: 'Have lunch', th: 'รับประทานอาหารกลางวัน', emoji: '🍱', period: 'กลางวัน-เย็น' },
+            { en: 'Play sports', th: 'เล่นกีฬา', emoji: '⚽', period: 'กลางวัน-เย็น' },
+            { en: 'Do homework', th: 'ทำการบ้าน', emoji: '✏️', period: 'ช่วงค่ำ' },
+            { en: 'Have dinner', th: 'รับประทานอาหารเย็น', emoji: '🍲', period: 'ช่วงค่ำ' },
+            { en: 'Go to bed', th: 'เข้านอน', emoji: '🛌', period: 'ช่วงค่ำ' }
+        ];
+
+        const TOTAL_QUESTIONS = 8;
+
+        let deck = [];
+        let qIndex = 0;
+        let score = 0;
+        let firstTry = true;
+        let answered = false;
+        let choiceList = []; // [{ text, status }]
+        let isMuted = false;
+        let synth = null;
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function speakText(text, rate = 0.85) {
+            try {
+                if (isMuted || !('speechSynthesis' in window) || !text) return;
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = rate;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        function speakAnswer() {
+            const item = deck[qIndex];
+            if (item) speakText(item.en, 0.85);
+        }
+
+        function playTone(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'ok') synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                if (type === 'no') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (e) {}
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('mute-icon').className = isMuted
+                ? 'fa-solid fa-volume-xmark'
+                : 'fa-solid fa-volume-high';
+        }
+
+        function startGame() {
+            deck = shuffle(vocabItems).slice(0, TOTAL_QUESTIONS);
+            qIndex = 0;
+            score = 0;
+            document.getElementById('score-text').innerText = '0';
+
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('play-view').classList.remove('hidden');
+
+            initQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function initQuestion() {
+            const item = deck[qIndex];
+            firstTry = true;
+            answered = false;
+
+            const distractors = shuffle(vocabItems.filter(v => v.en !== item.en)).slice(0, 2);
+            choiceList = shuffle([item, ...distractors]).map(v => ({
+                text: v.en,
+                status: 'idle'
+            }));
+
+            document.getElementById('q-badge').innerText = `ข้อที่ ${qIndex + 1} / ${TOTAL_QUESTIONS}`;
+            document.getElementById('period-badge').innerText = item.period;
+            document.getElementById('q-emoji').innerText = item.emoji;
+            document.getElementById('q-th').innerText = item.th;
+
+            const fb = document.getElementById('feedback-msg');
+            fb.style.color = '#047857';
+            fb.innerText = 'แตะเลือกคำศัพท์ภาษาอังกฤษที่ตรงกับภาพได้เลยจ้า!';
+
+            document.getElementById('next-btn').classList.add('hidden');
+            renderChoices();
+            speakText(item.en, 0.85);
+        }
+
+        function renderChoices() {
+            const grid = document.getElementById('choices-grid');
+            grid.innerHTML = '';
+
+            choiceList.forEach((c, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                let cls = 'word-choice-btn bounce-card';
+                if (c.status === 'correct') cls = 'word-choice-btn correct';
+                else if (c.status === 'wrong') cls = 'word-choice-btn wrong shake';
+
+                btn.className = cls;
+                btn.innerText = c.text;
+                btn.disabled = answered || c.status === 'wrong';
+                btn.onclick = () => pickChoice(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function pickChoice(idx) {
+            if (answered) return;
+            const item = deck[qIndex];
+            const chosen = choiceList[idx];
+            const fb = document.getElementById('feedback-msg');
+
+            if (chosen.text === item.en) {
+                answered = true;
+                chosen.status = 'correct';
+                playTone('ok');
+                speakText(item.en, 0.85);
+
+                if (firstTry) {
+                    score++;
+                    document.getElementById('score-text').innerText = String(score);
+                }
+
+                fb.style.color = '#15803D';
+                fb.innerText = `🎉 เก่งมาก! "${item.en}" แปลว่า "${item.th}"`;
+
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+                nextBtn.innerHTML = qIndex === TOTAL_QUESTIONS - 1
+                    ? '<span>ดูคะแนน</span> <i class="fa-solid fa-trophy"></i>'
+                    : '<span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right"></i>';
+
+                renderChoices();
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 24,
+                        spread: 46,
+                        colors: ['#10B981', '#14B8A6', '#FBBF24', '#38BDF8'],
+                        origin: { y: 0.72 }
+                    });
+                }
+            } else {
+                firstTry = false;
+                chosen.status = 'wrong';
+                playTone('no');
+                fb.style.color = '#DC2626';
+                fb.innerText = 'ยังไม่ตรงนะ ลองดูรูปแล้วเลือกคำศัพท์ใหม่อีกทีจ้า!';
+                renderChoices();
+            }
+        }
+
+        function nextQuestion() {
+            qIndex++;
+            if (qIndex < TOTAL_QUESTIONS) {
+                initQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('final-score').innerText = String(score);
+
+            const stars = document.getElementById('result-stars');
+            if (score >= 7) stars.innerText = '⭐⭐⭐';
+            else if (score >= 4) stars.innerText = '⭐⭐';
+            else stars.innerText = '⭐';
+
+            playTone('win');
+            speakText('Great job!', 0.85);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 75,
+                    colors: ['#10B981', '#14B8A6', '#FBBF24', '#38BDF8'],
+                    origin: { y: 0.6 }
+                });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

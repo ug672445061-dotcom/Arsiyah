@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมพลิกการ์ดจับคู่คำกับภาพผลไม้ (ป.1) - Yummy Fruits Memory | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลด Tone.js สำหรับเสียงเอฟเฟกต์ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- โหลด Canvas Confetti สำหรับพลุฉลอง -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Prompt', 'sans-serif'],
+                            eng: ['Fredoka', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        /* เอฟเฟกต์ปุ่มและกล่องเด้งดึ๋งน่ารักๆ เข้ากับธีมผลไม้ */
+        .bounce-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bounce-card:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.03);
+        }
+        .bounce-card:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        /* ระบบพลิกการ์ด 3 มิติ (3D Card Flip) */
+        .memory-scene {
+            perspective: 1000px;
+        }
+        .memory-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 132px;
+            transform-style: preserve-3d;
+            transition: transform 0.52s cubic-bezier(0.34, 1.45, 0.64, 1);
+            cursor: pointer;
+        }
+        .memory-card.flipped,
+        .memory-card.matched {
+            transform: rotateY(180deg);
+        }
+        .memory-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem;
+        }
+        .memory-back {
+            transform: rotateY(0deg);
+        }
+        .memory-front {
+            transform: rotateY(180deg);
+        }
+
+        /* การ์ดที่จับคู่สำเร็จแล้ว */
+        .memory-card.matched .memory-front {
+            background-color: #DCFCE7 !important;
+            border-color: #22C55E !important;
+            box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.4);
+        }
+
+        /* แอนิเมชันลอยเบาๆ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* แอนิเมชันสั่นเบาๆ เมื่อพลิกเปิดแล้วคู่กันไม่ตรง */
+        @keyframes shake {
+            0%, 100% { transform: rotateY(180deg) translateX(0); }
+            25% { transform: rotateY(180deg) translateX(-6px); }
+            50% { transform: rotateY(180deg) translateX(6px); }
+            75% { transform: rotateY(180deg) translateX(-4px); }
+        }
+        .shake-flipped {
+            animation: shake 0.38s ease-in-out;
+        }
+
+        /* พื้นหลังลายจุดโทนเหลือง-ส้มพาสเทลเข้ากับหน้าบทเรียน Yummy Fruits */
+        body {
+            background-color: #FFFBEB;
+            background-image: radial-gradient(#FDE68A 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-amber-300 selection:text-slate-900 flex flex-col justify-between">
+
+    <!-- แถบเมนูด้านบน (Navbar) -->
+    <nav class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b-4 border-amber-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- ปุ่มกลับหน้าศูนย์รวมเกม -->
+            <a href="list-game.html" class="bounce-card flex items-center gap-2 bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-4 py-2 rounded-2xl transition shadow-xs">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
+
+            <!-- โลโก้และชื่อเกมตรงกลาง -->
+            <div class="flex items-center gap-2">
+                <span class="text-2xl floating select-none">🃏</span>
+                <h1 class="font-eng font-bold text-xl sm:text-2xl text-amber-600">Yummy Fruits Flip</h1>
+            </div>
+
+            <!-- ปุ่มเปิด/ปิดเสียง -->
+            <button onclick="toggleMute()" id="mute-btn" class="bounce-card w-11 h-11 rounded-2xl bg-lime-100 hover:bg-lime-200 text-lime-800 flex items-center justify-center text-lg transition cursor-pointer shadow-xs" title="เปิด/ปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- เนื้อหาหลัก -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 flex items-center justify-center">
+        <div class="w-full">
+
+            <!-- ========================================== -->
+            <!-- 1. หน้าเริ่มต้นเกม (Start Screen)           -->
+            <!-- ========================================== -->
+            <div id="start-view" class="max-w-3xl mx-auto bg-white rounded-[2.5rem] p-6 sm:p-10 shadow-xl border-4 border-amber-300 text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-amber-400 via-lime-400 to-rose-400"></div>
+
+                <span class="inline-block bg-amber-100 text-amber-800 font-bold px-4 py-1.5 rounded-full text-sm mb-3 mt-2 border-2 border-amber-200">
+                    🍎 ระดับชั้น ป.1 • ครูอาซียะห์ อุเซ็น
+                </span>
+
+                <h1 class="font-eng text-3xl sm:text-5xl font-bold text-slate-800 mb-2">
+                    Yummy Fruits <span class="text-amber-500 underline decoration-wavy decoration-lime-400">Card Flip!</span>
+                </h1>
+
+                <h2 class="font-eng text-lg sm:text-2xl font-bold text-lime-600 mb-6">
+                    Flip &amp; Match Picture with Word!
+                </h2>
+
+                <!-- ตัวอย่างผลไม้ 4 ชนิดจากบทเรียน Yummy Fruits -->
+                <div class="bg-amber-50/80 rounded-3xl p-4 sm:p-5 mb-6 border-4 border-amber-200 max-w-xl mx-auto">
+                    <div class="grid grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-rose-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none">🍎</span>
+                            <span class="font-eng text-sm font-bold text-rose-600 mt-1">Apple</span>
+                        </div>
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-yellow-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none" style="animation-delay: 0.2s;">🍌</span>
+                            <span class="font-eng text-sm font-bold text-amber-600 mt-1">Banana</span>
+                        </div>
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-orange-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none" style="animation-delay: 0.4s;">🍊</span>
+                            <span class="font-eng text-sm font-bold text-orange-600 mt-1">Orange</span>
+                        </div>
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-pink-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none" style="animation-delay: 0.6s;">🍓</span>
+                            <span class="font-eng text-sm font-bold text-pink-600 mt-1">Strawberry</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-7 leading-relaxed">
+                    แตะเพื่อ <strong class="text-amber-600">พลิกการ์ดทีละ 2 ใบ</strong> แล้วจับคู่ <strong class="text-lime-700">ภาพผลไม้กับคำศัพท์ภาษาอังกฤษ</strong> ให้ตรงกันทั้งหมด 6 คู่ (12 ใบ) 🍉⭐
+                </p>
+
+                <button onclick="startGame()" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-8 py-4 rounded-2xl shadow-lg shadow-amber-300/60 text-lg sm:text-xl inline-flex items-center gap-3 cursor-pointer">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start Flipping</span>
+                </button>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 2. หน้าเล่นเกมพลิกการ์ดจับคู่ (Flip Board)   -->
+            <!-- ========================================== -->
+            <div id="play-view" class="hidden space-y-6">
+                <!-- แถบสถานะด้านบน -->
+                <div class="bg-white rounded-3xl p-4 sm:px-6 border-4 border-amber-200 shadow-md flex flex-wrap items-center justify-between gap-3">
+                    <span class="bg-amber-400 text-slate-900 font-bold px-4 py-1.5 rounded-2xl text-sm shadow-xs">
+                        🃏 จับคู่ภาพกับคำศัพท์ (6 คู่)
+                    </span>
+
+                    <div id="feedback-box" class="text-sm font-bold text-lime-800 bg-lime-100/80 px-4 py-1.5 rounded-full border-2 border-lime-200 text-center">
+                        แตะการ์ดเพื่อพลิกเปิดหาคู่ภาพกับคำศัพท์ผลไม้กันเลยจ้า!
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="bg-rose-100 text-rose-700 font-bold px-4 py-1.5 rounded-2xl text-sm flex items-center gap-1.5 border-2 border-rose-200 shadow-xs">
+                            <span>🍓</span> จับคู่แล้ว <span id="matched-pairs">0</span> / 6 คู่
+                        </span>
+                        <span class="bg-sky-100 text-sky-700 font-bold px-3.5 py-1.5 rounded-2xl text-sm border-2 border-sky-200 shadow-xs">
+                            พลิก <span id="flips-count">0</span> ครั้ง
+                        </span>
+                        <button onclick="startGame()" class="bounce-card bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-3.5 py-1.5 rounded-2xl text-sm transition cursor-pointer shadow-xs" title="สับไพ่เริ่มใหม่">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- กระดานพลิกการ์ด 12 ใบ (6 คู่: ภาพผลไม้ + คำศัพท์) -->
+                <div class="bg-white rounded-[2.5rem] p-5 sm:p-7 border-4 border-lime-200 shadow-lg">
+                    <div id="cards-board" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4">
+                        <!-- สร้างด้วย JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 3. หน้าฉลองเมื่อจับคู่ครบ (Result Screen)    -->
+            <!-- ========================================== -->
+            <div id="result-view" class="hidden max-w-xl mx-auto bg-white rounded-[2.5rem] p-8 sm:p-10 border-4 border-lime-300 shadow-xl text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-amber-400 via-lime-400 to-rose-400"></div>
+
+                <div class="text-6xl sm:text-7xl mb-3 mt-2 floating select-none">🎉</div>
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold text-amber-500 mb-1">Great Job!</h2>
+                <p class="text-lime-700 font-bold text-base sm:text-lg mb-3">
+                    เก่งมากๆ เลยจ้า! จับคู่ภาพกับคำศัพท์ผลไม้ครบทั้ง 6 คู่แล้ว!
+                </p>
+
+                <div id="stars-display" class="text-4xl mb-5 tracking-widest select-none">⭐⭐⭐</div>
+
+                <div class="bg-amber-50 rounded-3xl py-5 px-8 border-4 border-amber-200 mb-8 inline-block space-y-1">
+                    <p class="text-xs font-bold text-amber-800">จับคู่สำเร็จทั้งหมด</p>
+                    <p class="font-eng text-4xl sm:text-5xl font-bold text-rose-500">
+                        6 <span class="text-2xl text-slate-400">/ 6 คู่</span>
+                    </p>
+                    <p class="text-xs font-bold text-slate-600 pt-1">
+                        จำนวนครั้งที่พลิกการ์ด: <span id="final-flips" class="text-amber-700">0</span> ครั้ง
+                    </p>
+                </div>
+
+                <div>
+                    <button onclick="startGame()" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-8 py-4 rounded-2xl shadow-lg shadow-amber-300/60 text-lg inline-flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i> เล่นใหม่อีกครั้ง
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-white border-t-4 border-amber-200 py-6 px-4 text-center mt-8">
+        <p class="font-bold text-slate-700">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="text-xs text-slate-500 mt-1">Yummy Fruits Picture &amp; Word Flip • ชั้นประถมศึกษาปีที่ 1</p>
+    </footer>
+
+    <!-- JavaScript ระบบเกมพลิกการ์ดจับคู่ภาพกับคำศัพท์ผลไม้ ป.1 -->
+    <script>
+        /**
+         * ฐานข้อมูลคำศัพท์ผลไม้ 12 ชนิด (ตรงกับบทเรียน Yummy Fruits)
+         */
+        const fruitsPool = [
+            { id: 'apple', en: 'Apple', th: 'แอปเปิล', emoji: '🍎', bg: 'bg-rose-50 border-rose-300' },
+            { id: 'banana', en: 'Banana', th: 'กล้วย', emoji: '🍌', bg: 'bg-yellow-50 border-yellow-300' },
+            { id: 'watermelon', en: 'Watermelon', th: 'แตงโม', emoji: '🍉', bg: 'bg-pink-50 border-pink-300' },
+            { id: 'mango', en: 'Mango', th: 'มะม่วง', emoji: '🥭', bg: 'bg-amber-50 border-amber-300' },
+            { id: 'coconut', en: 'Coconut', th: 'มะพร้าว', emoji: '🥥', bg: 'bg-stone-50 border-stone-300' },
+            { id: 'melon', en: 'Melon', th: 'เมลอน', emoji: '🍈', bg: 'bg-lime-50 border-lime-300' },
+            { id: 'orange', en: 'Orange', th: 'ส้ม', emoji: '🍊', bg: 'bg-orange-50 border-orange-300' },
+            { id: 'strawberry', en: 'Strawberry', th: 'สตรอว์เบอร์รี', emoji: '🍓', bg: 'bg-rose-50 border-rose-300' },
+            { id: 'grape', en: 'Grape', th: 'องุ่น', emoji: '🍇', bg: 'bg-purple-50 border-purple-300' },
+            { id: 'pineapple', en: 'Pineapple', th: 'สับปะรด', emoji: '🍍', bg: 'bg-yellow-50 border-yellow-300' },
+            { id: 'lemon', en: 'Lemon', th: 'มะนาวเหลือง', emoji: '🍋', bg: 'bg-lime-50 border-lime-300' },
+            { id: 'cherry', en: 'Cherry', th: 'เชอร์รี', emoji: '🍒', bg: 'bg-red-50 border-red-300' }
+        ];
+
+        const TOTAL_PAIRS = 6;
+
+        // สถานะเกม
+        let deckCards = []; // 12 ใบ (6 การ์ดภาพ + 6 การ์ดคำศัพท์)
+        let flippedCards = []; // การ์ดที่เปิดรอจับคู่สูงสุด 2 ใบ
+        let matchedCount = 0;
+        let flipsCount = 0;
+        let isLockBoard = false;
+        let isMuted = false;
+        let synth = null;
+
+        /**
+         * สลับลำดับอาร์เรย์แบบสุ่ม (Fisher-Yates Shuffle)
+         */
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * อ่านออกเสียงคำศัพท์ภาษาอังกฤษด้วย Web Speech API
+         */
+        function speakText(text, rate = 0.85) {
+            try {
+                if (isMuted || !('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = rate;
+                window.speechSynthesis.speak(utter);
+            } catch (err) {
+                console.error('ไม่สามารถอ่านออกเสียงได้:', err);
+            }
+        }
+
+        /**
+         * เล่นเสียงเอฟเฟกต์ด้วย Tone.js
+         */
+        function playTone(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'flip') synth.triggerAttackRelease(['G4'], '32n', now);
+                if (type === 'match') synth.triggerAttackRelease(['E5', 'G5', 'B5'], '16n', now);
+                if (type === 'wrong') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (e) {}
+        }
+
+        /**
+         * เปิด/ปิดเสียงทั้งหมด
+         */
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (isMuted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.getElementById('mute-icon').className = isMuted
+                ? 'fa-solid fa-volume-xmark text-slate-400'
+                : 'fa-solid fa-volume-high';
+        }
+
+        /**
+         * เริ่มต้นเกมพลิกการ์ดและสุ่มการ์ดภาพกับคำศัพท์ 6 คู่ (12 ใบ)
+         */
+        function startGame() {
+            try {
+                flippedCards = [];
+                matchedCount = 0;
+                flipsCount = 0;
+                isLockBoard = false;
+
+                // สุ่มผลไม้ 6 ชนิด แล้วสร้างการ์ดฝั่งละ 1 ใบ (การ์ดภาพ + การ์ดคำศัพท์)
+                const pickedFruits = shuffle(fruitsPool).slice(0, TOTAL_PAIRS);
+                const pairDeck = [];
+
+                pickedFruits.forEach((fruit, idx) => {
+                    pairDeck.push({
+                        uid: `pic-${fruit.id}-${idx}`,
+                        pairId: fruit.id,
+                        kind: 'picture',
+                        fruit
+                    });
+                    pairDeck.push({
+                        uid: `word-${fruit.id}-${idx}`,
+                        pairId: fruit.id,
+                        kind: 'word',
+                        fruit
+                    });
+                });
+
+                deckCards = shuffle(pairDeck);
+
+                document.getElementById('matched-pairs').innerText = '0';
+                document.getElementById('flips-count').innerText = '0';
+                const feedbackBox = document.getElementById('feedback-box');
+                feedbackBox.className = 'text-sm font-bold text-lime-800 bg-lime-100/80 px-4 py-1.5 rounded-full border-2 border-lime-200 text-center';
+                feedbackBox.innerHTML = '<span>แตะการ์ดเพื่อพลิกเปิดหาคู่ภาพกับคำศัพท์ผลไม้กันเลยจ้า!</span>';
+
+                document.getElementById('start-view').classList.add('hidden');
+                document.getElementById('result-view').classList.add('hidden');
+                document.getElementById('play-view').classList.remove('hidden');
+
+                renderCardsBoard();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (err) {
+                console.error('เกิดข้อผิดพลาดในการเริ่มเกมพลิกการ์ด:', err);
+            }
+        }
+
+        /**
+         * วาดการ์ดพลิก 12 ใบลงบนกระดาน
+         */
+        function renderCardsBoard() {
+            const boardEl = document.getElementById('cards-board');
+            boardEl.innerHTML = '';
+
+            deckCards.forEach(cardData => {
+                const scene = document.createElement('div');
+                scene.className = 'memory-scene bounce-card';
+
+                const cardEl = document.createElement('button');
+                cardEl.type = 'button';
+                cardEl.id = cardData.uid;
+                cardEl.className = 'memory-card focus:outline-none';
+
+                const frontContent = cardData.kind === 'picture'
+                    ? `
+                        <span class="text-5xl sm:text-6xl leading-none select-none">${cardData.fruit.emoji}</span>
+                        <span class="mt-2 text-[11px] font-bold text-amber-800 bg-white/90 px-2.5 py-0.5 rounded-full border border-amber-200">
+                            ภาพผลไม้
+                        </span>
+                    `
+                    : `
+                        <span class="font-eng font-bold text-xl sm:text-2xl text-slate-800 leading-tight">${cardData.fruit.en}</span>
+                        <span class="text-xs font-bold text-slate-600 mt-1">${cardData.fruit.th}</span>
+                        <span class="mt-2 text-[11px] font-bold text-lime-800 bg-white/90 px-2.5 py-0.5 rounded-full border border-lime-200">
+                            คำศัพท์
+                        </span>
+                    `;
+
+                cardEl.innerHTML = `
+                    <!-- ด้านหลังการ์ด (ก่อนพลิกเปิด) -->
+                    <div class="memory-face memory-back bg-gradient-to-br from-amber-300 via-amber-400 to-orange-400 border-4 border-white shadow-md text-white">
+                        <span class="text-3xl sm:text-4xl drop-shadow-xs select-none">🍉</span>
+                        <span class="font-eng font-bold text-xs sm:text-sm tracking-wider mt-1 bg-white/25 px-2.5 py-0.5 rounded-full">
+                            FLIP
+                        </span>
+                    </div>
+
+                    <!-- ด้านหน้าการ์ด (หลังพลิกเปิด) -->
+                    <div class="memory-face memory-front ${cardData.fruit.bg} border-4 shadow-md">
+                        ${frontContent}
+                    </div>
+                `;
+
+                cardEl.onclick = () => handleFlipCard(cardData, cardEl);
+                scene.appendChild(cardEl);
+                boardEl.appendChild(scene);
+            });
+        }
+
+        /**
+         * จัดการเมื่อเด็กๆ แตะพลิกการ์ด
+         */
+        function handleFlipCard(cardData, cardEl) {
+            if (isLockBoard) return;
+            if (cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+
+            cardEl.classList.add('flipped');
+            flipsCount++;
+            document.getElementById('flips-count').innerText = flipsCount;
+
+            playTone('flip');
+            speakText(cardData.fruit.en, 0.85);
+
+            flippedCards.push({ data: cardData, el: cardEl });
+
+            if (flippedCards.length === 2) {
+                checkPairMatch();
+            }
+        }
+
+        /**
+         * ตรวจว่าการ์ด 2 ใบที่พลิกเปิดตรงคู่กันหรือไม่ (ต้องเป็นภาพ + คำศัพท์ของผลไม้ชนิดเดียวกัน)
+         */
+        function checkPairMatch() {
+            isLockBoard = true;
+            const [first, second] = flippedCards;
+            const feedbackBox = document.getElementById('feedback-box');
+
+            const isMatch = first.data.pairId === second.data.pairId && first.data.kind !== second.data.kind;
+
+            if (isMatch) {
+                playTone('match');
+                first.el.classList.add('matched');
+                second.el.classList.add('matched');
+
+                matchedCount++;
+                document.getElementById('matched-pairs').innerText = matchedCount;
+
+                feedbackBox.className = 'text-sm font-bold text-emerald-800 bg-emerald-100 px-4 py-1.5 rounded-full border-2 border-emerald-300 text-center';
+                feedbackBox.innerHTML = `<span>🎉 จับคู่ถูกแล้ว! "${first.data.fruit.en}" (${first.data.fruit.th}) ${first.data.fruit.emoji}</span>`;
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 30,
+                        spread: 55,
+                        colors: ['#F59E0B', '#84CC16', '#FB7185', '#FDE047'],
+                        origin: { y: 0.72 }
+                    });
+                }
+
+                flippedCards = [];
+                isLockBoard = false;
+
+                if (matchedCount === TOTAL_PAIRS) {
+                    setTimeout(() => {
+                        showWinResult();
+                    }, 950);
+                }
+            } else {
+                playTone('wrong');
+                first.el.classList.add('shake-flipped');
+                second.el.classList.add('shake-flipped');
+
+                feedbackBox.className = 'text-sm font-bold text-rose-700 bg-rose-100 px-4 py-1.5 rounded-full border-2 border-rose-300 text-center';
+                feedbackBox.innerHTML = '<span>♡ ยังไม่ตรงกันนะ ลองจำตำแหน่งแล้วพลิกใหม่จ้า!</span>';
+
+                setTimeout(() => {
+                    first.el.classList.remove('shake-flipped', 'flipped');
+                    second.el.classList.remove('shake-flipped', 'flipped');
+                    flippedCards = [];
+                    isLockBoard = false;
+                }, 900);
+            }
+        }
+
+        /**
+         * แสดงหน้าสรุปผลเมื่อจับคู่ครบทั้ง 6 คู่
+         */
+        function showWinResult() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('final-flips').innerText = flipsCount;
+
+            const starsEl = document.getElementById('stars-display');
+            if (flipsCount <= 12) {
+                starsEl.innerText = '⭐⭐⭐';
+            } else if (flipsCount <= 18) {
+                starsEl.innerText = '⭐⭐';
+            } else {
+                starsEl.innerText = '⭐';
+            }
+
+            playTone('win');
+            speakText('Great job! You matched all fruits!', 0.85);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 95,
+                    spread: 75,
+                    colors: ['#F59E0B', '#84CC16', '#FB7185', '#FDE047'],
+                    origin: { y: 0.6 }
+                });
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

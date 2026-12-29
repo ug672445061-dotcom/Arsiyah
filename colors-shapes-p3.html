@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมเปิดกล่องปริศนาทายสีและรูปทรง (ป.3) - Mystery Box Guess | ครูอาซียะห์ อุเซ็น</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* พื้นหลังลายจุดโทนฟ้า-ม่วงพาสเทลเหมือนหน้าบทเรียน Colors & Shapes */
+        * {
+            box-sizing: border-box;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .font-eng {
+            font-family: 'Fredoka', 'Prompt', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Prompt', sans-serif;
+            color: #334155;
+            background-color: #F0F9FF;
+            background-image: radial-gradient(#BAE6FD 2.5px, transparent 2.5px);
+            background-size: 32px 32px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* แถบนำทางด้านบน */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 4px solid #BAE6FD;
+            box-shadow: 0 4px 16px rgba(14, 165, 233, 0.08);
+        }
+
+        .nav-inner {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .nav-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-title {
+            margin: 0;
+            font-size: clamp(1rem, 2.5vw, 1.45rem);
+            font-weight: 700;
+            color: #0284C7;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: #E0F2FE;
+            color: #075985;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 9px 16px;
+            border-radius: 16px;
+            border: 2px solid #BAE6FD;
+        }
+
+        .back-link:hover {
+            background: #BAE6FD;
+        }
+
+        .mute-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            border: 2px solid #D8B4FE;
+            background: #F3E8FF;
+            color: #6B21A8;
+            font-size: 1.1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .mute-btn:hover {
+            background: #E9D5FF;
+        }
+
+        /* เอฟเฟกต์เด้งดึ๋งน่ารักๆ */
+        .bounce-card {
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease;
+        }
+
+        .bounce-card:hover:not(:disabled) {
+            transform: translateY(-3px) scale(1.025);
+        }
+
+        .bounce-card:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .floating {
+            display: inline-block;
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes boxOpen {
+            0% { transform: scale(0.85) rotate(-6deg); }
+            60% { transform: scale(1.08) rotate(4deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .box-open {
+            animation: boxOpen 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-3px); }
+        }
+
+        .shake {
+            animation: shake 0.34s ease-in-out;
+        }
+
+        /* พื้นที่เนื้อหาหลัก */
+        .main-wrap {
+            flex: 1;
+            max-width: 940px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .view-box {
+            width: 100%;
+        }
+
+        /* หน้าแรก */
+        .start-card {
+            max-width: 740px;
+            margin: 0 auto;
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FCFF 100%);
+            border-radius: 36px;
+            padding: 28px 24px 36px;
+            border: 4px solid #7DD3FC;
+            box-shadow: 0 18px 40px rgba(14, 165, 233, 0.14);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-rainbow-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 10px;
+            background: linear-gradient(90deg, #38BDF8, #A855F7, #F472B6, #FACC15);
+        }
+
+        .grade-pill {
+            display: inline-block;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: #F3E8FF;
+            color: #6B21A8;
+            border: 2px solid #D8B4FE;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .hero-title {
+            margin: 0 0 6px;
+            font-size: clamp(1.9rem, 4.8vw, 2.85rem);
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .hero-title span {
+            color: #0284C7;
+            text-decoration: underline wavy #C084FC 3px;
+            text-underline-offset: 6px;
+        }
+
+        .hero-subtitle {
+            margin: 0 0 20px;
+            font-size: clamp(1.05rem, 2.5vw, 1.38rem);
+            font-weight: 700;
+            color: #7E22CE;
+        }
+
+        .window-preview {
+            max-width: 520px;
+            margin: 0 auto 22px;
+            background: linear-gradient(135deg, #E0F2FE 0%, #F3E8FF 100%);
+            border: 3px solid #BAE6FD;
+            border-radius: 26px;
+            padding: 16px 18px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .preview-door {
+            background: #FFFFFF;
+            border: 2px solid #C084FC;
+            border-radius: 18px;
+            padding: 12px 8px;
+            font-weight: 700;
+            color: #6B21A8;
+            font-size: 0.9rem;
+        }
+
+        .start-desc {
+            max-width: 580px;
+            margin: 0 auto 24px;
+            font-size: 1rem;
+            line-height: 1.65;
+            color: #475569;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #0EA5E9 0%, #7C3AED 100%);
+            color: #FFFFFF;
+            border: 3px solid #FFFFFF;
+            border-radius: 20px;
+            padding: 14px 32px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(99, 102, 241, 0.32);
+        }
+
+        /* แถบสถานะด้านบน */
+        .play-hud {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 0 4px;
+        }
+
+        .hud-badge-main {
+            background: linear-gradient(135deg, #0284C7 0%, #7C3AED 100%);
+            color: #FFFFFF;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 16px;
+            border-radius: 16px;
+        }
+
+        .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hud-stat {
+            background: #FFFFFF;
+            color: #6B21A8;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 14px;
+            border-radius: 16px;
+            border: 2px solid #D8B4FE;
+        }
+
+        .reset-btn {
+            background: #FFFFFF;
+            color: #0369A1;
+            font-weight: 700;
+            font-size: 0.9rem;
+            padding: 8px 13px;
+            border-radius: 16px;
+            border: 2px solid #BAE6FD;
+            cursor: pointer;
+        }
+
+        .reset-btn:hover {
+            background: #E0F2FE;
+        }
+
+        /* กล่องเปิดหน้าต่างปริศนาทายสี-รูปทรง */
+        .mystery-card {
+            background: #FFFFFF;
+            border-radius: 34px;
+            padding: 24px 20px 28px;
+            border: 4px solid #7DD3FC;
+            box-shadow: 0 16px 36px rgba(14, 165, 233, 0.14);
+            text-align: center;
+        }
+
+        .mystery-top-row {
+            max-width: 640px;
+            margin: 0 auto 18px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 640px) {
+            .mystery-top-row {
+                grid-template-columns: 190px 1fr;
+                align-items: stretch;
+            }
+        }
+
+        .mystery-stage {
+            min-height: 156px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, #E0F2FE 0%, #F3E8FF 100%);
+            border: 3px solid #BAE6FD;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            gap: 6px;
+        }
+
+        .doors-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .door-btn {
+            min-height: 156px;
+            border-radius: 22px;
+            border: 3px solid #C084FC;
+            background: linear-gradient(145deg, #F3E8FF 0%, #E0F2FE 100%);
+            color: #4C1D95;
+            font-family: 'Prompt', sans-serif;
+            padding: 10px 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(124, 58, 237, 0.12);
+        }
+
+        .door-btn.opened {
+            background: #FFFFFF;
+            border-color: #38BDF8;
+            color: #0F172A;
+            cursor: default;
+        }
+
+        .door-num {
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.85);
+            color: #6B21A8;
+            padding: 2px 10px;
+            border-radius: 999px;
+        }
+
+        .door-clue-en {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #0F172A;
+        }
+
+        .door-clue-th {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: #475569;
+            line-height: 1.25;
+        }
+
+        .guess-heading {
+            margin: 0 0 10px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .answer-options {
+            max-width: 640px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .answer-options {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .ans-btn {
+            min-height: 56px;
+            padding: 10px 14px;
+            border-radius: 18px;
+            border: 3px solid #818CF8;
+            background: linear-gradient(145deg, #EFF6FF 0%, #F5F3FF 100%);
+            color: #1E1B4B;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 12px rgba(99, 102, 241, 0.14);
+        }
+
+        .ans-btn:hover:not(:disabled) {
+            border-color: #7C3AED;
+            background: linear-gradient(145deg, #E0F2FE 0%, #EDE9FE 100%);
+        }
+
+        .ans-btn.correct {
+            border-color: #22C55E !important;
+            background: #DCFCE7 !important;
+            color: #14532D !important;
+        }
+
+        .ans-btn.wrong {
+            border-color: #EF4444 !important;
+            background: #FEE2E2 !important;
+            color: #991B1B !important;
+        }
+
+        .feedback-text {
+            margin: 14px 0 0;
+            min-height: 24px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #0369A1;
+        }
+
+        .action-row {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .listen-btn {
+            background: #FFFFFF;
+            color: #0284C7;
+            border: 2px solid #7DD3FC;
+            border-radius: 16px;
+            padding: 10px 18px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .listen-btn:hover {
+            background: #E0F2FE;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 18px;
+            padding: 11px 28px;
+            font-family: 'Prompt', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+        }
+
+        /* หน้าสรุปผล */
+        .result-card {
+            max-width: 520px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border-radius: 36px;
+            padding: 36px 26px;
+            border: 4px solid #A855F7;
+            box-shadow: 0 18px 40px rgba(126, 34, 206, 0.14);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-trophy { font-size: 4rem; margin: 8px 0 10px; }
+        .result-title { margin: 0 0 6px; font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 700; color: #0284C7; }
+        .result-sub { margin: 0 0 14px; font-size: 1rem; font-weight: 700; color: #7E22CE; }
+        .result-stars { font-size: 2.2rem; margin-bottom: 18px; letter-spacing: 6px; }
+
+        .score-box {
+            display: inline-block;
+            background: #F0F9FF;
+            border: 3px solid #BAE6FD;
+            border-radius: 24px;
+            padding: 16px 32px;
+            margin-bottom: 24px;
+        }
+
+        .score-label { margin: 0 0 4px; font-size: 0.82rem; font-weight: 700; color: #0369A1; }
+        .score-num { margin: 0; font-size: 2.6rem; font-weight: 700; color: #7E22CE; }
+        .score-num span { font-size: 1.25rem; color: #64748B; }
+
+        .site-footer {
+            background: #FFFFFF;
+            border-top: 4px solid #BAE6FD;
+            padding: 18px 16px;
+            text-align: center;
+        }
+
+        .site-footer p { margin: 0; font-weight: 700; color: #334155; }
+        .site-footer .sub-foot { margin-top: 4px; font-size: 0.8rem; font-weight: 400; color: #64748B; }
+    </style>
+</head>
+<body>
+
+    <nav class="top-nav">
+        <div class="nav-inner">
+            <a href="list-game.html" class="back-link bounce-card">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
+
+            <div class="nav-title-wrap">
+                <span class="floating" style="font-size:1.5rem;">🪟</span>
+                <h1 class="nav-title font-eng">Mystery Box Guess</h1>
+            </div>
+
+            <button type="button" onclick="toggleMute()" id="mute-btn" class="mute-btn bounce-card" title="เปิด/ปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-wrap">
+        <div class="view-box">
+
+            <!-- หน้าเริ่มต้น -->
+            <div id="start-view" class="start-card">
+                <div class="top-rainbow-bar"></div>
+                <span class="grade-pill">🪟 ระดับชั้น ป.3 • ครูอาซียะห์ อุเซ็น</span>
+                <h2 class="hero-title font-eng">Mystery Box <span>Guess!</span></h2>
+                <h3 class="hero-subtitle font-eng">Open Windows &amp; Guess Colors &amp; Shapes</h3>
+
+                <div class="window-preview">
+                    <div class="preview-door">🚪 บานที่ 1<br>คำใบ้แรก</div>
+                    <div class="preview-door">🚪 บานที่ 2<br>คำใบ้ที่สอง</div>
+                    <div class="preview-door">🚪 บานที่ 3<br>คำใบ้สุดท้าย</div>
+                </div>
+
+                <p class="start-desc">
+                    แตะเปิดหน้าต่างปริศนาทีละบานเพื่อดูคำใบ้สีและรูปทรง แล้วทายคำตอบประโยคสั้นๆ ให้ถูกต้อง ครบทั้ง <strong style="color:#0284C7;">8 ข้อ</strong> จ้า!
+                </p>
+
+                <button type="button" onclick="startGame()" class="start-btn bounce-card">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start Mystery Box</span>
+                </button>
+            </div>
+
+            <!-- หน้าเล่นเกมเปิดหน้าต่างปริศนาทายสี-รูปทรง -->
+            <div id="play-view" class="hidden">
+                <div class="play-hud">
+                    <span id="round-badge" class="hud-badge-main">ข้อที่ 1 / 8</span>
+                    <div class="hud-right">
+                        <span class="hud-stat">⭐ คะแนน <span id="score-text">0</span> / 8</span>
+                        <button type="button" onclick="startGame()" class="reset-btn bounce-card" title="เริ่มใหม่">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mystery-card">
+                    <div class="mystery-top-row">
+                        <div id="mystery-stage" class="mystery-stage">
+                            <span style="font-size:2.4rem;">🎁</span>
+                            <span id="stage-status-text" style="font-size:0.82rem;font-weight:700;color:#475569;">
+                                เปิดหน้าต่างดูคำใบ้ได้เลย
+                            </span>
+                        </div>
+
+                        <div id="doors-grid" class="doors-grid"></div>
+                    </div>
+
+                    <p id="guess-heading" class="guess-heading">
+                        ทายว่าเป็นสีหรือรูปทรงอะไร แล้วเลือกประโยคคำตอบที่ตรงกัน
+                    </p>
+
+                    <div id="answer-options" class="answer-options"></div>
+
+                    <p id="feedback-text" class="feedback-text">
+                        แตะเปิดหน้าต่างปริศนาทีละบานเพื่อเก็บคำใบ้ แล้วเลือกคำตอบด้านบนได้เลยจ้า!
+                    </p>
+
+                    <div class="action-row">
+                        <button type="button" onclick="speakAnswer()" class="listen-btn bounce-card">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>ฟังเสียง</span>
+                        </button>
+                        <button id="next-btn" type="button" onclick="nextRound()" class="hidden next-btn bounce-card">
+                            <span>ข้อถัดไป</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- หน้าสรุปผล -->
+            <div id="result-view" class="hidden result-card">
+                <div class="top-rainbow-bar"></div>
+                <div class="result-trophy floating">🏆</div>
+                <h2 class="result-title font-eng">Great Job!</h2>
+                <p class="result-sub">เก่งมากๆ เลยจ้า! เปิดกล่องปริศนาทายสีและรูปทรงครบทั้ง 8 ข้อแล้ว!</p>
+                <div id="result-stars" class="result-stars">⭐⭐⭐</div>
+                <div class="score-box">
+                    <p class="score-label">ถูกตั้งแต่ครั้งแรก</p>
+                    <p class="score-num font-eng"><span id="final-score">0</span> <span>/ 8</span></p>
+                </div>
+                <div>
+                    <button type="button" onclick="startGame()" class="start-btn bounce-card">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>เล่นใหม่อีกครั้ง</span>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="sub-foot">Colors &amp; Shapes Mystery Box Guess • ชั้นประถมศึกษาปีที่ 3</p>
+    </footer>
+
+    <script>
+        /**
+         * โจทย์กล่อง/หน้าต่างปริศนาทายสีและรูปทรงสำหรับ ป.3:
+         * แต่ละข้อมีบานหน้าต่างคำใบ้ 3 บาน ให้เปิดทีละบานเพื่อทายประโยคคำตอบสั้นๆ
+         */
+        const mysteryBoxBank = [
+            {
+                answer: 'It is red.',
+                th: 'มันคือสีแดง',
+                clues: [
+                    { en: 'I am a color.', th: 'ฉันเป็นสีนะ' },
+                    { en: 'Like a bright apple.', th: 'เหมือนแอปเปิลสีสด' },
+                    { en: 'My name starts with R.', th: 'ขึ้นต้นด้วยตัว R' }
+                ],
+                options: ['It is red.', 'It is blue.', 'It is a circle.'],
+                svg: `<svg viewBox="0 0 120 120" style="width:76px;height:76px;">
+                    <defs><linearGradient id="mbRed" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF5A7E"/><stop offset="100%" stop-color="#E11D48"/></linearGradient></defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#mbRed)" stroke="#BE123C" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FFF1F2" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                answer: 'It is blue.',
+                th: 'มันคือสีฟ้า',
+                clues: [
+                    { en: 'I am a color.', th: 'ฉันเป็นสีนะ' },
+                    { en: 'Like the clear sky.', th: 'เหมือนท้องฟ้าโปร่ง' },
+                    { en: 'My name starts with B.', th: 'ขึ้นต้นด้วยตัว B' }
+                ],
+                options: ['It is blue.', 'It is green.', 'It is a star.'],
+                svg: `<svg viewBox="0 0 120 120" style="width:76px;height:76px;">
+                    <defs><linearGradient id="mbBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#0284C7"/></linearGradient></defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#mbBlue)" stroke="#0369A1" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#F0F9FF" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                answer: 'It is yellow.',
+                th: 'มันคือสีเหลือง',
+                clues: [
+                    { en: 'I am a color.', th: 'ฉันเป็นสีนะ' },
+                    { en: 'Like a warm sun.', th: 'เหมือนดวงอาทิตย์อบอุ่น' },
+                    { en: 'My name starts with Y.', th: 'ขึ้นต้นด้วยตัว Y' }
+                ],
+                options: ['It is yellow.', 'It is pink.', 'It is a square.'],
+                svg: `<svg viewBox="0 0 120 120" style="width:76px;height:76px;">
+                    <defs><linearGradient id="mbYellow" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE047"/><stop offset="100%" stop-color="#EAB308"/></linearGradient></defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#mbYellow)" stroke="#CA8A04" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FFFFFF" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                answer: 'It is purple.',
+                th: 'มันคือสีม่วง',
+                clues: [
+                    { en: 'I am a color.', th: 'ฉันเป็นสีนะ' },
+                    { en: 'Sweet like grapes.', th: 'เหมือนองุ่นหวานๆ' },
+                    { en: 'My name starts with P.', th: 'ขึ้นต้นด้วยตัว P' }
+                ],
+                options: ['It is purple.', 'It is green.', 'It is a heart.'],
+                svg: `<svg viewBox="0 0 120 120" style="width:76px;height:76px;">
+                    <defs><linearGradient id="mbPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C084FC"/><stop offset="100%" stop-color="#7E22CE"/></linearGradient></defs>
+                    <path d="M18 66 C14 40, 38 18, 68 20 C94 22, 106 44, 98 68 C92 88, 66 96, 40 92 C24 89, 20 78, 18 66 Z" fill="url(#mbPurple)" stroke="#6B21A8" stroke-width="3.5"/>
+                    <ellipse cx="44" cy="40" rx="11" ry="5.5" transform="rotate(-24 44 40)" fill="#FAF5FF" opacity="0.85"/>
+                </svg>`
+            },
+            {
+                answer: 'It is a circle.',
+                th: 'มันคือวงกลม',
+                clues: [
+                    { en: 'I am a shape.', th: 'ฉันเป็นรูปทรงนะ' },
+                    { en: 'I am round with no corners.', th: 'ฉันกลมและไม่มีมุม' },
+                    { en: 'Like a ball or wheel.', th: 'เหมือนลูกบอลหรือล้อ' }
+                ],
+                options: ['It is a circle.', 'It is a triangle.', 'It is red.'],
+                svg: `<svg viewBox="0 0 120 120" style="width:76px;height:76px;">
+                    <circle cx="60" cy="60" r="42" fill="#0EA5E9" stroke="#0369A1" stroke-width="5"/>
+                </svg>`
+            },
+            {
+                answer: 'It is a triangle.',
+                th: 'มันคือสามเหลี่ยม',
+                clues: [
+                    { en: 'I am a shape.', th: 'ฉันเป็นรูปทรงนะ' },
+                    { en: 'I have 3 sides.', th: 'ฉันมี 3 ด้าน' },
+                    { en: 'I have 3 pointy corners.', th: 'ฉันมี 3 มุมแหลม' }
+                ],
+                options: ['It is a triangle.', 'It is a square.', 'It is blue.'],
+                svg: `<svg viewBox="0 0 120 120" style="width:76px;height:76px;">
+                    <polygon points="60,16 104,96 16,96" fill="#6366F1" stroke="#4338CA" stroke-width="5" stroke-linejoin="round"/>
+                </svg>`
+            },
+            {
+                answer: 'It is a star.',
+                th: 'มันคือรูปดาว',
+                clues: [
+                    { en: 'I am a shape.', th: 'ฉันเป็นรูปทรงนะ' },
+                    { en: 'I twinkle at night.', th: 'ฉันระยิบระยับตอนกลางคืน' },
+                    { en: 'I have 5 pointy tips.', th: 'ฉันมีปลายแหลม 5 แฉก' }
+                ],
+                options: ['It is a star.', 'It is a heart.', 'It is yellow.'],
+                svg: `<svg viewBox="0 0 120 120" style="width:76px;height:76px;">
+                    <polygon points="60,12 75,44 110,49 84,73 91,108 60,91 29,108 36,73 10,49 45,44" fill="#F59E0B" stroke="#B45309" stroke-width="4.5" stroke-linejoin="round"/>
+                </svg>`
+            },
+            {
+                answer: 'It is a heart.',
+                th: 'มันคือรูปหัวใจ',
+                clues: [
+                    { en: 'I am a shape.', th: 'ฉันเป็นรูปทรงนะ' },
+                    { en: 'I have a curved top.', th: 'ด้านบนของฉันโค้งสองข้าง' },
+                    { en: 'I show love and care.', th: 'ฉันสื่อถึงความรักและความห่วงใย' }
+                ],
+                options: ['It is a heart.', 'It is a circle.', 'It is purple.'],
+                svg: `<svg viewBox="0 0 120 120" style="width:76px;height:76px;">
+                    <path d="M60 102 C20 74, 14 40, 36 25 C49 17, 57 26, 60 34 C63 26, 71 17, 84 25 C106 40, 100 74, 60 102 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="4.5" stroke-linejoin="round"/>
+                </svg>`
+            }
+        ];
+
+        const TOTAL_ROUNDS = 8;
+
+        let deck = [];
+        let roundIdx = 0;
+        let score = 0;
+        let firstTry = true;
+        let solved = false;
+        let openedDoors = [false, false, false];
+        let optionStates = []; // [{ text, status }]
+        let isMuted = false;
+        let synth = null;
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function speakText(text, rate = 0.85) {
+            try {
+                if (isMuted || !('speechSynthesis' in window) || !text) return;
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = rate;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        function speakAnswer() {
+            const item = deck[roundIdx];
+            if (!item) return;
+            if (solved) {
+                speakText(item.answer, 0.85);
+                return;
+            }
+            const lastIdx = openedDoors.lastIndexOf(true);
+            if (lastIdx >= 0) {
+                speakText(item.clues[lastIdx].en, 0.85);
+            }
+        }
+
+        function playTone(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'door') synth.triggerAttackRelease(['C5', 'E5'], '16n', now);
+                if (type === 'ok') synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                if (type === 'no') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (e) {}
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('mute-icon').className = isMuted
+                ? 'fa-solid fa-volume-xmark'
+                : 'fa-solid fa-volume-high';
+        }
+
+        function startGame() {
+            deck = shuffle(mysteryBoxBank).slice(0, TOTAL_ROUNDS);
+            roundIdx = 0;
+            score = 0;
+            document.getElementById('score-text').innerText = '0';
+
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('play-view').classList.remove('hidden');
+
+            initMysteryRound();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function initMysteryRound() {
+            const item = deck[roundIdx];
+            solved = false;
+            firstTry = true;
+            openedDoors = [false, false, false];
+            optionStates = shuffle(item.options).map(txt => ({ text: txt, status: 'idle' }));
+
+            document.getElementById('round-badge').innerText = `ข้อที่ ${roundIdx + 1} / ${TOTAL_ROUNDS}`;
+
+            const stage = document.getElementById('mystery-stage');
+            stage.classList.remove('box-open');
+            stage.innerHTML = `
+                <span style="font-size:2.4rem;">🎁</span>
+                <span style="font-size:0.82rem;font-weight:700;color:#475569;">เปิดหน้าต่างดูคำใบ้ได้เลย</span>
+            `;
+
+            const fb = document.getElementById('feedback-text');
+            fb.style.color = '#0369A1';
+            fb.innerText = 'แตะเปิดหน้าต่างปริศนาทีละบานเพื่อดูคำใบ้ แล้วเลือกคำตอบด้านล่างนะจ้า!';
+
+            document.getElementById('next-btn').classList.add('hidden');
+
+            renderDoorsAndAnswers();
+        }
+
+        function openDoor(idx) {
+            if (solved || openedDoors[idx]) return;
+            const item = deck[roundIdx];
+            openedDoors[idx] = true;
+            playTone('door');
+            speakText(item.clues[idx].en, 0.85);
+
+            const fb = document.getElementById('feedback-text');
+            fb.style.color = '#6B21A8';
+            fb.innerText = `เปิดบานที่ ${idx + 1}: "${item.clues[idx].en}" (${item.clues[idx].th})`;
+
+            renderDoorsAndAnswers();
+        }
+
+        function renderDoorsAndAnswers() {
+            const item = deck[roundIdx];
+            const doorsGrid = document.getElementById('doors-grid');
+            const ansGrid = document.getElementById('answer-options');
+            doorsGrid.innerHTML = '';
+            ansGrid.innerHTML = '';
+
+            item.clues.forEach((clue, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const isOpen = openedDoors[idx] || solved;
+                btn.className = isOpen ? 'door-btn opened box-open' : 'door-btn bounce-card';
+                btn.disabled = isOpen;
+
+                if (isOpen) {
+                    btn.innerHTML = `
+                        <span class="door-num">บานที่ ${idx + 1}</span>
+                        <span class="door-clue-en">${clue.en}</span>
+                        <span class="door-clue-th">${clue.th}</span>
+                    `;
+                } else {
+                    btn.innerHTML = `
+                        <span style="font-size:1.7rem;">🪟</span>
+                        <span class="door-num">บานที่ ${idx + 1}</span>
+                        <span style="font-size:0.8rem;font-weight:700;">แตะเปิดดู</span>
+                    `;
+                }
+
+                btn.onclick = () => openDoor(idx);
+                doorsGrid.appendChild(btn);
+            });
+
+            optionStates.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                let cls = 'ans-btn bounce-card';
+                if (opt.status === 'correct') cls = 'ans-btn correct';
+                else if (opt.status === 'wrong') cls = 'ans-btn wrong shake';
+
+                btn.className = cls;
+                btn.innerText = opt.text;
+                btn.disabled = solved || opt.status === 'wrong';
+                btn.onclick = () => selectAnswer(idx);
+                ansGrid.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(idx) {
+            if (solved) return;
+            const item = deck[roundIdx];
+            const chosen = optionStates[idx];
+            const fb = document.getElementById('feedback-text');
+
+            if (chosen.text === item.answer) {
+                solved = true;
+                chosen.status = 'correct';
+                playTone('ok');
+                speakText(item.answer, 0.85);
+
+                if (firstTry) {
+                    score++;
+                    document.getElementById('score-text').innerText = String(score);
+                }
+
+                const stage = document.getElementById('mystery-stage');
+                stage.innerHTML = `
+                    ${item.svg}
+                    <span class="font-eng" style="font-size:1rem;font-weight:700;color:#0F172A;">${item.answer}</span>
+                `;
+                stage.classList.remove('box-open');
+                void stage.offsetWidth;
+                stage.classList.add('box-open');
+
+                fb.style.color = '#15803D';
+                fb.innerText = `🎉 เยี่ยมมาก! "${item.answer}" (${item.th})`;
+
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+                nextBtn.innerHTML = roundIdx === TOTAL_ROUNDS - 1
+                    ? '<span>ดูคะแนน</span> <i class="fa-solid fa-trophy"></i>'
+                    : '<span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right"></i>';
+
+                renderDoorsAndAnswers();
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 28,
+                        spread: 50,
+                        colors: ['#38BDF8', '#A855F7', '#F472B6', '#FACC15'],
+                        origin: { y: 0.72 }
+                    });
+                }
+            } else {
+                firstTry = false;
+                chosen.status = 'wrong';
+                playTone('no');
+                fb.style.color = '#DC2626';
+                fb.innerText = 'ยังไม่ตรงนะ ลองเปิดหน้าต่างคำใบ้เพิ่มแล้วทายใหม่อีกทีจ้า!';
+                renderDoorsAndAnswers();
+            }
+        }
+
+        function nextRound() {
+            roundIdx++;
+            if (roundIdx < TOTAL_ROUNDS) {
+                initMysteryRound();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('final-score').innerText = String(score);
+
+            const stars = document.getElementById('result-stars');
+            if (score >= 7) stars.innerText = '⭐⭐⭐';
+            else if (score >= 4) stars.innerText = '⭐⭐';
+            else stars.innerText = '⭐';
+
+            playTone('win');
+            speakText('Great job!', 0.85);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 75,
+                    colors: ['#38BDF8', '#A855F7', '#F472B6', '#FACC15'],
+                    origin: { y: 0.6 }
+                });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
