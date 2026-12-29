@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมจับคู่ภาพกับคำศัพท์สัตว์ (ป.1) - Cute Animals | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลด Tone.js สำหรับเสียงเอฟเฟกต์ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- โหลด Canvas Confetti สำหรับพลุฉลอง -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Prompt', 'sans-serif'],
+                            eng: ['Fredoka', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        /* เอฟเฟกต์การ์ดเด้งดึ๋งน่ารักๆ เหมือนหน้าหลัก index.html */
+        .bounce-card {
+            transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bounce-card:hover:not(.matched) {
+            transform: translateY(-6px) scale(1.02);
+        }
+        .bounce-card:active:not(.matched) {
+            transform: scale(0.96);
+        }
+
+        /* การ์ดที่ถูกเลือกอยู่ (เน้นสีเหลือง-ชมพูให้เห็นชัดเหมือนปุ่มกดที่ถูกเลือก) */
+        .match-card.selected {
+            transform: translateY(-4px) scale(1.03);
+            background-color: #FEF9C3 !important;
+            border-color: #F59E0B !important;
+            box-shadow: 0 10px 20px -6px rgba(245, 158, 11, 0.35);
+        }
+
+        /* การ์ดที่จับคู่สำเร็จแล้ว */
+        .match-card.matched {
+            background-color: #DCFCE7 !important;
+            border-color: #4ADE80 !important;
+            opacity: 0.82;
+            transform: scale(0.97);
+            pointer-events: none;
+        }
+
+        /* แอนิเมชันลอยเบาๆ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* แอนิเมชันสั่นเบาๆ เมื่อจับคู่ผิด */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-3px); }
+        }
+        .shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* พื้นหลังลายจุดน่ารักโทนชมพู-ฟ้าอ่อนเข้ากับหน้าหลัก index.html */
+        body {
+            background-color: #FDF2F8;
+            background-image: radial-gradient(#F9A8D4 2px, transparent 2px);
+            background-size: 32px 32px;
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-pink-200 selection:text-slate-900 flex flex-col justify-between">
+
+    <!-- แถบเมนูด้านบน (Navbar สไตล์เดียวกับ index.html) -->
+    <nav class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b-4 border-pink-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <a href="list-game.html" class="bounce-card flex items-center gap-2 bg-pink-100 hover:bg-pink-200 text-pink-700 font-bold px-4 py-2 rounded-2xl transition shadow-xs">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
+
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-gradient-to-tr from-pink-400 to-sky-400 rounded-2xl flex items-center justify-center text-white text-xl shadow-sm">
+                    <i class="fa-solid fa-paw"></i>
+                </div>
+                <h1 class="font-eng font-bold text-xl sm:text-2xl text-pink-600 tracking-wide">Cute Animals Match</h1>
+            </div>
+
+            <button onclick="toggleMute()" id="mute-btn" class="bounce-card w-11 h-11 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center justify-center text-lg transition cursor-pointer shadow-xs" title="เปิด/ปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- เนื้อหาหลัก -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 flex items-center justify-center">
+        <div class="w-full">
+
+            <!-- ========================================== -->
+            <!-- 1. หน้าเริ่มต้นเกม (Start Screen)           -->
+            <!-- ========================================== -->
+            <div id="start-view" class="max-w-3xl mx-auto bg-white rounded-[2.5rem] p-6 sm:p-10 shadow-xl border-4 border-pink-300 text-center relative overflow-hidden">
+                <!-- แถบสีด้านบนการ์ดเหมือนหน้าบทเรียน -->
+                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-pink-400 via-amber-300 to-sky-400"></div>
+
+                <span class="inline-block bg-pink-100 text-pink-700 font-bold px-4 py-1.5 rounded-full text-sm mb-3 mt-2 border-2 border-pink-200">
+                    🐾 ระดับชั้น ป.1 • ครูอาซียะห์ อุเซ็น
+                </span>
+
+                <h1 class="font-eng text-3xl sm:text-5xl font-bold text-slate-800 mb-2">
+                    Cute Animals <span class="text-pink-500 underline decoration-wavy decoration-amber-300">Match</span>
+                </h1>
+
+                <h2 class="font-eng text-xl sm:text-2xl font-bold text-sky-600 mb-6">
+                    Match Picture &amp; Word!
+                </h2>
+
+                <!-- ภาพประกอบสัตว์น่ารักสไตล์เดียวกันทั้งหมด (Cat, Dog, Rabbit, Lion) -->
+                <div class="bg-pink-50/80 rounded-3xl p-4 sm:p-5 mb-6 border-4 border-pink-200 max-w-xl mx-auto">
+                    <div class="grid grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-pink-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none">🐱</span>
+                            <span class="font-eng text-sm font-bold text-pink-600 mt-1">Cat</span>
+                        </div>
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-sky-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none" style="animation-delay: 0.25s;">🐶</span>
+                            <span class="font-eng text-sm font-bold text-sky-600 mt-1">Dog</span>
+                        </div>
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-amber-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none" style="animation-delay: 0.5s;">🐰</span>
+                            <span class="font-eng text-sm font-bold text-amber-600 mt-1">Rabbit</span>
+                        </div>
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-pink-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none" style="animation-delay: 0.75s;">🦁</span>
+                            <span class="font-eng text-sm font-bold text-pink-600 mt-1">Lion</span>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-7 leading-relaxed">
+                    แตะเลือก <strong class="text-pink-600">ภาพสัตว์น่ารัก</strong> แล้วแตะจับคู่กับ <strong class="text-sky-600">คำศัพท์ภาษาอังกฤษ</strong> ให้ตรงกัน ครบ 2 รอบ รวม 12 คำ 🌸⭐
+                </p>
+
+                <button onclick="startGame()" class="bounce-card bg-pink-500 hover:bg-pink-600 text-white font-bold px-8 py-4 rounded-2xl shadow-lg shadow-pink-300/60 text-lg sm:text-xl inline-flex items-center gap-3 cursor-pointer">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start Game</span>
+                </button>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 2. หน้าเล่นเกมจับคู่ (Matching Board)        -->
+            <!-- ========================================== -->
+            <div id="play-view" class="hidden space-y-6">
+                <!-- แถบสถานะสไตล์เดียวกับหน้าหลัก -->
+                <div class="bg-white rounded-3xl p-4 sm:px-6 border-4 border-pink-200 shadow-md flex flex-wrap items-center justify-between gap-3">
+                    <span id="round-badge" class="bg-pink-500 text-white font-bold px-4 py-1.5 rounded-2xl text-sm shadow-xs">
+                        รอบที่ 1 / 2 (สัตว์เลี้ยง)
+                    </span>
+
+                    <div id="feedback-pill" class="text-sm font-bold text-sky-800 bg-sky-100/80 px-4 py-1.5 rounded-full border-2 border-sky-200">
+                        แตะภาพสัตว์ 1 ใบ แล้วแตะคำศัพท์ให้ตรงกันจ้า!
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <span class="bg-amber-300 text-slate-900 font-bold px-4 py-1.5 rounded-2xl text-sm flex items-center gap-1.5 shadow-xs">
+                            <span>⭐</span> <span id="score-text">0</span> / 12
+                        </span>
+                        <button onclick="startGame()" class="bounce-card bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold px-3.5 py-1.5 rounded-2xl text-sm transition cursor-pointer shadow-xs" title="เริ่มใหม่">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- โซนการ์ดภาพสัตว์ (ด้านบน - ขอบชมพูสดใส) -->
+                <div class="bg-white rounded-[2.5rem] p-5 sm:p-7 border-4 border-pink-200 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-pink-400 text-white w-9 h-9 rounded-xl flex items-center justify-center text-base font-eng shadow-xs">1</span>
+                            <span>Pictures • ภาพสัตว์</span>
+                        </h3>
+                        <span class="text-sm font-bold text-pink-500 bg-pink-50 px-3 py-1 rounded-full">🐾 ♡</span>
+                    </div>
+                    <div id="pictures-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                        <!-- สร้างด้วย JS -->
+                    </div>
+                </div>
+
+                <!-- โซนการ์ดคำศัพท์ภาษาอังกฤษ (ด้านล่าง - ขอบฟ้าสดใส) -->
+                <div class="bg-white rounded-[2.5rem] p-5 sm:p-7 border-4 border-sky-200 shadow-lg">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-sky-500 text-white w-9 h-9 rounded-xl flex items-center justify-center text-base font-eng shadow-xs">2</span>
+                            <span>Words • คำศัพท์ภาษาอังกฤษ</span>
+                        </h3>
+                        <span class="text-sm font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full">⭐ ❀</span>
+                    </div>
+                    <div id="words-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                        <!-- สร้างด้วย JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 3. หน้าสรุปคะแนน (Result Screen)            -->
+            <!-- ========================================== -->
+            <div id="result-view" class="hidden max-w-xl mx-auto bg-white rounded-[2.5rem] p-8 sm:p-10 border-4 border-amber-300 shadow-xl text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-pink-400 via-amber-300 to-sky-400"></div>
+
+                <div class="text-6xl sm:text-7xl mb-3 mt-2 floating select-none">🏆</div>
+                <h2 class="font-eng text-3xl sm:text-4xl font-bold text-slate-800 mb-1">Great Job!</h2>
+                <p class="text-pink-600 font-bold text-base sm:text-lg mb-6">
+                    เก่งมากๆ เลยจ้า จับคู่ครบทั้ง 12 คำแล้ว!
+                </p>
+
+                <div class="bg-amber-50 rounded-3xl py-5 px-8 border-4 border-amber-200 mb-8 inline-block">
+                    <p class="text-xs font-bold text-amber-800 mb-1">คะแนนรวม (Cute Animals ป.1)</p>
+                    <p class="font-eng text-5xl font-bold text-pink-600">12 <span class="text-2xl text-slate-400">/ 12</span></p>
+                </div>
+
+                <div>
+                    <button onclick="startGame()" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-8 py-4 rounded-2xl shadow-lg shadow-amber-300/60 text-lg inline-flex items-center gap-2 transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i> เล่นอีกครั้ง
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ส่วนท้ายเว็บ (Footer สไตล์เดียวกับ index.html) -->
+    <footer class="bg-white border-t-4 border-pink-200 py-6 px-4 text-center mt-8">
+        <p class="font-bold text-slate-700">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="text-xs text-slate-500 mt-1">Cute Animals Match • ชั้นประถมศึกษาปีที่ 1</p>
+    </footer>
+
+    <script>
+        // คำศัพท์สัตว์ 12 ชนิด แบ่งเป็น 2 รอบ (รอบละ 6 คำ) ใช้สีสันสดใสสไตล์หน้าหลัก
+        const roundsData = [
+            {
+                title: 'รอบที่ 1 / 2 (สัตว์เลี้ยง)',
+                items: [
+                    { id: 'cat', en: 'Cat', th: 'แมว', emoji: '🐱', bg: 'bg-pink-50/70 border-pink-300' },
+                    { id: 'dog', en: 'Dog', th: 'สุนัข', emoji: '🐶', bg: 'bg-amber-50/80 border-amber-300' },
+                    { id: 'rabbit', en: 'Rabbit', th: 'กระต่าย', emoji: '🐰', bg: 'bg-pink-50/70 border-pink-300' },
+                    { id: 'bird', en: 'Bird', th: 'นก', emoji: '🐦', bg: 'bg-sky-50/70 border-sky-300' },
+                    { id: 'duck', en: 'Duck', th: 'เป็ด', emoji: '🦆', bg: 'bg-amber-50/80 border-amber-300' },
+                    { id: 'fish', en: 'Fish', th: 'ปลา', emoji: '🐠', bg: 'bg-sky-50/70 border-sky-300' }
+                ]
+            },
+            {
+                title: 'รอบที่ 2 / 2 (สัตว์ป่า)',
+                items: [
+                    { id: 'lion', en: 'Lion', th: 'สิงโต', emoji: '🦁', bg: 'bg-amber-50/80 border-amber-300' },
+                    { id: 'elephant', en: 'Elephant', th: 'ช้าง', emoji: '🐘', bg: 'bg-sky-50/70 border-sky-300' },
+                    { id: 'monkey', en: 'Monkey', th: 'ลิง', emoji: '🐵', bg: 'bg-pink-50/70 border-pink-300' },
+                    { id: 'tiger', en: 'Tiger', th: 'เสือ', emoji: '🐯', bg: 'bg-amber-50/80 border-amber-300' },
+                    { id: 'giraffe', en: 'Giraffe', th: 'ยีราฟ', emoji: '🦒', bg: 'bg-pink-50/70 border-pink-300' },
+                    { id: 'frog', en: 'Frog', th: 'กบ', emoji: '🐸', bg: 'bg-sky-50/70 border-sky-300' }
+                ]
+            }
+        ];
+
+        let currentRound = 0;
+        let score = 0;
+        let matchedInRound = 0;
+        let selectedPic = null;
+        let selectedWord = null;
+        let isMuted = false;
+        let synth = null;
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function speakText(text) {
+            if (isMuted || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-US';
+            utter.rate = 0.85;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function playTone(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'correct') synth.triggerAttackRelease(['E5', 'G5', 'B5'], '16n', now);
+                if (type === 'wrong') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (e) {}
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('mute-icon').className = isMuted
+                ? 'fa-solid fa-volume-xmark text-slate-400'
+                : 'fa-solid fa-volume-high';
+        }
+
+        function startGame() {
+            currentRound = 0;
+            score = 0;
+            document.getElementById('score-text').innerText = '0';
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('play-view').classList.remove('hidden');
+            loadRound();
+        }
+
+        function loadRound() {
+            matchedInRound = 0;
+            selectedPic = null;
+            selectedWord = null;
+
+            const round = roundsData[currentRound];
+            document.getElementById('round-badge').innerText = round.title;
+            document.getElementById('feedback-pill').innerHTML = '<span>แตะภาพสัตว์ 1 ใบ แล้วแตะคำศัพท์ให้ตรงกันจ้า!</span>';
+
+            const picGrid = document.getElementById('pictures-grid');
+            const wordGrid = document.getElementById('words-grid');
+            picGrid.innerHTML = '';
+            wordGrid.innerHTML = '';
+
+            // สุ่มตำแหน่งภาพและคำศัพท์แยกกัน
+            shuffle(round.items).forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.id = item.id;
+                btn.className = `bounce-card match-card ${item.bg} border-4 rounded-3xl p-4 sm:p-5 flex items-center justify-center cursor-pointer aspect-square shadow-md`;
+                btn.innerHTML = `<span class="text-6xl sm:text-7xl select-none">${item.emoji}</span>`;
+                btn.onclick = () => selectPicture(item, btn);
+                picGrid.appendChild(btn);
+            });
+
+            shuffle(round.items).forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.id = item.id;
+                btn.className = 'bounce-card match-card bg-white border-4 border-sky-300 rounded-3xl p-3.5 flex flex-col items-center justify-center cursor-pointer min-h-[112px] shadow-md';
+                btn.innerHTML = `
+                    <span class="font-eng font-bold text-xl sm:text-2xl text-slate-800">${item.en}</span>
+                    <span class="text-xs font-bold text-sky-700 bg-sky-100 px-3 py-0.5 rounded-full mt-1">${item.th}</span>
+                    <span class="text-xs text-amber-500 mt-1.5"><i class="fa-solid fa-volume-high"></i></span>
+                `;
+                btn.onclick = () => selectWord(item, btn);
+                wordGrid.appendChild(btn);
+            });
+        }
+
+        function selectPicture(item, el) {
+            if (el.classList.contains('matched')) return;
+            if (selectedPic) selectedPic.el.classList.remove('selected');
+            selectedPic = { item, el };
+            el.classList.add('selected');
+            speakText(item.en);
+            checkMatch();
+        }
+
+        function selectWord(item, el) {
+            if (el.classList.contains('matched')) return;
+            if (selectedWord) selectedWord.el.classList.remove('selected');
+            selectedWord = { item, el };
+            el.classList.add('selected');
+            speakText(item.en);
+            checkMatch();
+        }
+
+        function checkMatch() {
+            if (!selectedPic || !selectedWord) return;
+
+            const pic = selectedPic;
+            const word = selectedWord;
+            selectedPic = null;
+            selectedWord = null;
+
+            const pill = document.getElementById('feedback-pill');
+
+            if (pic.item.id === word.item.id) {
+                playTone('correct');
+                pic.el.classList.remove('selected');
+                word.el.classList.remove('selected');
+                pic.el.classList.add('matched');
+                word.el.classList.add('matched');
+
+                score++;
+                matchedInRound++;
+                document.getElementById('score-text').innerText = score;
+                pill.innerHTML = `<span class="text-pink-600 font-bold">💖 ★ เยี่ยมเลย! "${pic.item.en}" = ${pic.item.th}</span>`;
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 28,
+                        spread: 52,
+                        shapes: ['circle'],
+                        colors: ['#F472B6', '#38BDF8', '#FACC15', '#FBCFE8'],
+                        origin: { y: 0.72 }
+                    });
+                }
+
+                if (matchedInRound === 6) {
+                    setTimeout(() => {
+                        if (currentRound === 0) {
+                            currentRound = 1;
+                            loadRound();
+                        } else {
+                            showResult();
+                        }
+                    }, 900);
+                }
+            } else {
+                playTone('wrong');
+                pic.el.classList.add('shake');
+                word.el.classList.add('shake');
+                pill.innerHTML = '<span class="text-pink-600 font-bold">♡ Try Again!</span>';
+
+                setTimeout(() => {
+                    pic.el.classList.remove('selected', 'shake');
+                    word.el.classList.remove('selected', 'shake');
+                }, 400);
+            }
+        }
+
+        function showResult() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            playTone('win');
+            speakText('Great job! You did it!');
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 85,
+                    spread: 70,
+                    colors: ['#EC4899', '#38BDF8', '#FACC15', '#FBCFE8'],
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
