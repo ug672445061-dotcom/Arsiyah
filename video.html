@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คลังวิดีโอการเรียนรู้ - English Fun Land โดย ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Prompt', 'sans-serif'],
+                            eng: ['Fredoka', 'sans-serif'],
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+    <style>
+        /* พื้นหลังลายจุดไล่สีพาสเทลสดใส */
+        body {
+            background-color: #E0F2FE;
+            background-image: 
+                radial-gradient(#BAE6FD 2.5px, transparent 2.5px),
+                linear-gradient(135deg, #E0F2FE 0%, #FCE7F3 50%, #FEF9C3 100%);
+            background-size: 30px 30px, 100% 100%;
+            background-attachment: fixed;
+        }
+        /* เอฟเฟกต์การ์ดเด้งดึ๋งน่ารักๆ */
+        .bounce-card {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .bounce-card:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+        /* แอนิเมชันของตกแต่งลอย */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(6deg); }
+        }
+        .floating {
+            animation: float 3.5s ease-in-out infinite;
+        }
+        .floating-delay {
+            animation: float 4s ease-in-out 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-700 antialiased selection:bg-yellow-300 selection:text-slate-900 min-h-screen flex flex-col">
+
+    <!-- แถบหัวเว็บ (Navbar) แบบเรียบง่ายสำหรับหน้าวิดีโอโดยเฉพาะ -->
+    <nav class="bg-white/85 backdrop-blur-md sticky top-0 z-50 border-b-4 border-sky-300 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-center sm:justify-start items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-tr from-amber-400 via-pink-400 to-purple-500 rounded-2xl flex items-center justify-center text-white text-2xl shadow-md">
+                <i class="fa-solid fa-film"></i>
+            </div>
+            <div>
+                <h1 class="font-eng font-bold text-xl sm:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-purple-600 tracking-wide">
+                    English Fun Land
+                </h1>
+                <p class="text-xs text-slate-600 font-semibold">คลังวิดีโอการเรียนรู้ ป.1-ป.3 • ครูอาซียะห์ อุเซ็น</p>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ส่วนหัวเรื่อง (Hero Header) สีสันสดใส -->
+    <header class="relative max-w-6xl mx-auto px-4 pt-8 pb-4 w-full text-center">
+        <!-- ของตกแต่งลอย -->
+        <div class="hidden md:block absolute top-6 left-8 text-4xl floating">🎵</div>
+        <div class="hidden md:block absolute top-10 right-10 text-4xl floating-delay">⭐</div>
+
+        <div class="bg-gradient-to-r from-pink-400 via-purple-400 to-sky-400 p-1.5 rounded-[2.5rem] shadow-xl max-w-4xl mx-auto">
+            <div class="bg-white/95 rounded-[2.2rem] p-6 sm:p-8">
+                <span class="inline-block bg-gradient-to-r from-rose-100 to-amber-100 text-rose-600 font-bold px-5 py-1.5 rounded-full text-sm mb-3 border-2 border-rose-200 shadow-sm">
+                    🎬 Video Learning Hub • ป.1 - ป.3
+                </span>
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-800 mb-3">
+                    Fun English <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-orange-500">Videos</span>!
+                </h2>
+                <p class="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto font-medium">
+                    รวมวิดีโอเพลงและบทเรียนภาษาอังกฤษแสนสนุก ครบทั้ง 6 เรื่อง ดูเพลิน ฝึกฟังและออกเสียงตามได้ง่ายๆ เลยครับ 🎶✨
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ส่วนแสดงการ์ดวิดีโอทั้ง 6 เรื่อง (โทนสีพาสเทลสดใสแต่ละเรื่อง) -->
+    <main class="max-w-6xl mx-auto px-4 py-8 flex-grow w-full">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+
+            <!-- วิดีโอที่ 1: Cute Animals (โทนชมพู) -->
+            <div class="bounce-card bg-gradient-to-b from-pink-100 to-white rounded-[2rem] p-5 border-4 border-pink-300 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="bg-pink-500 text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-sm">ป.1 - ป.3</span>
+                        <span class="text-4xl drop-shadow-sm">🦁</span>
+                    </div>
+                    <h3 class="font-eng text-2xl font-bold text-pink-700">1. Cute Animals</h3>
+                    <p class="text-sm font-semibold text-pink-500 mb-3">คำศัพท์หมวดสัตว์น่ารัก</p>
+                    
+                    <div class="w-full aspect-video rounded-2xl overflow-hidden border-4 border-white shadow-md bg-pink-200 mb-4">
+                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/K-A7G2WXz1k" title="Forest Animals Song for Kids" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <p class="text-xs text-pink-800 bg-pink-200/70 px-3.5 py-2.5 rounded-xl font-medium">
+                    <i class="fa-brands fa-youtube text-red-500 mr-1 text-sm"></i> <strong>ที่มา:</strong> YouTube ช่อง Koko's Zoom
+                </p>
+            </div>
+
+            <!-- วิดีโอที่ 2: Yummy Fruits (โทนเหลือง-ส้ม) -->
+            <div class="bounce-card bg-gradient-to-b from-amber-100 to-white rounded-[2rem] p-5 border-4 border-amber-300 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="bg-amber-500 text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-sm">ป.1 - ป.3</span>
+                        <span class="text-4xl drop-shadow-sm">🍎</span>
+                    </div>
+                    <h3 class="font-eng text-2xl font-bold text-amber-700">2. Yummy Fruits</h3>
+                    <p class="text-sm font-semibold text-amber-600 mb-3">ผลไม้แสนอร่อย</p>
+                    
+                    <div class="w-full aspect-video rounded-2xl overflow-hidden border-4 border-white shadow-md bg-amber-200 mb-4">
+                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/mfReSbQ7jzE" title="Fruit Song for Kids" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <p class="text-xs text-amber-900 bg-amber-200/70 px-3.5 py-2.5 rounded-xl font-medium">
+                    <i class="fa-brands fa-youtube text-red-500 mr-1 text-sm"></i> <strong>ที่มา:</strong> YouTube ช่อง The Singing Walrus
+                </p>
+            </div>
+
+            <!-- วิดีโอที่ 3: Colors & Shapes (โทนฟ้า) -->
+            <div class="bounce-card bg-gradient-to-b from-sky-100 to-white rounded-[2rem] p-5 border-4 border-sky-300 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="bg-sky-500 text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-sm">ป.1 - ป.3</span>
+                        <span class="text-4xl drop-shadow-sm">🎨</span>
+                    </div>
+                    <h3 class="font-eng text-2xl font-bold text-sky-700">3. Colors & Shapes</h3>
+                    <p class="text-sm font-semibold text-sky-600 mb-3">สีสันและรูปทรง</p>
+                    
+                    <div class="w-full aspect-video rounded-2xl overflow-hidden border-4 border-white shadow-md bg-sky-200 mb-4">
+                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/AlB6ZNqykXU" title="Colors And Shapes Song" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <p class="text-xs text-sky-900 bg-sky-200/70 px-3.5 py-2.5 rounded-xl font-medium">
+                    <i class="fa-brands fa-youtube text-red-500 mr-1 text-sm"></i> <strong>ที่มา:</strong> YouTube ช่อง Super Simple Songs
+                </p>
+            </div>
+
+            <!-- วิดีโอที่ 4: Daily Routine (โทนเขียวมิ้นท์) -->
+            <div class="bounce-card bg-gradient-to-b from-emerald-100 to-white rounded-[2rem] p-5 border-4 border-emerald-300 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="bg-emerald-500 text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-sm">ป.1 - ป.3</span>
+                        <span class="text-4xl drop-shadow-sm">⏰</span>
+                    </div>
+                    <h3 class="font-eng text-2xl font-bold text-emerald-700">4. Daily Routine</h3>
+                    <p class="text-sm font-semibold text-emerald-600 mb-3">กิจวัตรประจำวัน</p>
+                    
+                    <div class="w-full aspect-video rounded-2xl overflow-hidden border-4 border-white shadow-md bg-emerald-200 mb-4">
+                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/eUXkj6j6Ezw" title="Wake Up! Daily Routines Song" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <p class="text-xs text-emerald-900 bg-emerald-200/70 px-3.5 py-2.5 rounded-xl font-medium">
+                    <i class="fa-brands fa-youtube text-red-500 mr-1 text-sm"></i> <strong>ที่มา:</strong> YouTube ช่อง Dream English Kids
+                </p>
+            </div>
+
+            <!-- วิดีโอที่ 5: Dream Jobs (โทนม่วง) -->
+            <div class="bounce-card bg-gradient-to-b from-purple-100 to-white rounded-[2rem] p-5 border-4 border-purple-300 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="bg-purple-500 text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-sm">ป.1 - ป.3</span>
+                        <span class="text-4xl drop-shadow-sm">👩‍⚕️</span>
+                    </div>
+                    <h3 class="font-eng text-2xl font-bold text-purple-700">5. Dream Jobs</h3>
+                    <p class="text-sm font-semibold text-purple-600 mb-3">อาชีพในฝัน</p>
+                    
+                    <div class="w-full aspect-video rounded-2xl overflow-hidden border-4 border-white shadow-md bg-purple-200 mb-4">
+                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/eejZ4UvMqoc" title="What Do You Want To Be?" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <p class="text-xs text-purple-900 bg-purple-200/70 px-3.5 py-2.5 rounded-xl font-medium">
+                    <i class="fa-brands fa-youtube text-red-500 mr-1 text-sm"></i> <strong>ที่มา:</strong> YouTube ช่อง Planet Pop
+                </p>
+            </div>
+
+            <!-- วิดีโอที่ 6: Weather & Seasons (โทนส้ม) -->
+            <div class="bounce-card bg-gradient-to-b from-orange-100 to-white rounded-[2rem] p-5 border-4 border-orange-300 shadow-lg flex flex-col justify-between">
+                <div>
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="bg-orange-500 text-white text-xs font-bold px-3.5 py-1 rounded-full shadow-sm">ป.1 - ป.3</span>
+                        <span class="text-4xl drop-shadow-sm">🌦️</span>
+                    </div>
+                    <h3 class="font-eng text-2xl font-bold text-orange-700">6. Weather & Seasons</h3>
+                    <p class="text-sm font-semibold text-orange-600 mb-3">สภาพอากาศและฤดูกาล</p>
+                    
+                    <div class="w-full aspect-video rounded-2xl overflow-hidden border-4 border-white shadow-md bg-orange-200 mb-4">
+                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/rD6FRDd9Hew" title="How's The Weather?" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                    </div>
+                </div>
+                <p class="text-xs text-orange-900 bg-orange-200/70 px-3.5 py-2.5 rounded-xl font-medium">
+                    <i class="fa-brands fa-youtube text-red-500 mr-1 text-sm"></i> <strong>ที่มา:</strong> YouTube ช่อง Super Simple Songs
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-white/90 backdrop-blur-md border-t-4 border-sky-300 py-7 px-4 text-center mt-8">
+        <div class="max-w-4xl mx-auto">
+            <div class="w-12 h-12 bg-sky-200 text-sky-700 rounded-full flex items-center justify-center text-2xl mx-auto mb-2 shadow-inner">
+                👩‍🏫
+            </div>
+            <h4 class="font-bold text-base text-slate-800">จัดทำโดย คุณครูอาซียะห์ อุเซ็น</h4>
+            <p class="text-slate-600 text-xs mt-1">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ ระดับชั้นประถมศึกษา</p>
+            <p class="text-xs text-slate-400 mt-3">© 2026 English Fun Land. Made with ❤️ for Primary Students.</p>
+        </div>
+    </footer>
+
+</body>
+</html>
