@@ -71,7 +71,7 @@
             transform: scale(0.95);
         }
 
-        /* ช่องเติมคำเส้นขีดเดี่ยวเพียง 1 เส้นต่อช่อง (ห้ามใช้เส้นหยักหรือเส้นซ้อนทับ) */
+        /* ช่องเติมคำเส้นขีดเดี่ยวเพียง 1 เส้นต่อช่อง */
         .single-blank {
             display: inline-block;
             min-width: 112px;
@@ -153,11 +153,11 @@
     <!-- แถบนำทางด้านบน (Navbar) -->
     <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-[#FED7AA] shadow-xs">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <!-- ปุ่มกลับหน้าเริ่มต้น -->
-            <button type="button" onclick="goToStart()" class="bounce-card inline-flex items-center gap-2 bg-orange-100 hover:bg-orange-200 text-orange-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-orange-200 cursor-pointer">
-                <i class="fa-solid fa-house"></i>
-                <span>หน้าเริ่มต้น</span>
-            </button>
+            <!-- ปุ่มกลับหน้าเกม (ลิงก์ไปหน้ารายการเกม list-game.html) -->
+            <a href="list-game.html" class="bounce-card inline-flex items-center gap-2 bg-orange-100 hover:bg-orange-200 text-orange-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-orange-200 cursor-pointer">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
 
             <!-- ชื่อเกมตรงกลาง -->
             <div class="flex items-center gap-2 min-w-0">
@@ -194,7 +194,7 @@
                     </div>
                 </div>
 
-                <!-- ชื่อเกมสะอาดตา ไม่มีเส้นขีดหยักหรือเส้นซ้อนทับ -->
+                <!-- ชื่อเกมสะอาดตา -->
                 <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-900 mb-1 tracking-tight">
                     Weather <span class="text-orange-500">Fill-in!</span>
                 </h2>
@@ -221,14 +221,21 @@
                     </div>
                 </div>
 
-                <p class="max-w-lg mx-auto text-slate-600 text-sm sm:text-base leading-relaxed mb-7 bg-white/80 rounded-2xl px-4 py-3 border border-orange-100">
+                <p class="max-w-lg mx-auto text-slate-600 text-sm sm:text-base leading-relaxed mb-6 bg-white/80 rounded-2xl px-4 py-3 border border-orange-100">
                     อ่านคำถามหรือประโยคที่มี <strong class="text-orange-600">เส้นขีดเดี่ยว</strong> แล้วแตะเลือกคำศัพท์จาก <strong class="text-amber-600">คลังคำ (Word Bank)</strong> มาเติมให้ถูกต้อง ครบ <strong class="text-orange-600">10 รอบ</strong> กันเลยจ้า!
                 </p>
 
-                <button type="button" onclick="startGame()" class="bounce-card bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-white border-[3px] border-white rounded-2xl px-8 py-3.5 text-lg font-bold inline-flex items-center gap-2.5 shadow-lg cursor-pointer">
-                    <i class="fa-solid fa-play"></i>
-                    <span>เริ่มเล่นเลย (Start Game)</span>
-                </button>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" onclick="startGame()" class="bounce-card bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-white border-[3px] border-white rounded-2xl px-8 py-3.5 text-lg font-bold inline-flex items-center gap-2.5 shadow-lg cursor-pointer">
+                        <i class="fa-solid fa-play"></i>
+                        <span>เริ่มเล่นเลย (Start Game)</span>
+                    </button>
+
+                    <a href="list-game.html" class="bounce-card bg-white hover:bg-orange-50 text-orange-700 border-2 border-[#FED7AA] rounded-2xl px-6 py-3.5 text-base font-bold inline-flex items-center gap-2 shadow-xs cursor-pointer">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <span>หน้ารวมเกมทั้งหมด</span>
+                    </a>
+                </div>
             </section>
 
             <!-- =========================================
@@ -327,11 +334,16 @@
                     </p>
                 </div>
 
-                <div>
+                <div class="flex flex-wrap items-center justify-center gap-3">
                     <button type="button" onclick="startGame()" class="bounce-card bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-white border-[3px] border-white rounded-2xl px-8 py-3.5 text-lg font-bold inline-flex items-center gap-2 shadow-lg cursor-pointer">
                         <i class="fa-solid fa-rotate-right"></i>
                         <span>เล่นใหม่อีกครั้ง (Play Again)</span>
                     </button>
+
+                    <a href="list-game.html" class="bounce-card bg-white hover:bg-orange-50 text-orange-700 border-2 border-[#FED7AA] rounded-2xl px-6 py-3.5 text-base font-bold inline-flex items-center gap-2 shadow-xs cursor-pointer">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <span>กลับหน้าเกม</span>
+                    </a>
                 </div>
             </section>
 
@@ -475,7 +487,6 @@
         let streak = 0;
         let firstTry = true;
         let solved = false;
-        let selectedWord = null;
         let bankChoices = [];
         let isMuted = false;
         let synth = null;
@@ -590,21 +601,6 @@
         }
 
         /**
-         * กลับสู่หน้าเริ่มต้น
-         */
-        function goToStart() {
-            try {
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-                document.getElementById('play-view').classList.add('hidden');
-                document.getElementById('result-view').classList.add('hidden');
-                document.getElementById('start-view').classList.remove('hidden');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } catch (error) {
-                console.error('Go to start error:', error);
-            }
-        }
-
-        /**
          * เริ่มเกมเติมคำใหม่ครบ 10 รอบ
          */
         function startGame() {
@@ -636,7 +632,6 @@
             const q = deck[roundIndex];
             firstTry = true;
             solved = false;
-            selectedWord = null;
             setMascot('idle');
 
             document.getElementById('round-badge').innerText = `รอบที่ ${roundIndex + 1} / ${TOTAL_ROUNDS}`;
@@ -697,18 +692,18 @@
                 btn.className = cls;
                 btn.disabled = solved || item.status === 'wrong';
                 btn.innerHTML = `
-                    <span class="font-eng text-xl sm:text-2xl font-bold">${item.word}</span>
-                    <span class="text-xs font-semibold text-slate-600 bg-orange-50 px-2.5 py-1 rounded-full border border-orange-100 shrink-0">${item.th}</span>
+                    <span class="font-eng text-lg sm:text-xl leading-tight">${item.word}</span>
+                    <span class="text-xs sm:text-sm font-semibold text-slate-500 bg-orange-50/90 px-2.5 py-0.5 rounded-full">${item.th}</span>
                 `;
-                btn.onclick = () => pickWord(idx);
+                btn.onclick = () => onPickWord(idx);
                 grid.appendChild(btn);
             });
         }
 
         /**
-         * ตรวจสอบคำตอบเมื่อผู้เล่นแตะเลือกคำในคลังคำศัพท์
+         * ตรวจคำตอบเมื่อนักเรียนแตะคำศัพท์ในคลังคำ
          */
-        function pickWord(idx) {
+        function onPickWord(idx) {
             try {
                 if (solved) return;
                 const q = deck[roundIndex];
@@ -717,7 +712,6 @@
 
                 if (chosen.word === q.answer) {
                     solved = true;
-                    selectedWord = chosen.word;
                     chosen.status = 'correct';
                     setMascot('cheer');
                     playTone('ok');
@@ -733,7 +727,7 @@
                     document.getElementById('streak-badge').innerText = `🔥 ต่อเนื่อง ${streak}`;
 
                     fbMsg.className = 'mt-5 min-h-[28px] text-sm sm:text-base font-bold text-emerald-700';
-                    fbMsg.innerText = `🎉 เยี่ยมมาก! เติมคำว่า "${q.answer}" ถูกต้องจ้า!`;
+                    fbMsg.innerText = `🎉 เยี่ยมมาก! "${q.spoken}"`;
 
                     const nextBtn = document.getElementById('next-btn');
                     nextBtn.classList.remove('hidden');
@@ -746,22 +740,23 @@
 
                     if (typeof confetti === 'function') {
                         confetti({
-                            particleCount: 28,
-                            spread: 52,
-                            colors: ['#F97316', '#FBBF24', '#10B981', '#38BDF8'],
+                            particleCount: 24,
+                            spread: 48,
+                            colors: ['#F97316', '#FACC15', '#38BDF8', '#22C55E'],
                             origin: { y: 0.72 }
                         });
                     }
                 } else {
                     firstTry = false;
                     streak = 0;
+                    document.getElementById('streak-badge').innerText = '🔥 ต่อเนื่อง 0';
                     chosen.status = 'wrong';
                     setMascot('think');
                     playTone('no');
-                    document.getElementById('streak-badge').innerText = '🔥 ต่อเนื่อง 0';
 
                     fbMsg.className = 'mt-5 min-h-[28px] text-sm sm:text-base font-bold text-rose-700';
-                    fbMsg.innerText = `ยังไม่ใช่น้า ลองดูรูปภาพและคำแปลไทยอีกครั้ง แล้วเลือกคำใหม่จ้า!`;
+                    fbMsg.innerText = 'ยังไม่ใช่นะ ลองดูรูปภาพและคำแปลไทย แล้วเลือกคำใหม่อีกครั้งจ้า!';
+
                     renderWordBank();
                 }
             } catch (error) {
@@ -770,7 +765,7 @@
         }
 
         /**
-         * ไปรอบถัดไป หรือหน้าสรุปผลเมื่อครบ 10 รอบ
+         * ไปยังรอบถัดไป หรือแสดงหน้าสรุปผลเมื่อครบ 10 รอบ
          */
         function nextRound() {
             roundIndex += 1;
@@ -782,39 +777,43 @@
         }
 
         /**
-         * แสดงหน้าสรุปผลคะแนนพร้อมดาวและพลุกระดาษ
+         * แสดงหน้าสรุปผลคะแนนรวมและดาวรางวัล
          */
         function showResult() {
-            document.getElementById('play-view').classList.add('hidden');
-            document.getElementById('result-view').classList.remove('hidden');
-            document.getElementById('final-score').innerText = String(score);
+            try {
+                document.getElementById('play-view').classList.add('hidden');
+                document.getElementById('result-view').classList.remove('hidden');
+                document.getElementById('final-score').innerText = String(score);
 
-            const starsEl = document.getElementById('result-stars');
-            const msgEl = document.getElementById('result-msg');
+                const starsEl = document.getElementById('result-stars');
+                const msgEl = document.getElementById('result-msg');
 
-            if (score >= 8) {
-                starsEl.innerText = '⭐⭐⭐';
-                msgEl.innerText = 'สุดยอดเลยจ้า! หนูเติมคำศัพท์สภาพอากาศและฤดูกาล ป.3 เก่งมากๆ!';
-            } else if (score >= 5) {
-                starsEl.innerText = '⭐⭐';
-                msgEl.innerText = 'เก่งมากเลยจ้า! ลองเล่นอีกครั้งเพื่อเก็บให้ครบ 3 ดาวนะ!';
-            } else {
-                starsEl.innerText = '⭐';
-                msgEl.innerText = 'พยายามได้ดีมากจ้า! ฝึกอ่านออกเสียงบ่อยๆ รับรองเก่งขึ้นแน่นอน!';
+                if (score >= 8) {
+                    starsEl.innerText = '⭐⭐⭐';
+                    msgEl.innerText = 'สุดยอดมากๆ เลยจ้า! เติมคำศัพท์สภาพอากาศและฤดูกาล ป.3 ได้แม่นยำสุดๆ!';
+                } else if (score >= 5) {
+                    starsEl.innerText = '⭐⭐';
+                    msgEl.innerText = 'เก่งมากจ้า! ผ่านครบทั้ง 10 รอบแล้ว ลองเล่นอีกทีเพื่อเก็บ 3 ดาวนะ!';
+                } else {
+                    starsEl.innerText = '⭐';
+                    msgEl.innerText = 'เยี่ยมมากที่ตั้งใจเล่นจนครบ! กดเล่นใหม่อีกครั้งเพื่อสะสมคะแนนเพิ่มกันนะ!';
+                }
+
+                playTone('win');
+                speakText('Awesome! Great job!', 0.85);
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 95,
+                        spread: 78,
+                        colors: ['#F97316', '#FACC15', '#38BDF8', '#22C55E'],
+                        origin: { y: 0.6 }
+                    });
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                console.error('Show result error:', error);
             }
-
-            playTone('win');
-            speakText('Awesome! Great job!', 0.85);
-
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 100,
-                    spread: 80,
-                    colors: ['#F97316', '#FBBF24', '#10B981', '#38BDF8', '#F472B6'],
-                    origin: { y: 0.6 }
-                });
-            }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     </script>
 </body>
