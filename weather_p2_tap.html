@@ -485,21 +485,6 @@
         }
 
         /**
-         * กลับหน้าเริ่มต้น
-         */
-        function goToStart() {
-            try {
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-                document.getElementById('play-view').classList.add('hidden');
-                document.getElementById('result-view').classList.add('hidden');
-                document.getElementById('start-view').classList.remove('hidden');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } catch (error) {
-                console.error('Go to start error:', error);
-            }
-        }
-
-        /**
          * เริ่มเกมใหม่ครบ 10 รอบ
          */
         function startGame() {
