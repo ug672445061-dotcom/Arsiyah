@@ -116,11 +116,11 @@
     <!-- แถบ Navbar ด้านบน -->
     <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-emerald-200 shadow-sm">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <!-- ปุ่มกลับหน้าเกม -->
-            <button type="button" onclick="goToStart()" class="bounce-card inline-flex items-center gap-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-sm px-4 py-2 rounded-2xl border-2 border-emerald-200 cursor-pointer">
+            <!-- ปุ่มกลับหน้าเกม (เชื่อมไปยัง list-game.html) -->
+            <a href="list-game.html" class="bounce-card inline-flex items-center gap-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-sm px-4 py-2 rounded-2xl border-2 border-emerald-200 cursor-pointer">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>กลับหน้าเกม</span>
-            </button>
+            </a>
 
             <!-- ชื่อเกมตรงกลาง -->
             <div class="flex items-center gap-2">
@@ -154,8 +154,9 @@
                     <span>ระดับชั้น ป.2 • ครูอาซียะห์ อุเซ็น</span>
                 </span>
 
+                <!-- เอาเส้นขีดหยักใต้คำว่า Activity! ออกแล้ว -->
                 <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-900 mb-1 tracking-tight">
-                    Time &amp; <span class="text-emerald-600 underline decoration-wavy decoration-teal-400 underline-offset-8">Activity!</span>
+                    Time &amp; <span class="text-emerald-600">Activity!</span>
                 </h2>
                 <h3 class="font-eng text-lg sm:text-2xl font-bold text-teal-700 mb-6">
                     Match Routines, Time &amp; Short Sentences
