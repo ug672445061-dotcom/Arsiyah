@@ -36,6 +36,11 @@
             background-image: radial-gradient(#E9D5FF 2.5px, transparent 2.5px);
             background-size: 32px 32px;
             color: #334155;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        .font-eng {
+            font-family: 'Fredoka', 'Prompt', sans-serif;
         }
 
         /* การ์ดและปุ่มเด้งดึ๋งน่ารักเหมาะกับเด็ก ป.1 */
@@ -90,10 +95,11 @@
     <!-- แถบเมนูด้านบน -->
     <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-[#E9D5FF] shadow-xs">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <button type="button" onclick="goToStart()" class="bounce-card inline-flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-purple-200 cursor-pointer">
-                <i class="fa-solid fa-house"></i>
-                <span>หน้าเริ่มต้น</span>
-            </button>
+            <!-- เปลี่ยนเป็นลิงก์ไปยัง list-game.html พร้อมไอคอนลูกศร -->
+            <a href="list-game.html" class="bounce-card inline-flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-purple-200 cursor-pointer">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
 
             <div class="flex items-center gap-2 min-w-0">
                 <span class="floating text-xl sm:text-2xl shrink-0">🎯</span>
@@ -120,8 +126,9 @@
                     🌟 ชั้นประถมศึกษาปีที่ 1 • ครูอาซียะห์ อุเซ็น
                 </span>
 
+                <!-- เอาเส้นขีดใต้คำว่า Bingo! ออกแล้ว -->
                 <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-900 mb-1">
-                    Dream Jobs <span class="text-purple-600 underline decoration-wavy decoration-pink-400 underline-offset-8">Bingo!</span>
+                    Dream Jobs <span class="text-purple-600">Bingo!</span>
                 </h2>
                 <p class="font-eng text-base sm:text-xl font-bold text-fuchsia-600 mb-5">
                     Listen, Find &amp; Make a Line of 3!
@@ -274,10 +281,10 @@
             [0, 4, 8], [2, 4, 6]
         ];
 
-        let boardCells = [];      // ช่องบนตาราง 3x3: { en, th, emoji, marked }
-        let callQueue = [];       // รายการคำศัพท์ที่สุ่มลำดับเรียก
-        let calledJobs = [];      // รายการคำที่เรียกไปแล้ว
-        let currentJob = null;    // คำศัพท์ที่เรียกอยู่ล่าสุด
+        let boardCells = [];
+        let callQueue = [];
+        let calledJobs = [];
+        let currentJob = null;
         let completedLines = new Set();
         let isMuted = false;
         let synth = null;
