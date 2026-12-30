@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Memory (P.1) - สภาพอากาศและฤดูกาล | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ Fredoka (อังกฤษ) และ Prompt (ไทย) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome 6.4.0 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลด Tone.js สำหรับเสียงเอฟเฟกต์ และ canvas-confetti สำหรับพลุกระดาษ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Prompt', 'sans-serif'],
+                            eng: ['Fredoka', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        /* พื้นหลังลายจุดโทนส้มพาสเทลเข้ากับธีม Weather & Seasons */
+        body {
+            background-color: #FFF7ED;
+            background-image:
+                radial-gradient(circle at 10% 12%, rgba(251, 146, 60, 0.14) 0%, transparent 28%),
+                radial-gradient(circle at 90% 14%, rgba(250, 204, 21, 0.18) 0%, transparent 28%),
+                radial-gradient(circle at 50% 92%, rgba(253, 186, 116, 0.16) 0%, transparent 32%),
+                radial-gradient(#FED7AA 2.5px, transparent 2.5px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px;
+            color: #334155;
+        }
+
+        /* การ์ดเด้งดึ๋งน่ารักเหมาะกับเด็ก ป.1 */
+        .bounce-card {
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .bounce-card:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 12px 24px rgba(249, 115, 22, 0.18);
+        }
+
+        .bounce-card:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        /* แอนิเมชันลอยนุ่มๆ */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .floating {
+            display: inline-block;
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.94); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-in {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* ระบบพลิกการ์ด 3 มิติ (CSS 3D Flip) */
+        .memory-card {
+            perspective: 1000px;
+            cursor: pointer;
+            aspect-ratio: 4 / 5;
+        }
+
+        .memory-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.52s cubic-bezier(0.34, 1.4, 0.64, 1);
+        }
+
+        .memory-card.flipped .memory-card-inner,
+        .memory-card.matched .memory-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .memory-card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            user-select: none;
+        }
+
+        /* ด้านหลังการ์ด (ตอนคว่ำ) */
+        .card-back {
+            background: linear-gradient(145deg, #F97316 0%, #FB923C 55%, #FBBF24 100%);
+            border: 4px solid #FFFFFF;
+            box-shadow: 0 8px 18px rgba(249, 115, 22, 0.22);
+        }
+
+        /* ด้านหน้าการ์ด (ตอนหงาย) */
+        .card-front {
+            background: #FFFFFF;
+            border: 4px solid #FDBA74;
+            transform: rotateY(180deg);
+            box-shadow: 0 8px 18px rgba(249, 115, 22, 0.14);
+        }
+
+        /* การ์ดที่จับคู่ถูกต้องแล้ว */
+        .memory-card.matched .card-front {
+            background: linear-gradient(160deg, #FEFCE8 0%, #ECFDF5 100%);
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.45), 0 10px 20px rgba(16, 185, 129, 0.2);
+        }
+
+        .memory-card.matched {
+            cursor: default;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-orange-200 selection:text-slate-900">
+
+    <!-- แถบนำทางด้านบน (Sticky Navbar) -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-[#FED7AA] shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- ปุ่มกลับหน้าเกม -->
+            <a href="list-game.html" class="bounce-card inline-flex items-center gap-2 bg-orange-100 hover:bg-orange-200 text-orange-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-orange-200">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
+
+            <!-- ชื่อเกมตรงกลาง -->
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="floating text-xl sm:text-2xl shrink-0">🌦️</span>
+                <h1 class="font-eng font-bold text-sm sm:text-xl text-orange-600 truncate">Weather Memory (P.1)</h1>
+            </div>
+
+            <!-- ปุ่มเปิด/ปิดเสียง -->
+            <button type="button" onclick="toggleMute()" id="mute-btn" class="bounce-card w-10 h-10 sm:w-11 sm:h-11 rounded-2xl border-2 border-amber-200 bg-amber-100 hover:bg-amber-200 text-amber-700 inline-flex items-center justify-center cursor-pointer shrink-0" aria-label="เปิดหรือปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- พื้นที่เนื้อหาหลัก -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 flex items-center justify-center">
+        <div class="w-full">
+
+            <!-- =========================================
+                 1) หน้าเริ่มต้น (Start Screen)
+                 ========================================= -->
+            <section id="start-view" class="pop-in max-w-2xl mx-auto bg-white rounded-[2.4rem] p-6 sm:p-9 border-4 border-[#FED7AA] shadow-xl text-center relative overflow-hidden">
+                <!-- แถบไล่สีส้ม-เหลืองด้านบน -->
+                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-400"></div>
+
+                <span class="inline-flex items-center gap-1.5 mt-1 mb-3 px-4 py-1.5 rounded-full bg-orange-50 text-orange-700 border-2 border-orange-200 font-bold text-xs sm:text-sm">
+                    <span>🌟</span>
+                    <span>ระดับชั้น ป.1 • ครูอาซียะห์ อุเซ็น</span>
+                </span>
+
+                <!-- ชื่อเกมสะอาดตา ไม่มีเส้นขีดหยักด้านล่าง -->
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-900 mb-1 tracking-tight">
+                    Weather &amp; Seasons <span class="text-orange-500">Memory!</span>
+                </h2>
+                <p class="font-eng text-base sm:text-xl font-bold text-amber-600 mb-6">
+                    Flip, Listen &amp; Match the Pairs!
+                </p>
+
+                <!-- การ์ดตัวอย่าง 3 สภาพอากาศ (Sunny, Rainy, Snowy) -->
+                <div class="max-w-lg mx-auto bg-[#FFF7ED] border-[3px] border-[#FED7AA] rounded-[1.85rem] p-3.5 sm:p-4 grid grid-cols-3 gap-2.5 sm:gap-3.5 mb-6">
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-yellow-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl floating">☀️</span>
+                        <span class="font-eng font-bold text-sm sm:text-base text-orange-800">Sunny</span>
+                        <span class="text-[11px] font-semibold text-slate-500">แดดจัด</span>
+                    </div>
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-sky-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl floating" style="animation-delay:0.4s;">🌧️</span>
+                        <span class="font-eng font-bold text-sm sm:text-base text-orange-800">Rainy</span>
+                        <span class="text-[11px] font-semibold text-slate-500">ฝนตก</span>
+                    </div>
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-blue-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl floating" style="animation-delay:0.8s;">❄️</span>
+                        <span class="font-eng font-bold text-sm sm:text-base text-orange-800">Snowy</span>
+                        <span class="text-[11px] font-semibold text-slate-500">หิมะตก</span>
+                    </div>
+                </div>
+
+                <!-- ปุ่มเลือกระดับความยาก -->
+                <div class="max-w-md mx-auto mb-6">
+                    <p class="text-sm font-bold text-slate-700 mb-2.5">เลือกระดับความสนุก:</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="lvl-4-btn" onclick="selectLevel(4)" class="bounce-card rounded-2xl py-3 px-4 border-[3px] border-orange-300 bg-white text-orange-700 font-bold text-sm sm:text-base cursor-pointer">
+                            🌼 ง่าย 4 คู่
+                        </button>
+                        <button type="button" id="lvl-6-btn" onclick="selectLevel(6)" class="bounce-card rounded-2xl py-3 px-4 border-[3px] border-orange-500 bg-orange-500 text-white font-bold text-sm sm:text-base shadow-md cursor-pointer">
+                            🔥 สนุก 6 คู่
+                        </button>
+                    </div>
+                </div>
+
+                <p class="max-w-lg mx-auto text-slate-600 text-sm sm:text-base leading-relaxed mb-7">
+                    แตะเปิดการ์ดทีละ <strong class="text-orange-600">2 ใบ</strong> เพื่อจับคู่ <strong class="text-amber-600">รูปภาพสภาพอากาศ</strong> กับ <strong class="text-orange-600">คำศัพท์ภาษาอังกฤษ</strong> พร้อมฟังเสียงอ่านไปด้วยกันเลยจ้า!
+                </p>
+
+                <button type="button" onclick="startGame()" class="bounce-card bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-white border-[3px] border-white rounded-2xl px-9 py-3.5 text-lg font-bold inline-flex items-center gap-2.5 shadow-lg cursor-pointer">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start Game</span>
+                </button>
+            </section>
+
+            <!-- =========================================
+                 2) หน้าเล่นเกม (Gameplay Screen)
+                 ========================================= -->
+            <section id="play-view" class="hidden pop-in w-full">
+                <!-- แถบสถานะ HUD -->
+                <div class="flex flex-wrap items-center justify-between gap-2.5 mb-4 px-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="matched-badge" class="bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-2xl shadow-xs border-2 border-white">
+                            จับคู่ได้: 0 / 6
+                        </span>
+                        <span id="moves-badge" class="bg-white text-orange-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-[#FED7AA]">
+                            เปิดการ์ด: 0 ครั้ง
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="switchLevelAndShuffle()" id="switch-lvl-btn" class="bounce-card bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-amber-300 inline-flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-layer-group"></i>
+                            <span id="switch-lvl-text">เปลี่ยนเป็น 4 คู่</span>
+                        </button>
+                        <button type="button" onclick="setupBoard()" class="bounce-card bg-white hover:bg-orange-50 text-orange-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-[#FED7AA] inline-flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-shuffle"></i>
+                            <span>สลับใหม่</span>
+                        </button>
+                        <button type="button" onclick="goToStart()" class="bounce-card bg-white hover:bg-orange-50 text-slate-700 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-slate-200 inline-flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-house"></i>
+                            <span>หน้าแรก</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- กล่องกระดานการ์ดจับคู่ -->
+                <div class="bg-white rounded-[2.25rem] p-4 sm:p-7 border-4 border-[#FED7AA] shadow-xl text-center relative overflow-hidden">
+                    <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-400"></div>
+
+                    <!-- ข้อความให้กำลังใจ -->
+                    <p id="status-msg" class="text-sm sm:text-base font-bold text-orange-700 bg-orange-50 inline-block px-4 py-1.5 rounded-full border border-orange-200 mb-5">
+                        แตะเปิดการ์ด 2 ใบเพื่อจับคู่ภาพกับคำศัพท์ภาษาอังกฤษเลยจ้า!
+                    </p>
+
+                    <!-- กริดการ์ด 3D (4 คู่ = 4x2, 6 คู่ = 3x4 มือถือ / 4x3 เดสก์ท็อป) -->
+                    <div id="cards-grid" class="max-w-3xl mx-auto grid gap-3 sm:gap-4"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- หน้าต่างฉลองเมื่อชนะครบทุกคู่ (Win Modal) -->
+    <div id="win-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="pop-in max-w-md w-full bg-white rounded-[2.4rem] p-7 sm:p-8 border-4 border-[#FED7AA] shadow-2xl text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-orange-500 via-amber-400 to-yellow-400"></div>
+            <div class="text-6xl floating mb-2 select-none">🥳</div>
+            <h2 class="font-eng text-4xl font-bold text-orange-500 mb-1">Awesome!</h2>
+            <p class="text-amber-700 font-bold text-sm sm:text-base mb-3">
+                จับคู่สภาพอากาศและฤดูกาลครบทุกคู่แล้ว เก่งมากจ้า!
+            </p>
+            <div id="win-stars" class="text-4xl tracking-widest mb-4">⭐⭐⭐</div>
+            <div class="bg-[#FFF7ED] border-[3px] border-[#FED7AA] rounded-3xl px-6 py-4 inline-block mb-6">
+                <p class="text-xs font-bold text-orange-800 mb-1">จำนวนครั้งที่เปิดการ์ดทั้งหมด</p>
+                <p class="font-eng text-3xl sm:text-4xl font-bold text-orange-600">
+                    <span id="win-moves">0</span> <span class="text-xl font-sans text-slate-500">ครั้ง</span>
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button type="button" onclick="closeWinAndPlayAgain()" class="bounce-card bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-white border-2 border-white rounded-2xl px-7 py-3 text-base font-bold inline-flex items-center gap-2 shadow-lg cursor-pointer">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>เล่นอีกครั้ง</span>
+                </button>
+                <button type="button" onclick="closeWinAndGoHome()" class="bounce-card bg-orange-100 hover:bg-orange-200 text-orange-800 rounded-2xl px-5 py-3 text-base font-bold cursor-pointer">
+                    หน้าแรก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ส่วนท้ายเว็บ (Footer) -->
+    <footer class="bg-white/95 border-t-4 border-[#FED7AA] py-4 px-4 text-center mt-auto">
+        <p class="font-bold text-slate-700 text-sm sm:text-base">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="text-xs text-slate-500 mt-0.5">Unit 6: Weather &amp; Seasons Memory • ชั้นประถมศึกษาปีที่ 1</p>
+    </footer>
+
+    <script>
+        /**
+         * คลังคำศัพท์สภาพอากาศและฤดูกาล 12 คำ จากบทเรียน Unit 6
+         */
+        const vocabPool = [
+            { en: 'Sunny', th: 'แดดจัด', emoji: '☀️' },
+            { en: 'Rainy', th: 'ฝนตก', emoji: '🌧️' },
+            { en: 'Cloudy', th: 'มีเมฆมาก', emoji: '☁️' },
+            { en: 'Windy', th: 'ลมแรง', emoji: '🌬️' },
+            { en: 'Snowy', th: 'หิมะตก', emoji: '❄️' },
+            { en: 'Stormy', th: 'มีพายุ', emoji: '⛈️' },
+            { en: 'Summer', th: 'ฤดูร้อน', emoji: '🌴' },
+            { en: 'Winter', th: 'ฤดูหนาว', emoji: '⛄' },
+            { en: 'Spring', th: 'ฤดูใบไม้ผลิ', emoji: '🌸' },
+            { en: 'Autumn', th: 'ฤดูใบไม้ร่วง', emoji: '🍂' },
+            { en: 'Rainbow', th: 'สายรุ้ง', emoji: '🌈' },
+            { en: 'Hot', th: 'อากาศร้อน', emoji: '🔥' }
+        ];
+
+        let totalPairs = 6;       // ระดับเริ่มต้น: สนุก 6 คู่
+        let cards = [];           // ข้อมูลการ์ดทั้งหมดบนกระดาน
+        let flippedCards = [];    // การ์ดที่กำลังเปิดอยู่ (สูงสุด 2 ใบ)
+        let matchedPairs = 0;     // จำนวนคู่ที่จับคู่สำเร็จ
+        let moves = 0;            // จำนวนครั้งที่เปิดคู่การ์ด
+        let lockBoard = false;    // ล็อกกระดานชั่วคราวขณะรอปิดการ์ดที่ไม่ตรง
+        let isMuted = false;      // สถานะเปิด/ปิดเสียง
+        let synth = null;         // ตัวสังเคราะห์เสียง Tone.js
+
+        /**
+         * สลับลำดับข้อมูลในอาเรย์แบบสุ่ม
+         */
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        /**
+         * อ่านออกเสียงภาษาอังกฤษด้วย Web Speech API (en-US, rate 0.85)
+         */
+        function speakWord(word) {
+            try {
+                if (isMuted || !('speechSynthesis' in window) || !word) return;
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85;
+                window.speechSynthesis.speak(utterance);
+            } catch (error) {
+                console.error('Speech error:', error);
+            }
+        }
+
+        /**
+         * เล่นเอฟเฟกต์เสียงด้วย Tone.js
+         */
+        function playSfx(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'flip') synth.triggerAttackRelease(['G5'], '32n', now);
+                if (type === 'match') synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                if (type === 'mismatch') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (error) {
+                console.error('Tone error:', error);
+            }
+        }
+
+        /**
+         * สลับสถานะเปิด/ปิดเสียง
+         */
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (isMuted && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            document.getElementById('mute-icon').className = isMuted
+                ? 'fa-solid fa-volume-xmark'
+                : 'fa-solid fa-volume-high';
+        }
+
+        /**
+         * เลือกระดับความยากจากหน้าเริ่มต้น (4 คู่ หรือ 6 คู่)
+         */
+        function selectLevel(pairs) {
+            totalPairs = pairs;
+            const btn4 = document.getElementById('lvl-4-btn');
+            const btn6 = document.getElementById('lvl-6-btn');
+
+            if (pairs === 4) {
+                btn4.className = 'bounce-card rounded-2xl py-3 px-4 border-[3px] border-orange-500 bg-orange-500 text-white font-bold text-sm sm:text-base shadow-md cursor-pointer';
+                btn6.className = 'bounce-card rounded-2xl py-3 px-4 border-[3px] border-orange-300 bg-white text-orange-700 font-bold text-sm sm:text-base cursor-pointer';
+            } else {
+                btn6.className = 'bounce-card rounded-2xl py-3 px-4 border-[3px] border-orange-500 bg-orange-500 text-white font-bold text-sm sm:text-base shadow-md cursor-pointer';
+                btn4.className = 'bounce-card rounded-2xl py-3 px-4 border-[3px] border-orange-300 bg-white text-orange-700 font-bold text-sm sm:text-base cursor-pointer';
+            }
+            playSfx('flip');
+        }
+
+        /**
+         * เริ่มเกมจากหน้าเริ่มต้น
+         */
+        function startGame() {
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('win-modal').classList.add('hidden');
+            document.getElementById('play-view').classList.remove('hidden');
+            setupBoard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * กลับหน้าเริ่มต้น
+         */
+        function goToStart() {
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('win-modal').classList.add('hidden');
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('start-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * สลับระดับ 4 คู่ / 6 คู่ ระหว่างเล่นเกม
+         */
+        function switchLevelAndShuffle() {
+            totalPairs = totalPairs === 6 ? 4 : 6;
+            selectLevel(totalPairs);
+            setupBoard();
+        }
+
+        /**
+         * สร้างกระดานการ์ดจับคู่ใหม่
+         */
+        function setupBoard() {
+            matchedPairs = 0;
+            moves = 0;
+            flippedCards = [];
+            lockBoard = false;
+
+            const chosenVocab = shuffle(vocabPool).slice(0, totalPairs);
+            const deck = [];
+            chosenVocab.forEach(item => {
+                // การ์ด A: รูปภาพอีโมจิ + คำใบ้ภาษาไทย
+                deck.push({
+                    pairKey: item.en,
+                    kind: 'emoji',
+                    en: item.en,
+                    th: item.th,
+                    emoji: item.emoji
+                });
+                // การ์ด B: คำศัพท์ภาษาอังกฤษ + ไอคอนลำโพง
+                deck.push({
+                    pairKey: item.en,
+                    kind: 'word',
+                    en: item.en,
+                    th: item.th,
+                    emoji: item.emoji
+                });
+            });
+
+            cards = shuffle(deck);
+            updateHud();
+
+            document.getElementById('switch-lvl-text').innerText = totalPairs === 6 ? 'เปลี่ยนเป็น 4 คู่' : 'เปลี่ยนเป็น 6 คู่';
+            document.getElementById('status-msg').className = 'text-sm sm:text-base font-bold text-orange-700 bg-orange-50 inline-block px-4 py-1.5 rounded-full border border-orange-200 mb-5';
+            document.getElementById('status-msg').innerText = 'แตะเปิดการ์ด 2 ใบเพื่อจับคู่ภาพกับคำศัพท์ภาษาอังกฤษเลยจ้า!';
+
+            renderGrid();
+        }
+
+        /**
+         * อัปเดตตัวเลขคู่ที่จับได้และจำนวนครั้งที่เปิด
+         */
+        function updateHud() {
+            document.getElementById('matched-badge').innerText = `จับคู่ได้: ${matchedPairs} / ${totalPairs}`;
+            document.getElementById('moves-badge').innerText = `เปิดการ์ด: ${moves} ครั้ง`;
+        }
+
+        /**
+         * วาดการ์ด 3D ลงบนตารางที่รองรับทั้งมือถือและเดสก์ท็อป
+         */
+        function renderGrid() {
+            const grid = document.getElementById('cards-grid');
+            grid.innerHTML = '';
+
+            // 4 คู่ = 4x2 (มือถือ 2x4 หรือ 4x2), 6 คู่ = มือถือ 3x4 / เดสก์ท็อป 4x3
+            if (totalPairs === 4) {
+                grid.className = 'max-w-2xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4';
+            } else {
+                grid.className = 'max-w-3xl mx-auto grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-4';
+            }
+
+            cards.forEach((card, idx) => {
+                const wrapper = document.createElement('button');
+                wrapper.type = 'button';
+                wrapper.className = 'memory-card w-full focus:outline-none';
+                wrapper.setAttribute('data-index', String(idx));
+                wrapper.setAttribute('aria-label', 'การ์ดความจำ');
+
+                const frontContent = card.kind === 'emoji'
+                    ? `
+                        <span class="text-5xl sm:text-6xl leading-tight mb-1.5">${card.emoji}</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-600 bg-orange-50 px-2.5 py-0.5 rounded-full border border-orange-200">${card.th}</span>
+                      `
+                    : `
+                        <span class="text-[10px] font-bold text-orange-700 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded-full mb-1.5">ENG</span>
+                        <span class="font-eng font-bold text-lg sm:text-2xl text-orange-600 leading-tight break-words">${card.en}</span>
+                        <span class="mt-2 inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 text-orange-600 text-xs">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </span>
+                      `;
+
+                wrapper.innerHTML = `
+                    <div class="memory-card-inner">
+                        <!-- ด้านหลังการ์ด -->
+                        <div class="memory-card-face card-back">
+                            <span class="text-3xl sm:text-4xl mb-1 drop-shadow-xs">🌦️</span>
+                            <span class="font-eng font-bold text-white/95 text-sm sm:text-base tracking-wide">?</span>
+                        </div>
+                        <!-- ด้านหน้าการ์ด -->
+                        <div class="memory-card-face card-front relative">
+                            <span class="match-star hidden absolute top-1.5 right-2 text-base">⭐</span>
+                            ${frontContent}
+                        </div>
+                    </div>
+                `;
+
+                wrapper.onclick = () => onFlipCard(idx, wrapper);
+                grid.appendChild(wrapper);
+            });
+        }
+
+        /**
+         * จัดการเมื่อนักเรียนแตะเปิดการ์ด
+         */
+        function onFlipCard(idx, el) {
+            if (lockBoard) return;
+            if (el.classList.contains('flipped') || el.classList.contains('matched')) return;
+
+            const card = cards[idx];
+            el.classList.add('flipped');
+            playSfx('flip');
+            speakWord(card.en);
+
+            flippedCards.push({ idx, el, card });
+
+            if (flippedCards.length === 2) {
+                moves += 1;
+                updateHud();
+                checkMatch();
+            }
+        }
+
+        /**
+         * ตรวจจับคู่การ์ด 2 ใบที่เปิดอยู่
+         */
+        function checkMatch() {
+            const [first, second] = flippedCards;
+            const statusMsg = document.getElementById('status-msg');
+
+            if (first.card.pairKey === second.card.pairKey) {
+                first.el.classList.add('matched');
+                second.el.classList.add('matched');
+                first.el.querySelector('.match-star')?.classList.remove('hidden');
+                second.el.querySelector('.match-star')?.classList.remove('hidden');
+
+                matchedPairs += 1;
+                updateHud();
+                playSfx('match');
+
+                statusMsg.className = 'text-sm sm:text-base font-bold text-emerald-700 bg-emerald-50 inline-block px-4 py-1.5 rounded-full border border-emerald-200 mb-5';
+                statusMsg.innerText = `🎉 เยี่ยมมาก! จับคู่ "${first.card.en}" (${first.card.th}) สำเร็จแล้วจ้า!`;
+
+                flippedCards = [];
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 24,
+                        spread: 48,
+                        colors: ['#F97316', '#FBBF24', '#10B981', '#38BDF8'],
+                        origin: { y: 0.7 }
+                    });
+                }
+
+                if (matchedPairs === totalPairs) {
+                    setTimeout(showWinModal, 550);
+                }
+            } else {
+                lockBoard = true;
+                playSfx('mismatch');
+
+                statusMsg.className = 'text-sm sm:text-base font-bold text-amber-800 bg-amber-50 inline-block px-4 py-1.5 rounded-full border border-amber-200 mb-5';
+                statusMsg.innerText = 'ยังไม่ใช่น้า จำตำแหน่งไว้แล้วลองเปิดใหม่อีกทีจ้า!';
+
+                setTimeout(() => {
+                    first.el.classList.remove('flipped');
+                    second.el.classList.remove('flipped');
+                    flippedCards = [];
+                    lockBoard = false;
+                }, 900);
+            }
+        }
+
+        /**
+         * แสดงหน้าต่างฉลองเมื่อจับคู่ครบทุกคู่
+         */
+        function showWinModal() {
+            document.getElementById('win-moves').innerText = String(moves);
+
+            const starsEl = document.getElementById('win-stars');
+            if (moves <= totalPairs + 3) {
+                starsEl.innerText = '⭐⭐⭐';
+            } else if (moves <= totalPairs + 7) {
+                starsEl.innerText = '⭐⭐';
+            } else {
+                starsEl.innerText = '⭐';
+            }
+
+            document.getElementById('win-modal').classList.remove('hidden');
+            playSfx('win');
+            speakWord('Awesome! Great job!');
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 110,
+                    spread: 80,
+                    colors: ['#F97316', '#FBBF24', '#10B981', '#38BDF8', '#F472B6'],
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        function closeWinAndPlayAgain() {
+            document.getElementById('win-modal').classList.add('hidden');
+            setupBoard();
+        }
+
+        function closeWinAndGoHome() {
+            goToStart();
+        }
+    </script>
+</body>
+</html>

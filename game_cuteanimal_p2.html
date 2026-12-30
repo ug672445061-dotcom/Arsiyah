@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>เกมเติมคำศัพท์สัตว์ Drag & Drop (ป.2) - Cute Animals | ครูอาซียะห์ อุเซ็น</title>
+    <title>Cute Animals Sentences (P.2) Preview | ครูอาซียะห์ อุเซ็น</title>
     <!-- โหลด Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- โหลดฟอนต์ภาษาไทยและอังกฤษน่ารักๆ (Fredoka และ Prompt) -->
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <!-- โหลด Font Awesome สำหรับไอคอน -->
+    <!-- โหลด Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- โหลด Tone.js สำหรับเสียงเอฟเฟกต์ -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
@@ -30,29 +30,49 @@
         }
     </script>
     <style>
-        /* เอฟเฟกต์การ์ดเด้งดึ๋งน่ารักๆ สไตล์เดียวกับหน้าหลัก index.html และเกม ป.1 */
+        /* พื้นหลังลายจุดโทนชมพูพาสเทลเข้ากับหน้าปก ป.1 */
+        body {
+            background-color: #FDF2F8;
+            background-image: radial-gradient(#F9A8D4 2px, transparent 2px);
+            background-size: 32px 32px;
+            min-height: 100vh;
+        }
+
+        /* เอฟเฟกต์การ์ดเด้งดึ๋งน่ารักๆ */
         .bounce-card {
             transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .bounce-card:hover:not(.filled):not(.used) {
+
+        .bounce-card:hover:not(:disabled):not(.used):not(.filled) {
             transform: translateY(-4px) scale(1.02);
         }
-        .bounce-card:active:not(.filled):not(.used) {
+
+        .bounce-card:active:not(:disabled):not(.used):not(.filled) {
             transform: scale(0.96);
         }
 
-        /* ป้ายคำศัพท์สำหรับลากวาง (ป้องกันการเลื่อนหน้าจอขณะลากบนมือถือ/แท็บเล็ต) */
-        .word-chip {
-            touch-action: none;
-            user-select: none;
-            -webkit-user-select: none;
-            cursor: grab;
-        }
-        .word-chip:active {
-            cursor: grabbing;
+        /* แอนิเมชันลอยเบาๆ */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
         }
 
-        /* ป้ายคำศัพท์ที่ถูกแตะเลือกอยู่ (เน้นสีเหลืองทองให้เห็นชัดเจน) */
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        .shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        /* ป้ายคำศัพท์ที่ถูกแตะเลือกอยู่ */
         .word-chip.selected {
             transform: translateY(-4px) scale(1.05);
             background-color: #FEF9C3 !important;
@@ -60,7 +80,7 @@
             box-shadow: 0 10px 20px -6px rgba(245, 158, 11, 0.4);
         }
 
-        /* ป้ายคำศัพท์ที่นำไปเติมสำเร็จแล้ว (คงช่องจางๆ ไว้ไม่ให้ตำแหน่งคำอื่นกระโดด) */
+        /* ป้ายคำศัพท์ที่ใช้แล้ว */
         .word-chip.used {
             background-color: #F1F5F9 !important;
             border-color: #CBD5E1 !important;
@@ -71,16 +91,7 @@
             box-shadow: none !important;
         }
 
-        /* ช่องว่างสำหรับวางคำศัพท์ (Drop Zone) */
-        .drop-zone {
-            transition: all 0.22s ease;
-        }
-        .drop-zone.drag-over {
-            background-color: #FEF9C3 !important;
-            border-color: #F59E0B !important;
-            transform: scale(1.06);
-            box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.35);
-        }
+        /* ช่องเติมคำที่เติมสำเร็จแล้ว */
         .drop-zone.filled {
             background-color: #DCFCE7 !important;
             border-color: #22C55E !important;
@@ -88,81 +99,30 @@
             color: #15803D !important;
         }
 
-        /* การ์ดประโยคที่เติมถูกแล้ว */
         .sentence-card.done {
             background-color: #F0FDF4 !important;
             border-color: #4ADE80 !important;
-        }
-
-        /* เงาป้ายคำศัพท์ลอยตามนิ้ว/เมาส์ขณะลาก */
-        .drag-ghost {
-            position: fixed;
-            pointer-events: none;
-            z-index: 9999;
-            transform: translate(-50%, -50%) rotate(-3deg) scale(1.08);
-            box-shadow: 0 18px 28px -8px rgba(15, 23, 42, 0.28);
-        }
-
-        /* แอนิเมชันลอยเบาๆ */
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-7px); }
-        }
-        .floating {
-            animation: float 3s ease-in-out infinite;
-        }
-
-        /* แอนิเมชันสั่นเมื่อวางคำตอบผิด */
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-6px); }
-            50% { transform: translateX(6px); }
-            75% { transform: translateX(-4px); }
-        }
-        .shake {
-            animation: shake 0.35s ease-in-out;
-        }
-
-        /* แอนิเมชันเด้งเมื่อวางคำตอบถูก */
-        @keyframes popIn {
-            0% { transform: scale(0.88); }
-            50% { transform: scale(1.06); }
-            100% { transform: scale(1); }
-        }
-        .pop-in {
-            animation: popIn 0.35s ease-out;
-        }
-
-        /* พื้นหลังลายจุดโทนชมพูพาสเทลเข้าชุดกับบทเรียน Cute Animals และเกม ป.1 */
-        body {
-            background-color: #FDF2F8;
-            background-image: radial-gradient(#F9A8D4 2px, transparent 2px);
-            background-size: 32px 32px;
-            min-height: 100vh;
         }
     </style>
 </head>
 <body class="text-slate-700 antialiased selection:bg-pink-200 selection:text-slate-900 flex flex-col justify-between">
 
-    <!-- แถบเมนูด้านบน (Navbar สไตล์เดียวกับ index.html และเกม ป.1) -->
+    <!-- แถบเมนูด้านบน -->
     <nav class="bg-white/95 backdrop-blur-md sticky top-0 z-50 border-b-4 border-pink-200 shadow-sm">
         <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-            <!-- ปุ่มกลับหน้าศูนย์รวมเกม -->
-            <a href="list-game.html" class="bounce-card flex items-center gap-2 bg-pink-100 hover:bg-pink-200 text-pink-700 font-bold px-4 py-2 rounded-2xl transition shadow-xs">
-                <i class="fa-solid fa-arrow-left"></i>
-                <span>กลับหน้าเกม</span>
-            </a>
+            <button type="button" onclick="showStartView()" class="bounce-card flex items-center gap-2 bg-pink-100 hover:bg-pink-200 text-pink-700 font-bold px-4 py-2 rounded-2xl transition shadow-xs cursor-pointer">
+                <i class="fa-solid fa-eye"></i>
+                <span>ดูหน้าปก</span>
+            </button>
 
-            <!-- โลโก้และชื่อเกมตรงกลาง -->
             <div class="flex items-center gap-2">
-                <div class="w-10 h-10 bg-gradient-to-tr from-sky-400 to-pink-400 rounded-2xl flex items-center justify-center text-white text-lg shadow-sm">
-                    <i class="fa-solid fa-hand-pointer"></i>
+                <div class="w-10 h-10 bg-gradient-to-tr from-pink-400 via-amber-300 to-sky-400 rounded-2xl flex items-center justify-center text-white text-xl shadow-sm">
+                    <i class="fa-solid fa-paw"></i>
                 </div>
-                <h1 class="font-eng font-bold text-lg sm:text-2xl text-sky-700 tracking-wide">Cute Animals Fill-In</h1>
+                <h1 class="font-eng font-bold text-lg sm:text-2xl text-pink-600 tracking-wide">Cute Animals Sentences</h1>
             </div>
 
-            <!-- ปุ่มเปิด/ปิดเสียง -->
-            <button onclick="toggleMute()" id="mute-btn" class="bounce-card w-11 h-11 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center justify-center text-lg transition cursor-pointer shadow-xs" title="เปิด/ปิดเสียง">
+            <button type="button" onclick="toggleMute()" id="mute-btn" class="bounce-card w-11 h-11 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center justify-center text-lg transition cursor-pointer shadow-xs" aria-label="เปิดหรือปิดเสียง">
                 <i id="mute-icon" class="fa-solid fa-volume-high"></i>
             </button>
         </div>
@@ -173,212 +133,152 @@
         <div class="w-full">
 
             <!-- ========================================== -->
-            <!-- 1. หน้าเริ่มต้นเกม (Start Screen)           -->
+            <!-- 1. หน้าเริ่มต้นเกมที่อัปเดตแล้ว (#start-view) -->
             <!-- ========================================== -->
-            <div id="start-view" class="max-w-3xl mx-auto bg-white rounded-[2.5rem] p-6 sm:p-10 shadow-xl border-4 border-sky-300 text-center relative overflow-hidden">
-                <!-- แถบสีตกแต่งด้านบนการ์ดเหมือนหน้าหลักและเกม ป.1 -->
-                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-sky-400 via-amber-300 to-pink-400"></div>
+            <div id="start-view" class="max-w-3xl mx-auto bg-white rounded-[2.5rem] p-6 sm:p-10 shadow-xl border-4 border-pink-300 text-center relative overflow-hidden">
+                <!-- แถบสีด้านบนการ์ดโทนชมพู-เหลือง-ฟ้า -->
+                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-pink-400 via-amber-300 to-sky-400"></div>
 
-                <span class="inline-block bg-sky-100 text-sky-700 font-bold px-4 py-1.5 rounded-full text-sm mb-3 mt-2 border-2 border-sky-200">
-                    ✏️ ระดับชั้น ป.2 (Drag &amp; Drop) • ครูอาซียะห์ อุเซ็น
+                <span class="inline-block bg-pink-100 text-pink-700 font-bold px-4 py-1.5 rounded-full text-sm mb-3 mt-2 border-2 border-pink-200">
+                    🐾 ระดับชั้น ป.2 (Drag &amp; Drop) • ครูอาซียะห์ อุเซ็น
                 </span>
 
-                <h1 class="font-eng text-3xl sm:text-5xl font-bold text-slate-800 mb-2">
-                    Cute Animals <span class="text-sky-600 underline decoration-wavy decoration-pink-400">Sentences</span>
-                </h1>
-
-                <h2 class="font-eng text-lg sm:text-2xl font-bold text-pink-500 mb-6">
-                    Drag &amp; Drop the Word into the Blank!
+                <!-- ชื่อเรื่องสะอาดตา ไม่มีเส้นขีดหยักด้านล่าง -->
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-800 mb-2">
+                    Cute Animals <span class="text-pink-500">Sentences</span>
                 </h2>
 
-                <!-- กล่องตัวอย่างวิธีเล่นแบบภาพน่ารักชัดเจน -->
-                <div class="bg-sky-50/80 rounded-3xl p-5 sm:p-6 mb-6 border-4 border-sky-200 max-w-xl mx-auto">
-                    <p class="text-xs font-bold text-sky-700 mb-3">
-                        <i class="fa-solid fa-lightbulb text-amber-500"></i> ตัวอย่างการเติมคำในประโยค
-                    </p>
-                    <div class="bg-white rounded-2xl p-4 border-4 border-pink-200 shadow-sm flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                        <span class="text-4xl floating select-none">🐱</span>
-                        <span class="font-eng font-bold text-xl sm:text-2xl text-slate-700">It is a</span>
-                        <span class="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 border-4 border-dashed border-amber-400 font-eng font-bold text-xl px-4 py-1 rounded-2xl">
-                            <i class="fa-solid fa-hand-pointer text-sm"></i> cat
-                        </span>
-                        <span class="font-eng font-bold text-xl sm:text-2xl text-slate-700">.</span>
-                    </div>
-                    <div class="flex flex-wrap justify-center gap-2 mt-4 text-xs font-bold text-slate-600">
-                        <span class="bg-white px-3 py-1 rounded-full border-2 border-sky-200">✅ ใช้ 2 รอบ รวม 12 ข้อ</span>
-                        <span class="bg-white px-3 py-1 rounded-full border-2 border-pink-200">🔊 กดฟังเสียงได้ทุกประโยค</span>
-                        <span class="bg-white px-3 py-1 rounded-full border-2 border-amber-200">📱 ลากวาง หรือแตะวางก็ได้</span>
+                <p class="font-eng text-lg sm:text-2xl font-bold text-sky-600 mb-6">
+                    Drag &amp; Drop the Word into the Blank!
+                </p>
+
+                <!-- การ์ดตัวอย่าง 4 ช่องโทนชมพู-ฟ้า-เหลือง -->
+                <div class="bg-pink-50/80 rounded-3xl p-4 sm:p-5 mb-6 border-4 border-pink-200 max-w-xl mx-auto">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-pink-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none">🐱</span>
+                            <span class="font-eng text-sm font-bold text-pink-600 mt-1">Cat</span>
+                        </div>
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-sky-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none" style="animation-delay: 0.25s;">🐶</span>
+                            <span class="font-eng text-sm font-bold text-sky-600 mt-1">Dog</span>
+                        </div>
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-amber-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none" style="animation-delay: 0.5s;">🐰</span>
+                            <span class="font-eng text-sm font-bold text-amber-600 mt-1">Rabbit</span>
+                        </div>
+                        <div class="bg-white rounded-2xl py-3 px-2 border-4 border-pink-200 shadow-sm flex flex-col items-center">
+                            <span class="text-4xl sm:text-5xl floating select-none" style="animation-delay: 0.75s;">🦁</span>
+                            <span class="font-eng text-sm font-bold text-pink-600 mt-1">Lion</span>
+                        </div>
                     </div>
                 </div>
 
                 <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-7 leading-relaxed">
-                    ท้าทายขึ้นอีกขั้น! อ่านประโยคแล้ว <strong class="text-sky-600">ลากคำศัพท์ภาษาอังกฤษ</strong> (ไม่มีคำแปล) มาวางเติมในช่องว่างให้ถูกต้อง เพื่อฝึกอ่านและเติมประโยคสัตว์น่ารักทั้ง 12 ชนิด 🌟
+                    แตะหรือลาก <strong class="text-pink-600">คำศัพท์ภาษาอังกฤษ</strong> ไปวางเติมในช่องว่างของประโยคให้ถูกต้อง ครบ 2 รอบ รวม 12 ข้อ 🌸⭐
                 </p>
 
-                <button onclick="startGame()" class="bounce-card bg-sky-500 hover:bg-sky-600 text-white font-bold px-8 py-4 rounded-2xl shadow-lg shadow-sky-300/60 text-lg sm:text-xl inline-flex items-center gap-3 cursor-pointer">
+                <button type="button" onclick="startGame()" class="bounce-card bg-pink-500 hover:bg-pink-600 text-white font-bold px-8 py-4 rounded-2xl shadow-lg shadow-pink-300/60 text-lg sm:text-xl inline-flex items-center gap-3 cursor-pointer">
                     <i class="fa-solid fa-play"></i>
                     <span>Start Game</span>
                 </button>
             </div>
 
             <!-- ========================================== -->
-            <!-- 2. หน้าเล่นเกม Drag & Drop (Play Screen)    -->
+            <!-- 2. หน้าเล่นเกมด้านใน (Inside Game Preview)   -->
             <!-- ========================================== -->
             <div id="play-view" class="hidden space-y-5">
-                <!-- แถบสถานะรอบ คะแนน และคำแนะนำ -->
                 <div class="bg-white rounded-3xl p-4 sm:px-6 border-4 border-pink-200 shadow-md flex flex-wrap items-center justify-between gap-3">
-                    <span id="round-badge" class="bg-sky-500 text-white font-bold px-4 py-1.5 rounded-2xl text-sm shadow-xs">
-                        รอบที่ 1 / 2 (What is it? • สัตว์เลี้ยง)
+                    <span id="round-badge" class="bg-pink-500 text-white font-bold px-4 py-1.5 rounded-2xl text-sm shadow-xs">
+                        รอบที่ 1 / 2 (สัตว์เลี้ยง)
                     </span>
 
                     <div id="feedback-pill" class="text-sm font-bold text-pink-700 bg-pink-50 px-4 py-1.5 rounded-full border-2 border-pink-200 text-center">
-                        ลากคำศัพท์ด้านล่างมาวางในช่องว่าง หรือแตะคำแล้วแตะช่องนะจ๊ะ!
+                        แตะคำศัพท์ด้านบน แล้วแตะช่องว่างในประโยคเพื่อเติมคำได้เลยจ้า!
                     </div>
 
                     <div class="flex items-center gap-2">
                         <span class="bg-amber-300 text-slate-900 font-bold px-4 py-1.5 rounded-2xl text-sm flex items-center gap-1.5 shadow-xs">
                             <span>⭐</span> <span id="score-text">0</span> / 12
                         </span>
-                        <button onclick="startGame()" class="bounce-card bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold px-3.5 py-1.5 rounded-2xl text-sm transition cursor-pointer shadow-xs" title="เริ่มเล่นใหม่">
-                            <i class="fa-solid fa-rotate-right"></i>
+                        <button type="button" onclick="showStartView()" class="bounce-card bg-pink-100 hover:bg-pink-200 text-pink-700 font-bold px-3.5 py-1.5 rounded-2xl text-sm transition cursor-pointer shadow-xs" title="กลับหน้าปก">
+                            <i class="fa-solid fa-house"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- โซนที่ 1: กล่องคลังคำศัพท์สำหรับลาก (Word Bank) -->
-                <div class="bg-white/95 backdrop-blur-md rounded-[2.5rem] p-4 sm:p-6 border-4 border-sky-200 shadow-lg sm:sticky sm:top-20 z-30">
+                <!-- กล่องคลังคำศัพท์ -->
+                <div class="bg-white/95 rounded-[2.5rem] p-4 sm:p-6 border-4 border-sky-200 shadow-lg">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                         <h3 class="text-base sm:text-xl font-bold text-slate-800 flex items-center gap-2">
-                            <span class="bg-sky-500 text-white w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-sm sm:text-base font-eng shadow-xs">1</span>
-                            <span>Word Bank • ลากคำศัพท์ไปเติมลงประโยค</span>
+                            <span class="bg-sky-500 text-white w-8 h-8 rounded-xl flex items-center justify-center text-sm font-eng shadow-xs">1</span>
+                            <span>Word Bank • แตะเลือกคำศัพท์</span>
                         </h3>
-                        <span class="text-xs font-bold text-sky-700 bg-sky-50 px-3 py-1 rounded-full border border-sky-200">
-                            <i class="fa-solid fa-hand-pointer text-amber-500"></i> แตะ <i class="fa-solid fa-volume-high text-amber-500"></i> เพื่อฟังเสียงคำได้จ้า
-                        </span>
+                        <button type="button" onclick="switchRound()" class="bounce-card text-xs font-bold text-sky-700 bg-sky-50 hover:bg-sky-100 px-3 py-1.5 rounded-full border border-sky-200 cursor-pointer">
+                            สลับรอบ (1 / 2)
+                        </button>
                     </div>
-
-                    <!-- รายการป้ายคำศัพท์ 6 คำ (สร้างด้วย JS) -->
-                    <div id="word-bank" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5">
-                        <!-- สร้างด้วย JS -->
-                    </div>
+                    <div id="word-bank" class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5"></div>
                 </div>
 
-                <!-- โซนที่ 2: การ์ดประโยคสำหรับวางคำตอบ (Drop Cards) -->
+                <!-- การ์ดประโยค -->
                 <div class="bg-white rounded-[2.5rem] p-5 sm:p-7 border-4 border-pink-200 shadow-lg">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                         <h3 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
                             <span class="bg-pink-400 text-white w-9 h-9 rounded-xl flex items-center justify-center text-base font-eng shadow-xs">2</span>
-                            <span id="zone2-title">Complete the Sentences • เติมคำในช่องว่างให้ถูกต้อง</span>
+                            <span>Complete the Sentences</span>
                         </h3>
-                        <span id="round-pattern-badge" class="text-xs font-bold text-pink-600 bg-pink-50 px-3.5 py-1 rounded-full border border-pink-200">
+                        <span id="pattern-badge" class="text-xs font-bold text-pink-600 bg-pink-50 px-3.5 py-1 rounded-full border border-pink-200">
                             It is a ______ .
                         </span>
                     </div>
-
-                    <!-- ตารางการ์ดประโยค 6 ข้อ (สร้างด้วย JS) -->
-                    <div id="sentences-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                        <!-- สร้างด้วย JS -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- 3. หน้าสรุปคะแนน (Result Screen)            -->
-            <!-- ========================================== -->
-            <div id="result-view" class="hidden max-w-xl mx-auto bg-white rounded-[2.5rem] p-8 sm:p-10 border-4 border-amber-300 shadow-xl text-center relative overflow-hidden">
-                <!-- แถบสีตกแต่งด้านบน -->
-                <div class="absolute top-0 inset-x-0 h-3 bg-gradient-to-r from-sky-400 via-amber-300 to-pink-400"></div>
-
-                <div id="end-emoji" class="text-6xl sm:text-7xl mb-3 mt-2 floating select-none">🏆</div>
-                <h2 id="end-title" class="font-eng text-3xl sm:text-4xl font-bold text-slate-800 mb-1">Great Job!</h2>
-                <p id="end-desc" class="text-pink-600 font-bold text-base sm:text-lg mb-3">
-                    เก่งมากๆ เลยจ้า เติมประโยคครบทั้ง 12 ข้อแล้ว!
-                </p>
-
-                <!-- ดาวประเมินความแม่นยำ -->
-                <div id="end-stars" class="text-4xl sm:text-5xl mb-5 tracking-widest select-none">⭐⭐⭐</div>
-
-                <div class="grid grid-cols-2 gap-3 max-w-md mx-auto mb-8">
-                    <div class="bg-amber-50 rounded-3xl py-4 px-3 border-4 border-amber-200">
-                        <p class="text-xs font-bold text-amber-800 mb-1">ทำสำเร็จทั้งหมด</p>
-                        <p class="font-eng text-3xl sm:text-4xl font-bold text-pink-600">12 <span class="text-lg text-slate-400">/ 12</span></p>
-                    </div>
-                    <div class="bg-sky-50 rounded-3xl py-4 px-3 border-4 border-sky-200">
-                        <p class="text-xs font-bold text-sky-800 mb-1">ถูกตั้งแต่ครั้งแรก</p>
-                        <p class="font-eng text-3xl sm:text-4xl font-bold text-sky-600"><span id="first-try-score">12</span> <span class="text-lg text-slate-400">/ 12</span></p>
-                    </div>
-                </div>
-
-                <!-- มีเฉพาะปุ่มเล่นอีกครั้ง ตามที่คุณครูต้องการ -->
-                <div>
-                    <button onclick="startGame()" class="bounce-card bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold px-8 py-4 rounded-2xl shadow-lg shadow-amber-300/60 text-lg inline-flex items-center gap-2 transition cursor-pointer">
-                        <i class="fa-solid fa-rotate-right"></i> เล่นอีกครั้ง
-                    </button>
+                    <div id="sentences-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
                 </div>
             </div>
 
         </div>
     </main>
 
-    <!-- ส่วนท้ายเว็บ (Footer สไตล์เดียวกับ index.html และเกม ป.1) -->
-    <footer class="bg-white border-t-4 border-pink-200 py-6 px-4 text-center mt-8">
+    <!-- ส่วนท้ายเว็บ -->
+    <footer class="bg-white border-t-4 border-pink-200 py-5 px-4 text-center mt-8">
         <p class="font-bold text-slate-700">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
-        <p class="text-xs text-slate-500 mt-1">Cute Animals Drag &amp; Drop • ชั้นประถมศึกษาปีที่ 2</p>
+        <p class="text-xs text-slate-500 mt-1">Cute Animals Sentences (P.2 Cover &amp; Game Preview)</p>
     </footer>
 
-    <!-- JavaScript ระบบเกม Drag & Drop + แตะวาง (รองรับทั้งคอมพิวเตอร์ แท็บเล็ต และมือถือ) -->
     <script>
-        /**
-         * ฐานข้อมูลคำศัพท์และประโยคสำหรับ ป.2 (อิงคำศัพท์ 12 คำและโครงสร้างประโยคจาก cute_animals.html)
-         * รอบที่ 1: สัตว์เลี้ยง (Pets) -> โครงสร้าง "What is it? / It is a ___ ."
-         * รอบที่ 2: สัตว์ป่า (Wild Animals) -> โครงสร้าง "What animal do you like? / I like a(n) ___ ."
-         */
         const roundsData = [
             {
-                roundTitle: 'รอบที่ 1 / 2 (What is it? • สัตว์เลี้ยง)',
-                patternBadge: 'It is a ______ .',
-                questionLabel: 'What is it?',
+                title: 'รอบที่ 1 / 2 (สัตว์เลี้ยง)',
+                pattern: 'It is a ______ .',
                 items: [
-                    { id: 'cat', en: 'cat', th: 'แมว', emoji: '🐱', sound: 'Meow! Meow!', prefix: 'It is a', cardBg: 'bg-pink-50/70 border-pink-200' },
-                    { id: 'dog', en: 'dog', th: 'สุนัข', emoji: '🐶', sound: 'Woof! Woof!', prefix: 'It is a', cardBg: 'bg-amber-50/70 border-amber-200' },
-                    { id: 'rabbit', en: 'rabbit', th: 'กระต่าย', emoji: '🐰', sound: 'Hop! Hop!', prefix: 'It is a', cardBg: 'bg-sky-50/70 border-sky-200' },
-                    { id: 'bird', en: 'bird', th: 'นก', emoji: '🐦', sound: 'Tweet! Tweet!', prefix: 'It is a', cardBg: 'bg-amber-50/70 border-amber-200' },
-                    { id: 'duck', en: 'duck', th: 'เป็ด', emoji: '🦆', sound: 'Quack! Quack!', prefix: 'It is a', cardBg: 'bg-pink-50/70 border-pink-200' },
-                    { id: 'fish', en: 'fish', th: 'ปลา', emoji: '🐠', sound: 'Blub! Blub!', prefix: 'It is a', cardBg: 'bg-sky-50/70 border-sky-200' }
+                    { id: 'cat', en: 'cat', th: 'แมว', emoji: '🐱', prefix: 'It is a', bg: 'bg-pink-50/70 border-pink-200' },
+                    { id: 'dog', en: 'dog', th: 'สุนัข', emoji: '🐶', prefix: 'It is a', bg: 'bg-amber-50/70 border-amber-200' },
+                    { id: 'rabbit', en: 'rabbit', th: 'กระต่าย', emoji: '🐰', prefix: 'It is a', bg: 'bg-sky-50/70 border-sky-200' },
+                    { id: 'bird', en: 'bird', th: 'นก', emoji: '🐦', prefix: 'It is a', bg: 'bg-amber-50/70 border-amber-200' },
+                    { id: 'duck', en: 'duck', th: 'เป็ด', emoji: '🦆', prefix: 'It is a', bg: 'bg-pink-50/70 border-pink-200' },
+                    { id: 'fish', en: 'fish', th: 'ปลา', emoji: '🐠', prefix: 'It is a', bg: 'bg-sky-50/70 border-sky-200' }
                 ]
             },
             {
-                roundTitle: 'รอบที่ 2 / 2 (What animal do you like? • สัตว์ป่า)',
-                patternBadge: 'I like a / an ______ .',
-                questionLabel: 'What animal do you like?',
+                title: 'รอบที่ 2 / 2 (สัตว์ป่า)',
+                pattern: 'I like a / an ______ .',
                 items: [
-                    { id: 'lion', en: 'lion', th: 'สิงโต', emoji: '🦁', sound: 'Roar!', prefix: 'I like a', cardBg: 'bg-amber-50/70 border-amber-200' },
-                    { id: 'elephant', en: 'elephant', th: 'ช้าง', emoji: '🐘', sound: 'Pawoo!', prefix: 'I like an', cardBg: 'bg-sky-50/70 border-sky-200' },
-                    { id: 'monkey', en: 'monkey', th: 'ลิง', emoji: '🐵', sound: 'Ooh! Ooh! Aah!', prefix: 'I like a', cardBg: 'bg-pink-50/70 border-pink-200' },
-                    { id: 'tiger', en: 'tiger', th: 'เสือ', emoji: '🐯', sound: 'Grrrr!', prefix: 'I like a', cardBg: 'bg-amber-50/70 border-amber-200' },
-                    { id: 'giraffe', en: 'giraffe', th: 'ยีราฟ', emoji: '🦒', sound: 'Hum! Hum!', prefix: 'I like a', cardBg: 'bg-pink-50/70 border-pink-200' },
-                    { id: 'frog', en: 'frog', th: 'กบ', emoji: '🐸', sound: 'Ribbit! Ribbit!', prefix: 'I like a', cardBg: 'bg-sky-50/70 border-sky-200' }
+                    { id: 'lion', en: 'lion', th: 'สิงโต', emoji: '🦁', prefix: 'I like a', bg: 'bg-amber-50/70 border-amber-200' },
+                    { id: 'elephant', en: 'elephant', th: 'ช้าง', emoji: '🐘', prefix: 'I like an', bg: 'bg-sky-50/70 border-sky-200' },
+                    { id: 'monkey', en: 'monkey', th: 'ลิง', emoji: '🐵', prefix: 'I like a', bg: 'bg-pink-50/70 border-pink-200' },
+                    { id: 'tiger', en: 'tiger', th: 'เสือ', emoji: '🐯', prefix: 'I like a', bg: 'bg-amber-50/70 border-amber-200' },
+                    { id: 'giraffe', en: 'giraffe', th: 'ยีราฟ', emoji: '🦒', prefix: 'I like a', bg: 'bg-pink-50/70 border-pink-200' },
+                    { id: 'frog', en: 'frog', th: 'กบ', emoji: '🐸', prefix: 'I like a', bg: 'bg-sky-50/70 border-sky-200' }
                 ]
             }
         ];
 
-        // สถานะเกมทั้งหมด
         let currentRound = 0;
-        let totalCompleted = 0;
-        let firstTryScore = 0;
-        let completedInRound = 0;
-        let selectedChip = null; // สำหรับโหมดแตะคำแล้วแตะช่องวาง
+        let score = 0;
+        let selectedChip = null;
         let isMuted = false;
         let synth = null;
 
-        // สถานะสำหรับระบบ Pointer Events Drag & Drop (รองรับทั้งเมาส์และหน้าจอสัมผัส)
-        let activeDrag = null;
-
-        /**
-         * สลับลำดับข้อมูลในอาร์เรย์แบบสุ่ม (Fisher-Yates Shuffle)
-         * @param {Array} arr - อาร์เรย์ต้นฉบับ
-         * @returns {Array} อาร์เรย์ใหม่ที่ถูกสลับตำแหน่งแล้ว
-         */
         function shuffle(arr) {
             const copy = [...arr];
             for (let i = copy.length - 1; i > 0; i--) {
@@ -388,469 +288,143 @@
             return copy;
         }
 
-        /**
-         * อ่านออกเสียงคำศัพท์หรือประโยคภาษาอังกฤษด้วย Web Speech API
-         * @param {string} text - ข้อความภาษาอังกฤษ
-         * @param {number} rate - ความเร็วในการพูด (ค่าเริ่มต้น 0.85 ชัดเจนเหมาะกับเด็ก ป.2)
-         */
-        function speakText(text, rate = 0.85) {
+        function speakText(text) {
             try {
                 if (isMuted || !('speechSynthesis' in window)) return;
                 window.speechSynthesis.cancel();
                 const utter = new SpeechSynthesisUtterance(text);
                 utter.lang = 'en-US';
-                utter.rate = rate;
+                utter.rate = 0.85;
                 window.speechSynthesis.speak(utter);
             } catch (err) {
-                console.error('ไม่สามารถอ่านออกเสียงได้:', err);
+                console.error('Speech error:', err);
             }
         }
 
-        /**
-         * เล่นเสียงเอฟเฟกต์ตอบถูก ตอบผิด หรือจบเกม ด้วย Tone.js (ไม่ต้องใช้ไฟล์เสียงภายนอก)
-         * @param {string} type - ประเภทเสียง ('correct', 'wrong', 'pick', 'win')
-         */
         function playTone(type) {
             if (isMuted || typeof Tone === 'undefined') return;
             try {
                 if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
                 if (Tone.context.state !== 'running') Tone.start();
                 const now = Tone.now();
-                if (type === 'pick') synth.triggerAttackRelease(['G4'], '32n', now);
                 if (type === 'correct') synth.triggerAttackRelease(['E5', 'G5', 'B5'], '16n', now);
                 if (type === 'wrong') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
-                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
             } catch (e) {
-                console.error('ไม่สามารถเล่นเสียงเอฟเฟกต์ได้:', e);
+                console.error('Tone error:', e);
             }
         }
 
-        /**
-         * เปิด/ปิดเสียงทั้งหมด
-         */
         function toggleMute() {
             isMuted = !isMuted;
-            if (isMuted && 'speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
+            if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
             document.getElementById('mute-icon').className = isMuted
                 ? 'fa-solid fa-volume-xmark text-slate-400'
                 : 'fa-solid fa-volume-high';
         }
 
-        /**
-         * เริ่มต้นเล่นเกมตั้งแต่รอบที่ 1
-         */
-        function startGame() {
-            cleanupDrag();
-            currentRound = 0;
-            totalCompleted = 0;
-            firstTryScore = 0;
-            selectedChip = null;
+        function showStartView() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('start-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
+        function startGame() {
+            currentRound = 0;
+            score = 0;
+            selectedChip = null;
             document.getElementById('score-text').innerText = '0';
             document.getElementById('start-view').classList.add('hidden');
-            document.getElementById('result-view').classList.add('hidden');
             document.getElementById('play-view').classList.remove('hidden');
-
             loadRound();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        /**
-         * สร้างป้ายคำศัพท์ (Word Bank) และการ์ดประโยค (Drop Zones) สำหรับรอบปัจจุบัน
-         */
-        function loadRound() {
-            cleanupDrag();
-            completedInRound = 0;
-            selectedChip = null;
+        function switchRound() {
+            currentRound = currentRound === 0 ? 1 : 0;
+            loadRound();
+        }
 
+        function loadRound() {
+            selectedChip = null;
             const round = roundsData[currentRound];
-            document.getElementById('round-badge').innerText = round.roundTitle;
-            document.getElementById('round-pattern-badge').innerText = round.patternBadge;
-            document.getElementById('feedback-pill').innerHTML = '<span>ลากคำศัพท์ด้านบนมาวางในช่องว่าง หรือแตะคำแล้วแตะช่องนะจ๊ะ!</span>';
+            document.getElementById('round-badge').innerText = round.title;
+            document.getElementById('pattern-badge').innerText = round.pattern;
+            document.getElementById('feedback-pill').innerText = 'แตะคำศัพท์ด้านบน แล้วแตะช่องว่างในประโยคเพื่อเติมคำได้เลยจ้า!';
 
             const wordBank = document.getElementById('word-bank');
             const sentencesGrid = document.getElementById('sentences-grid');
             wordBank.innerHTML = '';
             sentencesGrid.innerHTML = '';
 
-            // 1. สร้างป้ายคำศัพท์ 6 คำ (สลับลำดับแบบสุ่ม ไม่มีคำแปลไทยเพื่อความท้าทายระดับ ป.2)
             shuffle(round.items).forEach(item => {
-                const chip = document.createElement('div');
+                const chip = document.createElement('button');
+                chip.type = 'button';
                 chip.dataset.id = item.id;
-                chip.dataset.word = item.en;
-                chip.className = 'word-chip bounce-card bg-sky-50 hover:bg-sky-100 border-4 border-sky-300 rounded-2xl px-3.5 sm:px-4 py-2 sm:py-2.5 flex items-center gap-2 shadow-md';
-
-                chip.innerHTML = `
-                    <i class="fa-solid fa-grip-vertical text-sky-400 text-xs"></i>
-                    <span class="font-eng font-bold text-lg sm:text-xl text-slate-800">${item.en}</span>
-                    <button type="button" class="chip-audio-btn w-7 h-7 rounded-xl bg-amber-300 hover:bg-amber-400 text-slate-900 flex items-center justify-center text-xs transition cursor-pointer shrink-0" title="ฟังเสียงคำว่า ${item.en}" aria-label="ฟังเสียง ${item.en}">
-                        <i class="fa-solid fa-volume-high"></i>
-                    </button>
-                `;
-
-                // กันไม่ให้ปุ่มฟังเสียงไปกระตุ้นการลากวาง
-                const audioBtn = chip.querySelector('.chip-audio-btn');
-                audioBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
-                audioBtn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    speakText(item.en);
-                });
-
-                // ผูก Pointer Events สำหรับทั้งลากวาง (Drag) และแตะเลือก (Tap)
-                chip.addEventListener('pointerdown', (e) => handleChipPointerDown(e, chip, item));
-                wordBank.appendChild(chip);
-            });
-
-            // 2. สร้างการ์ดประโยค 6 ข้อ (สลับลำดับแยกจาก Word Bank)
-            shuffle(round.items).forEach((item, idx) => {
-                const card = document.createElement('div');
-                card.className = `sentence-card ${item.cardBg} border-4 rounded-3xl p-4 sm:p-5 flex flex-col justify-between shadow-md transition-all`;
-                card.dataset.id = item.id;
-                card.dataset.failed = 'false';
-
-                card.innerHTML = `
-                    <!-- แถบบน: เลขข้อ + คำถาม + ปุ่มฟังคำถาม -->
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <span class="text-xs font-bold text-slate-600 bg-white px-2.5 py-0.5 rounded-full border border-slate-200">
-                            ${idx + 1}. ${round.questionLabel}
-                        </span>
-                        <button type="button" class="card-audio-btn w-8 h-8 rounded-xl bg-white hover:bg-sky-100 text-sky-600 border-2 border-sky-200 flex items-center justify-center text-xs transition cursor-pointer shadow-xs" title="ฟังเสียงประโยค">
-                            <i class="fa-solid fa-volume-high"></i>
-                        </button>
-                    </div>
-
-                    <!-- ตรงกลาง: ภาพสัตว์ใหญ่ + เสียงร้องภาษาอังกฤษ -->
-                    <div class="flex flex-col items-center justify-center my-2">
-                        <span class="text-6xl select-none leading-none">${item.emoji}</span>
-                        <span class="text-xs font-semibold text-slate-500 italic mt-2 bg-white/80 px-2.5 py-0.5 rounded-full">"${item.sound}"</span>
-                    </div>
-
-                    <!-- ด้านล่าง: ประโยคที่มีช่องว่างสำหรับลากคำศัพท์มาวาง -->
-                    <div class="bg-white rounded-2xl p-3 border-2 border-pink-100 flex flex-wrap items-center justify-center gap-2 mt-2 shadow-inner">
-                        <span class="font-eng font-bold text-lg sm:text-xl text-slate-800">${item.prefix}</span>
-                        <button type="button" class="drop-zone min-w-[104px] min-h-[42px] px-3 py-1 rounded-xl border-4 border-dashed border-pink-300 bg-pink-50/70 text-pink-400 font-eng font-bold text-base sm:text-lg flex items-center justify-center gap-1 cursor-pointer" data-answer="${item.id}" aria-label="ช่องวางคำตอบ">
-                            <span class="text-xs font-sans font-semibold">วางคำที่นี่</span>
-                        </button>
-                        <span class="font-eng font-bold text-lg sm:text-xl text-slate-800">.</span>
-                    </div>
-
-                    <!-- แถบเฉลยคำแปลภาษาไทย (แสดงหลังเติมคำถูกต้องแล้วเท่านั้น) -->
-                    <div class="thai-reveal hidden text-center mt-2 text-xs font-bold text-emerald-700 bg-emerald-100 py-1 px-3 rounded-full">
-                    </div>
-                `;
-
-                // ปุ่มฟังเสียงประจำการ์ด (ยังไม่เฉลยจะอ่านคำถาม + prefix, เฉลยแล้วอ่านประโยคเต็ม)
-                const cardAudioBtn = card.querySelector('.card-audio-btn');
-                cardAudioBtn.addEventListener('click', () => {
-                    if (card.classList.contains('done')) {
-                        speakText(`${item.prefix} ${item.en}.`);
-                    } else {
-                        speakText(`${round.questionLabel} ${item.prefix}...`);
-                    }
-                });
-
-                // รองรับการแตะวางในโหมด Tap-to-Fill
-                const dropZone = card.querySelector('.drop-zone');
-                dropZone.addEventListener('click', () => {
-                    if (dropZone.classList.contains('filled')) return;
-                    if (selectedChip) {
-                        const chipToUse = selectedChip;
-                        clearSelectedChip();
-                        attemptFill(chipToUse, dropZone, card, item);
-                    } else {
-                        dropZone.classList.add('shake');
-                        setTimeout(() => dropZone.classList.remove('shake'), 350);
-                        document.getElementById('feedback-pill').innerHTML = '<span class="text-amber-700 font-bold">👆 แตะหรือลากคำศัพท์จากกล่องด้านบนมาก่อนนะจ๊ะ!</span>';
-                    }
-                });
-
-                sentencesGrid.appendChild(card);
-            });
-        }
-
-        /**
-         * ล้างสถานะการเลือกป้ายคำศัพท์ (Tap Mode)
-         */
-        function clearSelectedChip() {
-            if (selectedChip) {
-                selectedChip.classList.remove('selected');
-                selectedChip = null;
-            }
-        }
-
-        /**
-         * จัดการเมื่อเริ่มกดหรือแตะบนป้ายคำศัพท์ (รองรับทั้ง Drag และ Tap)
-         */
-        function handleChipPointerDown(e, chip, item) {
-            if (chip.classList.contains('used')) return;
-            // รองรับเฉพาะปุ่มเมาส์ซ้ายหรือการแตะหน้าจอ
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
-
-            e.preventDefault();
-            cleanupDrag();
-
-            activeDrag = {
-                chip,
-                item,
-                pointerId: e.pointerId,
-                startX: e.clientX,
-                startY: e.clientY,
-                isDragging: false,
-                ghost: null,
-                hoveredZone: null
-            };
-        }
-
-        /**
-         * จัดการการขยับเมาส์/นิ้วทั่วหน้าต่าง เพื่อสร้างเงาลากและไฮไลต์ช่องวาง
-         */
-        window.addEventListener('pointermove', (e) => {
-            if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
-
-            const dx = e.clientX - activeDrag.startX;
-            const dy = e.clientY - activeDrag.startY;
-            const dist = Math.hypot(dx, dy);
-
-            // ขยับเกิน 8px ถือว่าเป็นการลาก (Drag)
-            if (!activeDrag.isDragging && dist > 8) {
-                activeDrag.isDragging = true;
-                clearSelectedChip();
-                playTone('pick');
-
-                // สร้างป้ายคำจำลองลอยตามนิ้ว/เมาส์
-                const ghost = activeDrag.chip.cloneNode(true);
-                ghost.classList.remove('bounce-card', 'selected');
-                ghost.classList.add('drag-ghost', 'bg-amber-100', 'border-amber-400');
-                const ghostAudio = ghost.querySelector('.chip-audio-btn');
-                if (ghostAudio) ghostAudio.remove();
-                document.body.appendChild(ghost);
-                activeDrag.ghost = ghost;
-
-                activeDrag.chip.style.opacity = '0.35';
-            }
-
-            if (activeDrag.isDragging && activeDrag.ghost) {
-                activeDrag.ghost.style.left = `${e.clientX}px`;
-                activeDrag.ghost.style.top = `${e.clientY}px`;
-
-                // ตรวจหาช่องว่าง Drop Zone ที่อยู่ใต้นิ้ว/เมาส์
-                const hitZone = findDropZoneAt(e.clientX, e.clientY);
-                if (activeDrag.hoveredZone && activeDrag.hoveredZone !== hitZone) {
-                    activeDrag.hoveredZone.classList.remove('drag-over');
-                }
-                if (hitZone) {
-                    hitZone.classList.add('drag-over');
-                }
-                activeDrag.hoveredZone = hitZone;
-            }
-        });
-
-        /**
-         * จัดการเมื่อปล่อยเมาส์/นิ้ว (วางคำตอบ หรือสลับเป็นโหมดแตะเลือก)
-         */
-        window.addEventListener('pointerup', (e) => {
-            if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
-
-            const drag = activeDrag;
-            const wasDragging = drag.isDragging;
-            const chip = drag.chip;
-            const item = drag.item;
-
-            if (wasDragging) {
-                const targetZone = findDropZoneAt(e.clientX, e.clientY);
-                cleanupDrag();
-
-                if (targetZone && !targetZone.classList.contains('filled')) {
-                    const card = targetZone.closest('.sentence-card');
-                    const answerId = targetZone.dataset.answer;
-                    const targetItem = roundsData[currentRound].items.find(x => x.id === answerId);
-                    if (card && targetItem) {
-                        attemptFill(chip, targetZone, card, targetItem);
-                    }
-                }
-            } else {
-                // หากไม่ได้ลาก ถือว่าเป็นการแตะ (Tap) เพื่อเลือกคำศัพท์
-                cleanupDrag();
-                if (selectedChip === chip) {
-                    clearSelectedChip();
-                } else {
-                    clearSelectedChip();
+                chip.className = 'word-chip bounce-card bg-sky-50 hover:bg-sky-100 border-4 border-sky-300 rounded-2xl px-4 py-2 flex items-center gap-2 shadow-sm cursor-pointer';
+                chip.innerHTML = `<span class="font-eng font-bold text-lg sm:text-xl text-slate-800">${item.en}</span>`;
+                chip.onclick = () => {
+                    if (chip.classList.contains('used')) return;
+                    if (selectedChip) selectedChip.classList.remove('selected');
                     selectedChip = chip;
                     chip.classList.add('selected');
                     speakText(item.en);
-                    document.getElementById('feedback-pill').innerHTML = `<span class="text-amber-700 font-bold">เลือก "${item.en}" แล้ว! แตะช่องว่างของประโยคที่ตรงกันเลยจ้า</span>`;
-                }
-            }
-        });
+                };
+                wordBank.appendChild(chip);
+            });
 
-        window.addEventListener('pointercancel', cleanupDrag);
+            shuffle(round.items).forEach(item => {
+                const card = document.createElement('div');
+                card.className = `sentence-card ${item.bg} border-4 rounded-3xl p-4 flex flex-col items-center justify-between gap-3 shadow-sm`;
+                card.innerHTML = `
+                    <span class="text-5xl select-none">${item.emoji}</span>
+                    <div class="bg-white rounded-2xl p-3 border-2 border-pink-100 w-full flex flex-wrap items-center justify-center gap-2">
+                        <span class="font-eng font-bold text-lg text-slate-800">${item.prefix}</span>
+                        <button type="button" class="drop-zone min-w-[96px] min-h-[38px] px-3 py-1 rounded-xl border-4 border-dashed border-pink-300 bg-pink-50/70 text-pink-500 font-eng font-bold text-base cursor-pointer">
+                            ______
+                        </button>
+                        <span class="font-eng font-bold text-lg text-slate-800">.</span>
+                    </div>
+                `;
+                const zone = card.querySelector('.drop-zone');
+                zone.onclick = () => {
+                    if (zone.classList.contains('filled') || !selectedChip) return;
+                    const chosenId = selectedChip.dataset.id;
+                    const chosenWord = selectedChip.innerText.trim();
+                    const pill = document.getElementById('feedback-pill');
 
-        /**
-         * ค้นหาช่อง Drop Zone ที่ยังไม่ถูกเติม ณ ตำแหน่งพิกัด (x, y)
-         */
-        function findDropZoneAt(x, y) {
-            try {
-                const elements = document.elementsFromPoint(x, y);
-                for (const el of elements) {
-                    if (el.classList && el.classList.contains('drop-zone') && !el.classList.contains('filled')) {
-                        return el;
+                    if (chosenId === item.id) {
+                        playTone('correct');
+                        selectedChip.classList.remove('selected');
+                        selectedChip.classList.add('used');
+                        selectedChip = null;
+
+                        zone.classList.remove('border-dashed', 'border-pink-300', 'bg-pink-50/70', 'text-pink-500');
+                        zone.classList.add('filled');
+                        zone.innerText = chosenWord;
+                        card.classList.add('done');
+
+                        score += 1;
+                        document.getElementById('score-text').innerText = String(score);
+                        pill.innerText = `🎉 เยี่ยมมาก! "${item.prefix} ${item.en}." (${item.th})`;
+                        speakText(`${item.prefix} ${item.en}.`);
+
+                        if (typeof confetti === 'function') {
+                            confetti({
+                                particleCount: 24,
+                                spread: 45,
+                                colors: ['#F472B6', '#38BDF8', '#FACC15'],
+                                origin: { y: 0.72 }
+                            });
+                        }
+                    } else {
+                        playTone('wrong');
+                        zone.classList.add('shake');
+                        setTimeout(() => zone.classList.remove('shake'), 350);
+                        pill.innerText = 'ยังไม่ตรงกับภาพน้า ลองเลือกคำใหม่อีกทีจ้า!';
                     }
-                }
-            } catch (err) {
-                console.error('เกิดข้อผิดพลาดในการตรวจจับช่องวาง:', err);
-            }
-            return null;
-        }
-
-        /**
-         * ลบป้ายคำจำลองและล้างสถานะการลากทั้งหมด
-         */
-        function cleanupDrag() {
-            if (!activeDrag) return;
-            if (activeDrag.ghost && activeDrag.ghost.parentNode) {
-                activeDrag.ghost.parentNode.removeChild(activeDrag.ghost);
-            }
-            if (activeDrag.chip) {
-                activeDrag.chip.style.opacity = '';
-            }
-            if (activeDrag.hoveredZone) {
-                activeDrag.hoveredZone.classList.remove('drag-over');
-            }
-            activeDrag = null;
-        }
-
-        /**
-         * ตรวจคำตอบเมื่อผู้เล่นลากวางหรือแตะวางคำศัพท์ลงในช่องว่าง
-         */
-        function attemptFill(chip, dropZone, card, targetItem) {
-            try {
-                if (chip.classList.contains('used') || dropZone.classList.contains('filled')) return;
-
-                const chosenId = chip.dataset.id;
-                const pill = document.getElementById('feedback-pill');
-
-                if (chosenId === targetItem.id) {
-                    // วางคำตอบถูกต้อง
-                    playTone('correct');
-
-                    // ล็อกคำศัพท์ในช่องว่างและแสดงคำตอบสีเขียวสดใส
-                    dropZone.classList.add('filled', 'pop-in');
-                    dropZone.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500 text-sm"></i><span>${targetItem.en}</span>`;
-
-                    // ปิดใช้งานป้ายคำใน Word Bank (คงกล่องเส้นประไว้ให้สวยงาม)
-                    chip.classList.remove('selected');
-                    chip.classList.add('used');
-                    chip.innerHTML = `<i class="fa-solid fa-check text-emerald-400 text-xs"></i><span class="font-eng font-bold text-base sm:text-lg line-through">${targetItem.en}</span>`;
-
-                    // เปลี่ยนสีการ์ดและเฉลยคำแปลภาษาไทย + ประโยคเต็ม
-                    card.classList.add('done', 'pop-in');
-                    const reveal = card.querySelector('.thai-reveal');
-                    if (reveal) {
-                        reveal.innerText = `✨ ${targetItem.prefix} ${targetItem.en}. = ${targetItem.th}`;
-                        reveal.classList.remove('hidden');
-                    }
-
-                    // อ่านออกเสียงเต็มประโยคเพื่อฝึกทักษะ ป.2
-                    const fullSentence = `${targetItem.prefix} ${targetItem.en}.`;
-                    speakText(fullSentence, 0.85);
-
-                    // บันทึกคะแนน
-                    totalCompleted++;
-                    completedInRound++;
-                    if (card.dataset.failed === 'false') {
-                        firstTryScore++;
-                    }
-                    document.getElementById('score-text').innerText = totalCompleted;
-
-                    pill.innerHTML = `<span class="text-emerald-700 font-bold">💖 ★ เก่งมาก! "${fullSentence}" (${targetItem.th})</span>`;
-
-                    // พลุฉลองเล็กๆ เมื่อเติมถูก
-                    if (typeof confetti === 'function') {
-                        confetti({
-                            particleCount: 28,
-                            spread: 50,
-                            colors: ['#38BDF8', '#F472B6', '#FACC15', '#4ADE80'],
-                            origin: { y: 0.72 }
-                        });
-                    }
-
-                    // เมื่อเติมครบ 6 ข้อในรอบนี้
-                    if (completedInRound === 6) {
-                        setTimeout(() => {
-                            if (currentRound === 0) {
-                                currentRound = 1;
-                                loadRound();
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                            } else {
-                                showResult();
-                            }
-                        }, 1150);
-                    }
-                } else {
-                    // วางคำตอบผิด
-                    playTone('wrong');
-                    card.dataset.failed = 'true';
-                    card.classList.add('shake');
-                    dropZone.classList.add('shake', 'bg-red-50', 'border-red-400');
-
-                    pill.innerHTML = `<span class="text-pink-600 font-bold">♡ Try Again! ลองดูรูปสัตว์และคำศัพท์อีกครั้งนะจ๊ะ</span>`;
-
-                    setTimeout(() => {
-                        card.classList.remove('shake');
-                        dropZone.classList.remove('shake', 'bg-red-50', 'border-red-400');
-                    }, 420);
-                }
-            } catch (err) {
-                console.error('เกิดข้อผิดพลาดในการตรวจคำตอบ:', err);
-            }
-        }
-
-        /**
-         * แสดงหน้าสรุปคะแนนตอนจบทั้ง 2 รอบ (12 ข้อ)
-         */
-        function showResult() {
-            cleanupDrag();
-            document.getElementById('play-view').classList.add('hidden');
-            document.getElementById('result-view').classList.remove('hidden');
-            document.getElementById('first-try-score').innerText = firstTryScore;
-
-            const emojiEl = document.getElementById('end-emoji');
-            const titleEl = document.getElementById('end-title');
-            const descEl = document.getElementById('end-desc');
-            const starsEl = document.getElementById('end-stars');
-
-            if (firstTryScore >= 10) {
-                emojiEl.innerText = '🏆';
-                titleEl.innerText = 'Awesome Job!';
-                descEl.innerText = 'สุดยอดเลยจ้า! อ่านและเติมประโยคภาษาอังกฤษได้แม่นมากๆ!';
-                starsEl.innerText = '⭐⭐⭐';
-            } else if (firstTryScore >= 7) {
-                emojiEl.innerText = '🌟';
-                titleEl.innerText = 'Great Job!';
-                descEl.innerText = 'เก่งมากเลยจ้า เติมประโยคครบ 12 ข้อแล้ว ลองเล่นอีกทีเพื่อเก็บ 3 ดาวนะ!';
-                starsEl.innerText = '⭐⭐';
-            } else {
-                emojiEl.innerText = '💪';
-                titleEl.innerText = 'Good Try!';
-                descEl.innerText = 'เก่งมากที่ทำจนครบ 12 ข้อ กดฟังเสียงบ่อยๆ แล้วลองเล่นอีกครั้งจ้า!';
-                starsEl.innerText = '⭐';
-            }
-
-            playTone('win');
-            speakText('Great job! You completed all sentences!');
-
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 95,
-                    spread: 75,
-                    colors: ['#38BDF8', '#EC4899', '#FACC15', '#4ADE80'],
-                    origin: { y: 0.6 }
-                });
-            }
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+                };
+                sentencesGrid.appendChild(card);
+            });
         }
     </script>
 </body>

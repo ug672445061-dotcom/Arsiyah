@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Jobs Quiz (P.2) - ทายอาชีพและสถานที่ทำงาน | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ Fredoka (อังกฤษ) และ Prompt (ไทย) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลด Tone.js สำหรับเสียงเอฟเฟกต์ และ canvas-confetti สำหรับพลุกระดาษ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['Prompt', 'sans-serif'],
+                            eng: ['Fredoka', 'sans-serif']
+                        }
+                    }
+                }
+            };
+        }
+    </script>
+
+    <style>
+        /* พื้นหลังลายจุดโทนม่วงพาสเทลเข้ากับบทเรียน Dream Jobs */
+        body {
+            background-color: #FAF5FF;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(192, 132, 252, 0.16) 0%, transparent 28%),
+                radial-gradient(circle at 88% 15%, rgba(244, 114, 182, 0.16) 0%, transparent 28%),
+                radial-gradient(circle at 50% 92%, rgba(251, 191, 36, 0.15) 0%, transparent 32%),
+                radial-gradient(#E9D5FF 2.5px, transparent 2.5px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px;
+            color: #334155;
+        }
+
+        /* การ์ดมันวาวนุ่มละมุน */
+        .glossy-card {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FDF4FF 100%);
+            box-shadow:
+                0 20px 44px rgba(168, 85, 247, 0.14),
+                0 6px 16px rgba(192, 38, 211, 0.06),
+                inset 0 2px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        /* พื้นที่โจทย์สีพาสเทล */
+        .pastel-stage {
+            background: linear-gradient(160deg, #FAF5FF 0%, #FDF2F8 55%, #F5F3FF 100%);
+            box-shadow: inset 0 2px 10px rgba(168, 85, 247, 0.09);
+        }
+
+        /* เอฟเฟกต์เด้งดึ๋ง */
+        .bounce-card {
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease, border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .bounce-card:hover:not(:disabled) {
+            transform: translateY(-4px) scale(1.025);
+            box-shadow: 0 12px 24px rgba(168, 85, 247, 0.18);
+        }
+
+        .bounce-card:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        /* แอนิเมชันลอยนุ่มๆ */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .floating {
+            display: inline-block;
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes sparkleTwinkle {
+            0%, 100% { transform: scale(0.9) rotate(0deg); opacity: 0.7; }
+            50% { transform: scale(1.18) rotate(12deg); opacity: 1; }
+        }
+
+        .sparkle {
+            display: inline-block;
+            animation: sparkleTwinkle 2.2s ease-in-out infinite;
+        }
+
+        @keyframes mascotCheer {
+            0%, 100% { transform: translateY(0) scale(1); }
+            35% { transform: translateY(-8px) scale(1.08) rotate(-4deg); }
+            70% { transform: translateY(-3px) scale(1.04) rotate(4deg); }
+        }
+
+        .mascot-cheer {
+            display: inline-block;
+            animation: mascotCheer 0.75s ease-in-out infinite;
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        .shake {
+            animation: gentleShake 0.35s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-in {
+            animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* สถานะปุ่มตัวเลือกเมื่อถูก/ผิด */
+        .choice-btn.correct {
+            background: linear-gradient(135deg, #DCFCE7 0%, #BBF7D0 100%) !important;
+            border-color: #16A34A !important;
+            color: #14532D !important;
+        }
+
+        .choice-btn.wrong {
+            background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%) !important;
+            border-color: #EF4444 !important;
+            color: #991B1B !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-purple-200 selection:text-slate-900">
+
+    <!-- แถบนำทางด้านบน (Navbar) -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-[#E9D5FF] shadow-xs">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- ปุ่มกลับหน้าเกม -->
+            <a href="list-game.html" class="bounce-card inline-flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-purple-200">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
+
+            <!-- ชื่อเกมตรงกลาง -->
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="floating text-xl sm:text-2xl shrink-0">🚀</span>
+                <h1 class="font-eng font-bold text-sm sm:text-xl text-purple-600 truncate">Dream Jobs Quiz (P.2)</h1>
+            </div>
+
+            <!-- ปุ่มเปิด/ปิดเสียง -->
+            <button type="button" onclick="toggleMute()" id="mute-btn" class="bounce-card w-10 h-10 sm:w-11 sm:h-11 rounded-2xl border-2 border-fuchsia-200 bg-fuchsia-100 hover:bg-fuchsia-200 text-fuchsia-700 inline-flex items-center justify-center cursor-pointer shrink-0" aria-label="เปิดหรือปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- พื้นที่เนื้อหาหลัก -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex items-center justify-center">
+        <div class="w-full">
+
+            <!-- =========================================
+                 1) หน้าเริ่มต้น (Start Screen)
+                 ========================================= -->
+            <section id="start-view" class="pop-in glossy-card max-w-2xl mx-auto rounded-[2.4rem] p-6 sm:p-9 border-4 border-[#E9D5FF] text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-purple-500 via-fuchsia-500 via-pink-500 to-amber-300"></div>
+
+                <!-- ประกายดาวตกแต่ง -->
+                <span class="sparkle hidden sm:inline-block absolute top-6 left-6 text-xl text-amber-400 select-none">✦</span>
+                <span class="sparkle hidden sm:inline-block absolute top-7 right-7 text-xl text-pink-400 select-none" style="animation-delay:0.6s;">★</span>
+
+                <span class="inline-flex items-center gap-1.5 mt-1 mb-3 px-4 py-1.5 rounded-full bg-purple-50 text-purple-700 border-2 border-purple-200 font-bold text-xs sm:text-sm">
+                    <span>🌟</span>
+                    <span>ระดับชั้น ป.2 • ครูอาซียะห์ อุเซ็น</span>
+                </span>
+
+                <!-- มาสคอตหมีน้อยทักทาย -->
+                <div class="flex flex-col items-center mb-3">
+                    <div class="relative inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-purple-100 via-pink-50 to-amber-50 border-[3px] border-purple-200 shadow-sm">
+                        <span class="floating text-5xl select-none" role="img" aria-label="มาสคอตหมีน้อย">🐻</span>
+                        <span class="sparkle -top-2 -right-2 absolute text-lg select-none">✨</span>
+                    </div>
+                </div>
+
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-900 mb-1 tracking-tight">
+                    Dream Jobs <span class="text-purple-600">Quiz!</span>
+                </h2>
+                <p class="font-eng text-base sm:text-xl font-bold text-fuchsia-600 mb-6">
+                    ทายอาชีพในฝัน + จับคู่สถานที่ทำงาน (10 ข้อ)
+                </p>
+
+                <!-- การ์ดตัวอย่าง 3 อาชีพ -->
+                <div class="pastel-stage max-w-lg mx-auto border-[3px] border-[#E9D5FF] rounded-[1.85rem] p-3.5 sm:p-4 grid grid-cols-3 gap-2.5 sm:gap-3.5 mb-6">
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-rose-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl floating">👩‍⚕️</span>
+                        <span class="font-eng font-bold text-sm sm:text-base text-purple-900">Doctor</span>
+                        <span class="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">Hospital</span>
+                    </div>
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-sky-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl floating" style="animation-delay:0.4s;">👩‍🏫</span>
+                        <span class="font-eng font-bold text-sm sm:text-base text-purple-900">Teacher</span>
+                        <span class="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-full">School</span>
+                    </div>
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-amber-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl floating" style="animation-delay:0.8s;">👩‍🍳</span>
+                        <span class="font-eng font-bold text-sm sm:text-base text-purple-900">Chef</span>
+                        <span class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Restaurant</span>
+                    </div>
+                </div>
+
+                <p class="max-w-lg mx-auto text-slate-600 text-sm sm:text-base leading-relaxed mb-7 bg-white/75 rounded-2xl px-4 py-3 border border-purple-100">
+                    มาทาย <strong class="text-purple-700">“นี่คืออาชีพอะไร?” (What is it?)</strong> และจับคู่ <strong class="text-fuchsia-600">“ทำงานที่ไหน?” (Where do they work?)</strong> ให้ครบ <strong class="text-amber-600">10 ข้อ</strong> กันเถอะจ้า!
+                </p>
+
+                <button type="button" onclick="startGame()" class="bounce-card bg-gradient-to-r from-purple-600 via-fuchsia-500 to-pink-500 text-white border-[3px] border-white rounded-2xl px-8 py-3.5 text-lg font-bold inline-flex items-center gap-2.5 shadow-lg cursor-pointer">
+                    <i class="fa-solid fa-play"></i>
+                    <span>เริ่มเล่นเลย (Start Game)</span>
+                </button>
+            </section>
+
+            <!-- =========================================
+                 2) หน้าเล่นเกม (Gameplay Screen)
+                 ========================================= -->
+            <section id="play-view" class="hidden pop-in w-full">
+                <!-- แถบสถานะ HUD -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1">
+                    <span id="q-badge" class="bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold text-xs sm:text-sm px-4 py-2 rounded-2xl shadow-xs border-2 border-white">
+                        ข้อที่ 1 / 10
+                    </span>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="streak-badge" class="bg-pink-100 text-pink-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-pink-200 shadow-2xs">
+                            🔥 ต่อเนื่อง 0
+                        </span>
+                        <span class="bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-amber-300 shadow-2xs">
+                            ⭐ คะแนน <span id="score-text">0</span> / 10
+                        </span>
+                        <button type="button" onclick="startGame()" class="bounce-card bg-white hover:bg-purple-50 text-purple-700 font-bold text-sm px-3.5 py-2 rounded-2xl border-2 border-[#E9D5FF] cursor-pointer shadow-2xs" title="เริ่มเกมใหม่">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- แถบความคืบหน้า -->
+                <div class="w-full h-4 bg-white/90 rounded-full overflow-hidden mb-4 border-2 border-[#E9D5FF] shadow-inner p-0.5">
+                    <div id="progress-fill" class="h-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-400 rounded-full transition-all duration-500" style="width: 10%;"></div>
+                </div>
+
+                <!-- กล่องคำถามหลัก -->
+                <div class="glossy-card rounded-[2.35rem] px-5 py-6 sm:px-8 sm:py-8 border-4 border-[#E9D5FF] text-center relative overflow-hidden">
+                    <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500"></div>
+
+                    <!-- ป้ายประเภทคำถาม -->
+                    <div id="mode-pill" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-purple-100 to-pink-100 text-purple-800 border-2 border-purple-200 rounded-full px-4 py-1 text-xs sm:text-sm font-bold mb-4 shadow-2xs">
+                        ❓ What is it? (นี่คืออาชีพอะไร?)
+                    </div>
+
+                    <!-- พื้นที่แสดงโจทย์ + มาสคอต -->
+                    <div class="pastel-stage max-w-2xl mx-auto border-[3px] border-[#E9D5FF] rounded-[1.85rem] px-4 py-5 sm:py-6 mb-6">
+                        <div class="flex items-center justify-center gap-4 sm:gap-6 mb-2">
+                            <div id="q-emoji" class="floating text-6xl sm:text-7xl leading-tight select-none drop-shadow-xs">👩‍⚕️</div>
+                            <div class="flex flex-col items-center">
+                                <span id="mascot-buddy" class="floating text-4xl sm:text-5xl select-none" role="img" aria-label="มาสคอตให้กำลังใจ">🐻</span>
+                                <span id="mascot-label" class="mt-1 text-[11px] font-bold bg-white text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full">
+                                    สู้ๆ นะจ๊ะ!
+                                </span>
+                            </div>
+                        </div>
+
+                        <h3 id="q-title" class="font-eng font-bold text-2xl sm:text-3xl text-slate-900 mt-1">What is it?</h3>
+                        <p id="q-clue" class="text-sm sm:text-base font-semibold text-purple-800 mt-1.5 bg-white/80 inline-block px-4 py-1.5 rounded-2xl border border-purple-100">
+                            คำใบ้: 📍 Hospital (โรงพยาบาล)
+                        </p>
+
+                        <div class="mt-4">
+                            <button type="button" onclick="speakPrompt()" class="bounce-card bg-white hover:bg-purple-50 text-purple-700 border-2 border-[#E9D5FF] rounded-2xl px-4 py-2 text-sm font-bold inline-flex items-center gap-2 cursor-pointer shadow-2xs">
+                                <i class="fa-solid fa-volume-high"></i>
+                                <span>ฟังเสียงอ่าน</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ตัวเลือก 4 ปุ่ม (Grid 2x2) -->
+                    <div id="choices-grid" class="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+                    <!-- ข้อความผลลัพธ์ -->
+                    <div id="feedback-box" class="mt-5 min-h-[34px] flex flex-wrap items-center justify-center gap-2">
+                        <p id="feedback-msg" class="text-sm sm:text-base font-bold text-purple-700 bg-purple-50/80 px-4 py-1.5 rounded-full">
+                            เลือกคำตอบที่ถูกต้องได้เลยจ้า!
+                        </p>
+                        <button id="feedback-speak-btn" type="button" onclick="speakAnswer()" class="hidden bounce-card bg-pink-100 hover:bg-pink-200 text-pink-800 border-2 border-pink-200 rounded-full px-3.5 py-1 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>ฟังเสียงคำตอบ</span>
+                        </button>
+                    </div>
+
+                    <!-- ปุ่มข้อถัดไป -->
+                    <div class="mt-4 min-h-[52px] flex items-center justify-center">
+                        <button id="next-btn" type="button" onclick="nextQuestion()" class="hidden bounce-card bg-gradient-to-r from-purple-600 via-fuchsia-500 to-pink-500 text-white border-2 border-white rounded-2xl px-7 py-3 text-base font-bold inline-flex items-center gap-2 shadow-md cursor-pointer">
+                            <span>ข้อถัดไป</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================
+                 3) หน้าสรุปผล (Result Screen)
+                 ========================================= -->
+            <section id="result-view" class="hidden pop-in glossy-card max-w-lg mx-auto rounded-[2.4rem] p-7 sm:p-9 border-4 border-[#E9D5FF] text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-purple-500 via-fuchsia-500 via-pink-500 to-amber-300"></div>
+                <span class="sparkle top-5 left-6 absolute text-xl text-amber-400 select-none">✦</span>
+                <span class="sparkle top-6 right-6 absolute text-xl text-pink-400 select-none" style="animation-delay:0.5s;">★</span>
+
+                <div class="text-6xl mascot-cheer mb-2 select-none">🥳</div>
+                <h2 class="font-eng text-4xl sm:text-5xl font-bold text-purple-600 mb-1">Awesome!</h2>
+                <p id="result-msg" class="text-fuchsia-700 font-bold text-sm sm:text-base mb-4">
+                    เก่งมากๆ เลยจ้า! ทำแบบทดสอบอาชีพในฝัน ป.2 ครบทั้ง 10 ข้อแล้ว!
+                </p>
+
+                <div id="result-stars" class="text-4xl tracking-widest mb-5 drop-shadow-xs">⭐⭐⭐</div>
+
+                <div class="pastel-stage inline-block border-[3px] border-[#E9D5FF] rounded-3xl px-8 py-4 mb-6">
+                    <p class="text-xs font-bold text-purple-700 mb-1">คะแนนรวม (ถูกตั้งแต่ครั้งแรก)</p>
+                    <p class="font-eng text-4xl sm:text-5xl font-bold text-purple-600">
+                        <span id="final-score">0</span> <span class="text-2xl text-slate-400">/ 10</span>
+                    </p>
+                </div>
+
+                <div>
+                    <button type="button" onclick="startGame()" class="bounce-card bg-gradient-to-r from-purple-600 via-fuchsia-500 to-pink-500 text-white border-[3px] border-white rounded-2xl px-8 py-3.5 text-lg font-bold inline-flex items-center gap-2 shadow-lg cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>เล่นใหม่อีกครั้ง (Play Again)</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ส่วนท้ายเว็บ -->
+    <footer class="bg-white/95 backdrop-blur-xs border-t-4 border-[#E9D5FF] py-4 px-4 text-center mt-auto">
+        <p class="font-bold text-slate-700 text-sm sm:text-base">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="text-xs text-slate-500 mt-0.5">Unit 5: Dream Jobs (Guess &amp; Match Quiz) • ชั้นประถมศึกษาปีที่ 2</p>
+    </footer>
+
+    <script>
+        /**
+         * คลังคำศัพท์อาชีพทั้ง 12 อาชีพ และสถานที่ทำงานจากบทเรียน Unit 5: Dream Jobs
+         */
+        const jobsData = [
+            { en: 'Doctor', th: 'คุณหมอ / แพทย์', emoji: '👩‍⚕️', workplaceEn: 'Hospital', workplaceTh: 'โรงพยาบาล', wpEmoji: '🏥' },
+            { en: 'Nurse', th: 'พยาบาล', emoji: '🩺', workplaceEn: 'Hospital', workplaceTh: 'โรงพยาบาล', wpEmoji: '🏥' },
+            { en: 'Teacher', th: 'คุณครู', emoji: '👩‍🏫', workplaceEn: 'School', workplaceTh: 'โรงเรียน', wpEmoji: '🏫' },
+            { en: 'Police Officer', th: 'ตำรวจ', emoji: '👮', workplaceEn: 'Police Station', workplaceTh: 'สถานีตำรวจ', wpEmoji: '🚓' },
+            { en: 'Firefighter', th: 'นักดับเพลิง', emoji: '🧑‍🚒', workplaceEn: 'Fire Station', workplaceTh: 'สถานีดับเพลิง', wpEmoji: '🚒' },
+            { en: 'Pilot', th: 'นักบิน', emoji: '👨‍✈️', workplaceEn: 'Airport / Airplane', workplaceTh: 'สนามบิน / เครื่องบิน', wpEmoji: '✈️' },
+            { en: 'Chef', th: 'เชฟ / พ่อครัว', emoji: '👩‍🍳', workplaceEn: 'Restaurant', workplaceTh: 'ร้านอาหาร', wpEmoji: '🍽️' },
+            { en: 'Artist', th: 'จิตรกร / ศิลปิน', emoji: '👩‍🎨', workplaceEn: 'Art Studio', workplaceTh: 'ห้องศิลปะ', wpEmoji: '🎨' },
+            { en: 'Singer', th: 'นักร้อง', emoji: '👩‍🎤', workplaceEn: 'Concert Stage', workplaceTh: 'เวทีคอนเสิร์ต', wpEmoji: '🎤' },
+            { en: 'Astronaut', th: 'นักบินอวกาศ', emoji: '👩‍🚀', workplaceEn: 'Space Station', workplaceTh: 'สถานีอวกาศ', wpEmoji: '🚀' },
+            { en: 'Farmer', th: 'ชาวนา / เกษตรกร', emoji: '👩‍🌾', workplaceEn: 'Farm', workplaceTh: 'ฟาร์ม / ไร่นา', wpEmoji: '🌾' },
+            { en: 'Engineer', th: 'วิศวกร', emoji: '👷', workplaceEn: 'Construction Site', workplaceTh: 'ไซต์งานก่อสร้าง', wpEmoji: '🏗️' }
+        ];
+
+        const TOTAL_QUESTIONS = 10;
+
+        let deck = [];            // ชุดคำถาม 10 ข้อ [{ item, mode }]
+        let qIndex = 0;           // ลำดับข้อปัจจุบัน
+        let score = 0;            // คะแนนสะสม (ตอบถูกครั้งแรก)
+        let streak = 0;           // ตอบถูกต่อเนื่อง
+        let firstTry = true;      // สถานะการตอบครั้งแรกของข้อนั้น
+        let answered = false;     // ตอบข้อนี้จบแล้วหรือยัง
+        let choiceList = [];      // ตัวเลือก 4 ปุ่ม
+        let isMuted = false;      // สถานะปิดเสียง
+        let synth = null;         // ตัวสังเคราะห์เสียง Tone.js
+
+        /**
+         * สลับลำดับข้อมูลในอาเรย์แบบสุ่ม
+         */
+        function shuffle(arr) {
+            try {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            } catch (error) {
+                console.error('Shuffle error:', error);
+                return [...arr];
+            }
+        }
+
+        /**
+         * อ่านออกเสียงภาษาอังกฤษด้วย Web Speech API (en-US, rate 0.85)
+         */
+        function speakText(text, rate = 0.85) {
+            try {
+                if (isMuted || !('speechSynthesis' in window) || !text) return;
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = rate;
+                window.speechSynthesis.speak(utterance);
+            } catch (error) {
+                console.error('Speech error:', error);
+            }
+        }
+
+        /**
+         * อ่านออกเสียงโจทย์ข้อปัจจุบัน
+         */
+        function speakPrompt() {
+            const q = deck[qIndex];
+            if (!q) return;
+            if (q.mode === 'job') {
+                speakText(`What is it? I work at the ${q.item.workplaceEn}.`, 0.85);
+            } else {
+                speakText(`Where does a ${q.item.en} work?`, 0.85);
+            }
+        }
+
+        /**
+         * อ่านออกเสียงคำตอบที่ถูกต้อง
+         */
+        function speakAnswer() {
+            const q = deck[qIndex];
+            if (!q) return;
+            if (q.mode === 'job') {
+                speakText(`It is a ${q.item.en}.`, 0.85);
+            } else {
+                speakText(`${q.item.en} works at the ${q.item.workplaceEn}.`, 0.85);
+            }
+        }
+
+        /**
+         * เล่นเอฟเฟกต์เสียงด้วย Tone.js
+         */
+        function playTone(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                }
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const now = Tone.now();
+                if (type === 'ok') synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                if (type === 'no') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (error) {
+                console.error('Tone error:', error);
+            }
+        }
+
+        /**
+         * เปิด/ปิดเสียงทั้งหมด
+         */
+        function toggleMute() {
+            try {
+                isMuted = !isMuted;
+                if (isMuted && 'speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+                document.getElementById('mute-icon').className = isMuted
+                    ? 'fa-solid fa-volume-xmark'
+                    : 'fa-solid fa-volume-high';
+            } catch (error) {
+                console.error('Mute error:', error);
+            }
+        }
+
+        /**
+         * เปลี่ยนสีหน้าของมาสคอตหมีน้อย ('idle' | 'cheer' | 'think')
+         */
+        function setMascot(state) {
+            const buddy = document.getElementById('mascot-buddy');
+            const label = document.getElementById('mascot-label');
+            if (!buddy || !label) return;
+
+            buddy.classList.remove('floating', 'mascot-cheer', 'shake');
+
+            if (state === 'cheer') {
+                buddy.innerText = '🥳';
+                buddy.classList.add('mascot-cheer');
+                label.innerText = 'เก่งสุดๆ เลย!';
+                label.className = 'mt-1 text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-0.5 rounded-full';
+            } else if (state === 'think') {
+                buddy.innerText = '🤔';
+                buddy.classList.add('shake');
+                setTimeout(() => {
+                    buddy.classList.remove('shake');
+                    buddy.classList.add('floating');
+                }, 350);
+                label.innerText = 'ลองอีกทีนะ!';
+                label.className = 'mt-1 text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-0.5 rounded-full';
+            } else {
+                buddy.innerText = '🐻';
+                buddy.classList.add('floating');
+                label.innerText = 'สู้ๆ นะจ๊ะ!';
+                label.className = 'mt-1 text-[11px] font-bold bg-white text-purple-700 border border-purple-200 px-2.5 py-0.5 rounded-full';
+            }
+        }
+
+        /**
+         * สร้างชุดคำถาม 10 ข้อ สลับทั้ง 2 รูปแบบ (ทายอาชีพ / ทายสถานที่ทำงาน)
+         */
+        function buildDeck() {
+            const picked = shuffle(jobsData).slice(0, TOTAL_QUESTIONS);
+            return picked.map((item, idx) => ({
+                item,
+                mode: idx % 2 === 0 ? 'job' : 'workplace'
+            }));
+        }
+
+        /**
+         * เริ่มเกมใหม่
+         */
+        function startGame() {
+            try {
+                deck = buildDeck();
+                qIndex = 0;
+                score = 0;
+                streak = 0;
+
+                document.getElementById('score-text').innerText = '0';
+                document.getElementById('streak-badge').innerText = '🔥 ต่อเนื่อง 0';
+
+                document.getElementById('start-view').classList.add('hidden');
+                document.getElementById('result-view').classList.add('hidden');
+                document.getElementById('play-view').classList.remove('hidden');
+
+                initQuestion();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                console.error('Start game error:', error);
+            }
+        }
+
+        /**
+         * ตั้งค่าหน้าจอสำหรับคำถามข้อปัจจุบัน
+         */
+        function initQuestion() {
+            const q = deck[qIndex];
+            const item = q.item;
+            firstTry = true;
+            answered = false;
+            setMascot('idle');
+
+            document.getElementById('q-badge').innerText = `ข้อที่ ${qIndex + 1} / ${TOTAL_QUESTIONS}`;
+            document.getElementById('progress-fill').style.width = `${((qIndex + 1) / TOTAL_QUESTIONS) * 100}%`;
+            document.getElementById('q-emoji').innerText = item.emoji;
+
+            const modePill = document.getElementById('mode-pill');
+            const titleEl = document.getElementById('q-title');
+            const clueEl = document.getElementById('q-clue');
+            const fbMsg = document.getElementById('feedback-msg');
+
+            if (q.mode === 'job') {
+                // โหมด 1: What is it? ทายอาชีพจากอีโมจิและสถานที่ทำงาน
+                modePill.innerText = '❓ What is it? (ทายอาชีพจากสถานที่)';
+                titleEl.innerText = 'What is it?';
+                clueEl.innerText = `คำใบ้: 📍 ${item.workplaceEn} (${item.workplaceTh})`;
+                fbMsg.innerText = 'เลือกคำศัพท์อาชีพให้ตรงกับภาพและคำใบ้เลยจ้า!';
+
+                const distractors = shuffle(jobsData.filter(j => j.en !== item.en)).slice(0, 3);
+                choiceList = shuffle([item, ...distractors]).map(j => ({
+                    en: j.en,
+                    th: j.th,
+                    icon: j.emoji,
+                    isCorrect: j.en === item.en,
+                    status: 'idle'
+                }));
+            } else {
+                // โหมด 2: Where do they work? ทายสถานที่ทำงานจากอาชีพ
+                modePill.innerText = '📍 Where do they work? (จับคู่สถานที่ทำงาน)';
+                titleEl.innerText = `${item.en} (${item.th})`;
+                clueEl.innerText = `คำถาม: ${item.en} ทำงานที่สถานที่ไหน?`;
+                fbMsg.innerText = 'เลือกสถานที่ทำงานที่ตรงกับอาชีพนี้ได้เลยจ้า!';
+
+                // ป้องกันตัวเลือกสถานที่ซ้ำกัน (เช่น Hospital ของ Doctor และ Nurse)
+                const uniqueWorkplaces = [];
+                const seen = new Set([item.workplaceEn]);
+                shuffle(jobsData).forEach(j => {
+                    if (!seen.has(j.workplaceEn) && uniqueWorkplaces.length < 3) {
+                        seen.add(j.workplaceEn);
+                        uniqueWorkplaces.push(j);
+                    }
+                });
+
+                choiceList = shuffle([item, ...uniqueWorkplaces]).map(j => ({
+                    en: j.workplaceEn,
+                    th: j.workplaceTh,
+                    icon: j.wpEmoji,
+                    isCorrect: j.workplaceEn === item.workplaceEn,
+                    status: 'idle'
+                }));
+            }
+
+            fbMsg.className = 'text-sm sm:text-base font-bold text-purple-700 bg-purple-50/80 px-4 py-1.5 rounded-full';
+            document.getElementById('feedback-speak-btn').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            renderChoices();
+        }
+
+        /**
+         * แสดงปุ่มตัวเลือกทั้ง 4 ข้อ
+         */
+        function renderChoices() {
+            const grid = document.getElementById('choices-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            choiceList.forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                let cls = 'choice-btn bounce-card min-h-[82px] px-4 py-3 rounded-2xl border-[3px] border-[#D8B4FE] bg-white hover:bg-purple-50 hover:border-purple-500 text-purple-950 font-bold cursor-pointer shadow-xs flex items-center gap-3 text-left';
+                if (choice.status === 'correct') {
+                    cls = 'choice-btn correct min-h-[82px] px-4 py-3 rounded-2xl border-[3px] font-bold flex items-center gap-3 text-left shadow-sm';
+                } else if (choice.status === 'wrong') {
+                    cls = 'choice-btn wrong shake min-h-[82px] px-4 py-3 rounded-2xl border-[3px] font-bold flex items-center gap-3 text-left';
+                }
+
+                btn.className = cls;
+                btn.disabled = answered || choice.status === 'wrong';
+                btn.innerHTML = `
+                    <span class="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-100 flex items-center justify-center text-2xl shrink-0">${choice.icon}</span>
+                    <span class="min-w-0">
+                        <span class="block font-eng text-base sm:text-lg leading-tight truncate">${choice.en}</span>
+                        <span class="block text-xs text-slate-600 font-semibold mt-0.5 truncate">${choice.th}</span>
+                    </span>
+                `;
+                btn.onclick = () => pickChoice(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        /**
+         * ตรวจสอบคำตอบเมื่อผู้เล่นกดเลือกตัวเลือก
+         */
+        function pickChoice(idx) {
+            if (answered) return;
+            const q = deck[qIndex];
+            const item = q.item;
+            const chosen = choiceList[idx];
+            const fbMsg = document.getElementById('feedback-msg');
+
+            if (chosen.isCorrect) {
+                answered = true;
+                chosen.status = 'correct';
+                setMascot('cheer');
+                playTone('ok');
+                speakAnswer();
+
+                if (firstTry) {
+                    score += 1;
+                    streak += 1;
+                    document.getElementById('score-text').innerText = String(score);
+                } else {
+                    streak = 0;
+                }
+                document.getElementById('streak-badge').innerText = `🔥 ต่อเนื่อง ${streak}`;
+
+                fbMsg.className = 'text-sm sm:text-base font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-4 py-1.5 rounded-full';
+                fbMsg.innerText = q.mode === 'job'
+                    ? `🎉 ถูกต้อง! "It is a ${item.en}." (${item.th})`
+                    : `🎉 ถูกต้อง! ${item.en} ทำงานที่ ${item.workplaceEn} (${item.workplaceTh})`;
+
+                document.getElementById('feedback-speak-btn').classList.remove('hidden');
+
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+                nextBtn.innerHTML = qIndex === TOTAL_QUESTIONS - 1
+                    ? '<span>ดูคะแนน</span> <i class="fa-solid fa-trophy"></i>'
+                    : '<span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right"></i>';
+
+                renderChoices();
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 28,
+                        spread: 50,
+                        colors: ['#A855F7', '#EC4899', '#FBBF24', '#38BDF8'],
+                        origin: { y: 0.72 }
+                    });
+                }
+            } else {
+                firstTry = false;
+                streak = 0;
+                chosen.status = 'wrong';
+                setMascot('think');
+                playTone('no');
+                document.getElementById('streak-badge').innerText = '🔥 ต่อเนื่อง 0';
+
+                fbMsg.className = 'text-sm sm:text-base font-bold text-rose-700 bg-rose-50 border border-rose-200 px-4 py-1.5 rounded-full';
+                fbMsg.innerText = 'ยังไม่ใช่น้า ลองดูคำใบ้อีกครั้งแล้วเลือกใหม่จ้า!';
+                renderChoices();
+            }
+        }
+
+        /**
+         * ไปข้อถัดไป หรือหน้าสรุปผลเมื่อครบ 10 ข้อ
+         */
+        function nextQuestion() {
+            qIndex += 1;
+            if (qIndex < TOTAL_QUESTIONS) {
+                initQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        /**
+         * แสดงหน้าสรุปผลคะแนนพร้อมดาวและพลุกระดาษ
+         */
+        function showResult() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('final-score').innerText = String(score);
+
+            const starsEl = document.getElementById('result-stars');
+            const msgEl = document.getElementById('result-msg');
+
+            if (score >= 8) {
+                starsEl.innerText = '⭐⭐⭐';
+                msgEl.innerText = 'สุดยอดเลยจ้า! หนูเก่งเรื่องอาชีพและสถานที่ทำงาน ป.2 มากๆ!';
+            } else if (score >= 5) {
+                starsEl.innerText = '⭐⭐';
+                msgEl.innerText = 'เก่งมากเลยจ้า! ลองเล่นอีกครั้งเพื่อเก็บให้ครบ 3 ดาวนะ!';
+            } else {
+                starsEl.innerText = '⭐';
+                msgEl.innerText = 'พยายามได้ดีมากจ้า! ฝึกอีกนิด รับรองคล่องแน่นอน!';
+            }
+
+            playTone('win');
+            speakText('Awesome! Great job!', 0.85);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 100,
+                    spread: 80,
+                    colors: ['#A855F7', '#EC4899', '#FBBF24', '#38BDF8'],
+                    origin: { y: 0.6 }
+                });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

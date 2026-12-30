@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Routine (P.2) - Time & Activity | ครูอาซียะห์ อุเซ็น</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลดฟอนต์ Fredoka (อังกฤษ) และ Prompt (ไทย) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- โหลด Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- โหลด Tone.js สำหรับเอฟเฟกต์เสียง และ canvas-confetti สำหรับพลุกระดาษ -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* พื้นหลังลายจุดโทนเขียวมิ้นต์พาสเทลตามที่กำหนด */
+        * {
+            box-sizing: border-box;
+        }
+
+        .font-eng {
+            font-family: 'Fredoka', 'Prompt', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Prompt', sans-serif;
+            color: #334155;
+            background-color: #ECFDF5;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 28%),
+                radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.13) 0%, transparent 30%),
+                radial-gradient(circle at 50% 92%, rgba(251, 191, 36, 0.12) 0%, transparent 32%),
+                radial-gradient(#A7F3D0 2.5px, transparent 2.5px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .glossy-card {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F7FEFB 100%);
+            box-shadow:
+                0 20px 44px rgba(16, 185, 129, 0.14),
+                0 6px 16px rgba(15, 118, 110, 0.06),
+                inset 0 2px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        .pastel-stage {
+            background: linear-gradient(160deg, #ECFDF5 0%, #E6FFFA 55%, #F0FDFA 100%);
+            box-shadow: inset 0 2px 10px rgba(16, 185, 129, 0.08);
+        }
+
+        /* เอฟเฟกต์การ์ดเด้งดึ๋ง */
+        .bounce-card {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, border-color 0.2s ease;
+        }
+
+        .bounce-card:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.025);
+            box-shadow: 0 14px 24px rgba(16, 185, 129, 0.18);
+        }
+
+        .bounce-card:active:not(:disabled) {
+            transform: scale(0.96);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .floating {
+            display: inline-block;
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        .shake {
+            animation: shake 0.35s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.94); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .choice-btn.correct {
+            background-color: #DCFCE7 !important;
+            border-color: #16A34A !important;
+            color: #14532D !important;
+        }
+
+        .choice-btn.wrong {
+            background-color: #FEE2E2 !important;
+            border-color: #EF4444 !important;
+            color: #991B1B !important;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-emerald-300 selection:text-slate-900">
+
+    <!-- แถบ Navbar ด้านบน -->
+    <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-emerald-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <!-- ปุ่มกลับหน้าเกม -->
+            <button type="button" onclick="goToStart()" class="bounce-card inline-flex items-center gap-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-sm px-4 py-2 rounded-2xl border-2 border-emerald-200 cursor-pointer">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </button>
+
+            <!-- ชื่อเกมตรงกลาง -->
+            <div class="flex items-center gap-2">
+                <span class="floating text-2xl">🕒</span>
+                <h1 class="font-eng font-bold text-base sm:text-xl text-emerald-600">Daily Routine (P.2) - Time &amp; Activity</h1>
+            </div>
+
+            <!-- ปุ่มเปิด/ปิดเสียง -->
+            <button type="button" onclick="toggleMute()" id="mute-btn" class="bounce-card w-11 h-11 rounded-2xl border-2 border-teal-200 bg-teal-100 hover:bg-teal-200 text-teal-700 text-lg inline-flex items-center justify-center cursor-pointer" title="เปิด/ปิดเสียง">
+                <i id="mute-icon" class="fa-solid fa-volume-high"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- พื้นที่เนื้อหาหลัก -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-7 flex items-center justify-center">
+        <div class="w-full">
+
+            <!-- =========================================
+                 1) หน้าปกเริ่มต้น (Start View)
+                 ========================================= -->
+            <section id="start-view" class="pop-in glossy-card max-w-2xl mx-auto rounded-[2.4rem] px-6 py-8 sm:px-9 sm:py-10 border-4 border-emerald-300 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-emerald-400 via-teal-400 via-cyan-400 to-amber-300"></div>
+                <div class="pointer-events-none select-none hidden sm:flex justify-between px-6 text-2xl opacity-55 -mb-2">
+                    <span class="floating">✨</span>
+                    <span class="floating" style="animation-delay: 0.8s;">🌈</span>
+                </div>
+
+                <span class="inline-flex items-center gap-1.5 mt-1 mb-3 px-4 py-1.5 rounded-full bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-700 border-2 border-emerald-200 font-bold text-sm shadow-2xs">
+                    <span>🌟</span>
+                    <span>ระดับชั้น ป.2 • ครูอาซียะห์ อุเซ็น</span>
+                </span>
+
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-900 mb-1 tracking-tight">
+                    Time &amp; <span class="text-emerald-600 underline decoration-wavy decoration-teal-400 underline-offset-8">Activity!</span>
+                </h2>
+                <h3 class="font-eng text-lg sm:text-2xl font-bold text-teal-700 mb-6">
+                    Match Routines, Time &amp; Short Sentences
+                </h3>
+
+                <!-- ตัวอย่างการ์ด 3 ใบ -->
+                <div class="pastel-stage max-w-lg mx-auto border-[3px] border-emerald-200 rounded-[1.85rem] p-4 grid grid-cols-3 gap-2.5 sm:gap-3.5 mb-6">
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-amber-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl leading-tight floating">🌅</span>
+                        <span class="font-eng font-bold text-sm sm:text-base text-emerald-800">Morning</span>
+                        <span class="text-[11px] sm:text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">06:00 a.m.</span>
+                    </div>
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-emerald-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl leading-tight floating" style="animation-delay: 0.4s;">🍱</span>
+                        <span class="font-eng font-bold text-sm sm:text-base text-emerald-800">Have lunch</span>
+                        <span class="text-[11px] sm:text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">12:00 p.m.</span>
+                    </div>
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-sky-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl leading-tight floating" style="animation-delay: 0.8s;">🌙</span>
+                        <span class="font-eng font-bold text-sm sm:text-base text-emerald-800">Night</span>
+                        <span class="text-[11px] sm:text-xs font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">09:00 p.m.</span>
+                    </div>
+                </div>
+
+                <p class="max-w-lg mx-auto text-slate-600 text-sm sm:text-base leading-relaxed mb-7 bg-white/75 rounded-2xl px-4 py-3 border border-emerald-100">
+                    มาช่วยกันจัดตารางวันกันเถอะ! ฝึกแยก <strong class="text-emerald-600">ช่วงเวลา (Morning / Afternoon / Night)</strong> และเติมคำศัพท์ลงใน <strong class="text-teal-700">ประโยคสั้นๆ</strong> ทั้งหมด <strong class="text-amber-600">10 ข้อ</strong> จ้า!
+                </p>
+
+                <button type="button" onclick="startGame()" class="bounce-card bg-gradient-to-br from-emerald-500 via-teal-500 to-emerald-600 text-white border-[3px] border-white rounded-2xl px-8 py-3.5 text-lg font-bold inline-flex items-center gap-2.5 shadow-lg cursor-pointer">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Start P.2 Game</span>
+                </button>
+            </section>
+
+            <!-- =========================================
+                 2) หน้าเล่นเกม (Play View)
+                 ========================================= -->
+            <section id="play-view" class="hidden pop-in w-full">
+                <!-- แถบสถานะ HUD -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 px-1">
+                    <span id="q-badge" class="bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-sm px-4 py-2 rounded-2xl shadow-sm border-2 border-white">
+                        ข้อที่ 1 / 10
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-white text-emerald-800 font-bold text-sm px-3.5 py-2 rounded-2xl border-2 border-emerald-300 shadow-xs">
+                            ⭐ คะแนน <span id="score-text">0</span> / 10
+                        </span>
+                        <button type="button" onclick="startGame()" class="bounce-card bg-white hover:bg-emerald-100 text-emerald-700 font-bold text-sm px-3.5 py-2 rounded-2xl border-2 border-emerald-200 cursor-pointer shadow-xs" title="เริ่มใหม่">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- แถบความคืบหน้า -->
+                <div class="w-full h-4 bg-white/90 rounded-full overflow-hidden mb-4 border-2 border-emerald-200 shadow-inner p-0.5">
+                    <div id="progress-fill" class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 rounded-full transition-all duration-500" style="width: 10%;"></div>
+                </div>
+
+                <!-- กล่องคำถามหลัก -->
+                <div class="glossy-card rounded-[2.35rem] px-5 py-6 sm:px-8 sm:py-8 border-4 border-emerald-300 text-center relative overflow-hidden">
+                    <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400"></div>
+
+                    <div id="mode-pill" class="inline-flex items-center gap-1.5 bg-gradient-to-r from-teal-50 to-emerald-50 text-teal-800 border-2 border-teal-200 rounded-full px-4 py-1 text-xs sm:text-sm font-bold mb-4 shadow-2xs">
+                        ✏️ เติมคำศัพท์ลงในประโยค
+                    </div>
+
+                    <div class="pastel-stage max-w-xl mx-auto border-[3px] border-emerald-200 rounded-[1.85rem] px-4 py-6 mb-6">
+                        <div id="clock-chip" class="inline-flex items-center gap-1.5 bg-white text-emerald-700 border-2 border-emerald-300 rounded-full px-4 py-1 text-sm font-bold mb-2 shadow-2xs">
+                            🕒 06:00 a.m.
+                        </div>
+                        <div id="q-emoji" class="floating text-6xl sm:text-7xl leading-tight my-1 select-none drop-shadow-xs">⏰</div>
+                        <p id="q-sentence" class="font-eng font-bold text-xl sm:text-3xl text-slate-900 my-2 leading-snug"></p>
+                        <p id="q-th" class="text-sm sm:text-base font-semibold text-slate-600 mt-1"></p>
+
+                        <button type="button" onclick="speakCurrent()" class="bounce-card mt-4 bg-white hover:bg-emerald-50 text-emerald-600 border-2 border-emerald-300 rounded-2xl px-4 py-2 text-sm font-bold inline-flex items-center gap-2 cursor-pointer shadow-2xs">
+                            <i class="fa-solid fa-volume-high"></i>
+                            <span>ฟังเสียงประโยค</span>
+                        </button>
+                    </div>
+
+                    <!-- ตัวเลือก 3 ปุ่ม -->
+                    <div id="choices-grid" class="max-w-2xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+
+                    <p id="feedback-msg" class="mt-4 min-h-[26px] text-sm sm:text-base font-bold text-emerald-700 bg-emerald-50/70 inline-block px-4 py-1 rounded-full">
+                        เลือกคำตอบที่ถูกต้องได้เลยจ้า!
+                    </p>
+
+                    <div class="mt-4 min-h-[50px] flex items-center justify-center">
+                        <button id="next-btn" type="button" onclick="nextQuestion()" class="hidden bounce-card bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-white border-2 border-white rounded-2xl px-7 py-3 text-base font-bold inline-flex items-center gap-2 shadow-md cursor-pointer">
+                            <span>ข้อถัดไป</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =========================================
+                 3) หน้าสรุปผล (Result View)
+                 ========================================= -->
+            <section id="result-view" class="hidden pop-in glossy-card max-w-lg mx-auto rounded-[2.4rem] px-7 py-9 border-4 border-emerald-300 text-center relative overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-emerald-400 via-teal-400 via-cyan-400 to-amber-300"></div>
+                <div class="text-6xl floating mb-2">🏆</div>
+                <h2 class="font-eng text-4xl sm:text-5xl font-bold text-emerald-600 mb-1">Awesome!</h2>
+                <p class="text-teal-700 font-bold text-sm sm:text-base mb-4">
+                    เก่งมากๆ เลยจ้า! ทำภารกิจ Daily Routine ป.2 ครบทั้ง 10 ข้อแล้ว!
+                </p>
+
+                <div id="result-stars" class="text-4xl tracking-widest mb-5 drop-shadow-xs">⭐⭐⭐</div>
+
+                <div class="pastel-stage inline-block border-[3px] border-emerald-200 rounded-3xl px-8 py-4 mb-6">
+                    <p class="text-xs font-bold text-emerald-700 mb-1">คะแนนรวม (ถูกตั้งแต่ครั้งแรก)</p>
+                    <p class="font-eng text-4xl sm:text-5xl font-bold text-emerald-600">
+                        <span id="final-score">0</span> <span class="text-2xl text-slate-400">/ 10</span>
+                    </p>
+                </div>
+
+                <div>
+                    <button type="button" onclick="startGame()" class="bounce-card bg-gradient-to-br from-emerald-500 via-teal-500 to-emerald-600 text-white border-[3px] border-white rounded-2xl px-8 py-3.5 text-lg font-bold inline-flex items-center gap-2 shadow-lg cursor-pointer">
+                        <i class="fa-solid fa-rotate-right"></i>
+                        <span>เล่นใหม่อีกครั้ง</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ส่วนท้ายเว็บ -->
+    <footer class="bg-white/95 backdrop-blur-xs border-t-4 border-emerald-200 py-4 px-4 text-center mt-auto">
+        <p class="font-bold text-slate-700 text-sm sm:text-base">สื่อการเรียนรู้รายวิชาภาษาอังกฤษ • คุณครูอาซียะห์ อุเซ็น</p>
+        <p class="text-xs text-slate-500 mt-0.5">Unit 4: Daily Routine (Time &amp; Activity) • ชั้นประถมศึกษาปีที่ 2</p>
+    </footer>
+
+    <script>
+        // คลังคำศัพท์กิจวัตรประจำวัน 12 กิจกรรม
+        const routinesData = [
+            { en: 'Wake up', verb: 'wake up', th: 'ตื่นนอน', emoji: '⏰', period: 'morning', timeHint: '06:00 a.m.' },
+            { en: 'Brush my teeth', verb: 'brush my teeth', th: 'แปรงฟัน', emoji: '🪥', period: 'morning', timeHint: '06:15 a.m.' },
+            { en: 'Take a shower', verb: 'take a shower', th: 'อาบน้ำ', emoji: '🚿', period: 'morning', timeHint: '06:30 a.m.' },
+            { en: 'Get dressed', verb: 'get dressed', th: 'แต่งตัว', emoji: '👕', period: 'morning', timeHint: '06:45 a.m.' },
+            { en: 'Have breakfast', verb: 'have breakfast', th: 'รับประทานอาหารเช้า', emoji: '🍳', period: 'morning', timeHint: '07:00 a.m.' },
+            { en: 'Go to school', verb: 'go to school', th: 'ไปโรงเรียน', emoji: '🚌', period: 'morning', timeHint: '07:30 a.m.' },
+            { en: 'Study English', verb: 'study English', th: 'เรียนวิชาภาษาอังกฤษ', emoji: '📚', period: 'afternoon', timeHint: '10:00 a.m.' },
+            { en: 'Have lunch', verb: 'have lunch', th: 'รับประทานอาหารกลางวัน', emoji: '🍱', period: 'afternoon', timeHint: '12:00 p.m.' },
+            { en: 'Play sports', verb: 'play sports', th: 'เล่นกีฬา', emoji: '⚽', period: 'afternoon', timeHint: '04:00 p.m.' },
+            { en: 'Do homework', verb: 'do homework', th: 'ทำการบ้าน', emoji: '✏️', period: 'night', timeHint: '06:30 p.m.' },
+            { en: 'Have dinner', verb: 'have dinner', th: 'รับประทานอาหารเย็น', emoji: '🍲', period: 'night', timeHint: '07:30 p.m.' },
+            { en: 'Go to bed', verb: 'go to bed', th: 'เข้านอน', emoji: '🛌', period: 'night', timeHint: '09:00 p.m.' }
+        ];
+
+        const periodChoices = [
+            { id: 'morning', en: 'Morning', sub: 'ช่วงเช้า 🌅' },
+            { id: 'afternoon', en: 'Afternoon', sub: 'กลางวัน-เย็น 🌤️' },
+            { id: 'night', en: 'Night', sub: 'ช่วงค่ำ 🌙' }
+        ];
+
+        const TOTAL_QUESTIONS = 10;
+
+        let deck = [];
+        let qIndex = 0;
+        let score = 0;
+        let firstTry = true;
+        let answered = false;
+        let choiceList = [];
+        let isMuted = false;
+        let synth = null;
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function speakText(text, rate = 0.85) {
+            try {
+                if (isMuted || !('speechSynthesis' in window) || !text) return;
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = rate;
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
+        }
+
+        function speakCurrent() {
+            const q = deck[qIndex];
+            if (!q) return;
+            const spokenTime = q.item.timeHint.replace('a.m.', 'A M').replace('p.m.', 'P M');
+            speakText(`I ${q.item.verb} at ${spokenTime}.`, 0.85);
+        }
+
+        function playTone(type) {
+            if (isMuted || typeof Tone === 'undefined') return;
+            try {
+                if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+                if (Tone.context.state !== 'running') Tone.start();
+                const now = Tone.now();
+                if (type === 'ok') synth.triggerAttackRelease(['E5', 'G5', 'C6'], '16n', now);
+                if (type === 'no') synth.triggerAttackRelease(['C3', 'B2'], '8n', now);
+                if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5', 'C6'], '8n', now);
+            } catch (e) {}
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+            document.getElementById('mute-icon').className = isMuted
+                ? 'fa-solid fa-volume-xmark'
+                : 'fa-solid fa-volume-high';
+        }
+
+        function goToStart() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('start-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function buildDeck() {
+            const picked = shuffle(routinesData).slice(0, TOTAL_QUESTIONS);
+            return picked.map((item, idx) => ({
+                item,
+                mode: idx % 2 === 0 ? 'sentence' : 'period'
+            }));
+        }
+
+        function startGame() {
+            deck = buildDeck();
+            qIndex = 0;
+            score = 0;
+            document.getElementById('score-text').innerText = '0';
+
+            document.getElementById('start-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('play-view').classList.remove('hidden');
+
+            initQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function initQuestion() {
+            const q = deck[qIndex];
+            const item = q.item;
+            firstTry = true;
+            answered = false;
+
+            document.getElementById('q-badge').innerText = `ข้อที่ ${qIndex + 1} / ${TOTAL_QUESTIONS}`;
+            document.getElementById('progress-fill').style.width = `${((qIndex + 1) / TOTAL_QUESTIONS) * 100}%`;
+            document.getElementById('clock-chip').innerText = `🕒 ${item.timeHint}`;
+            document.getElementById('q-emoji').innerText = item.emoji;
+
+            const modePill = document.getElementById('mode-pill');
+            const sentenceBox = document.getElementById('q-sentence');
+            const thHint = document.getElementById('q-th');
+            const fb = document.getElementById('feedback-msg');
+
+            if (q.mode === 'sentence') {
+                modePill.innerText = '✏️ เติมคำศัพท์ลงในประโยค';
+                sentenceBox.innerHTML = `I <span class="inline-block min-w-[130px] border-b-2 border-dashed border-emerald-600 text-emerald-600 px-2 leading-none pb-0.5">&nbsp;</span> at ${item.timeHint}.`;
+                thHint.innerText = `คำใบ้: ฉัน${item.th} เวลา ${item.timeHint}`;
+                fb.innerText = 'เลือกคำศัพท์กิจวัตรมาเติมในช่องว่างให้ถูกต้องจ้า!';
+
+                const distractors = shuffle(routinesData.filter(v => v.en !== item.en)).slice(0, 2);
+                choiceList = shuffle([item, ...distractors]).map(v => ({
+                    value: v.verb,
+                    en: v.verb,
+                    sub: v.th,
+                    isCorrect: v.en === item.en,
+                    status: 'idle'
+                }));
+            } else {
+                modePill.innerText = '🌅 กิจวัตรนี้อยู่ช่วงเวลาไหน?';
+                sentenceBox.innerHTML = `I ${item.verb} at ${item.timeHint}.`;
+                thHint.innerText = `แปลว่า: ฉัน${item.th}`;
+                fb.innerText = 'แตะเลือกช่วงเวลา (Morning / Afternoon / Night) ให้ถูกต้องจ้า!';
+
+                choiceList = periodChoices.map(p => ({
+                    value: p.id,
+                    en: p.en,
+                    sub: p.sub,
+                    isCorrect: p.id === item.period,
+                    status: 'idle'
+                }));
+            }
+
+            fb.style.color = '#047857';
+            document.getElementById('next-btn').classList.add('hidden');
+            renderChoices();
+        }
+
+        function renderChoices() {
+            const grid = document.getElementById('choices-grid');
+            grid.innerHTML = '';
+
+            choiceList.forEach((c, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                let cls = 'choice-btn bounce-card min-h-[82px] px-3 py-3 rounded-2xl border-[3px] border-emerald-400 bg-white hover:bg-emerald-50 hover:border-emerald-600 text-emerald-900 font-bold cursor-pointer shadow-sm flex flex-col items-center justify-center gap-1 text-center';
+                if (c.status === 'correct') {
+                    cls = 'choice-btn correct min-h-[82px] px-3 py-3 rounded-2xl border-[3px] font-bold flex flex-col items-center justify-center gap-1 text-center';
+                } else if (c.status === 'wrong') {
+                    cls = 'choice-btn wrong shake min-h-[82px] px-3 py-3 rounded-2xl border-[3px] font-bold flex flex-col items-center justify-center gap-1 text-center';
+                }
+
+                btn.className = cls;
+                btn.innerHTML = `<span class="font-eng text-lg sm:text-xl leading-tight">${c.en}</span><span class="text-xs text-slate-500 font-semibold bg-emerald-50/80 px-2.5 py-0.5 rounded-full">${c.sub}</span>`;
+                btn.disabled = answered || c.status === 'wrong';
+                btn.onclick = () => pickChoice(idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function pickChoice(idx) {
+            if (answered) return;
+            const q = deck[qIndex];
+            const item = q.item;
+            const chosen = choiceList[idx];
+            const fb = document.getElementById('feedback-msg');
+
+            if (chosen.isCorrect) {
+                answered = true;
+                chosen.status = 'correct';
+                playTone('ok');
+                speakCurrent();
+
+                if (q.mode === 'sentence') {
+                    document.getElementById('q-sentence').innerHTML = `I <span class="inline-block border-b-2 border-solid border-emerald-600 text-emerald-600 px-2 leading-none pb-0.5">${item.verb}</span> at ${item.timeHint}.`;
+                }
+
+                if (firstTry) {
+                    score++;
+                    document.getElementById('score-text').innerText = String(score);
+                }
+
+                fb.style.color = '#15803D';
+                fb.innerText = `🎉 เยี่ยมมาก! "I ${item.verb} at ${item.timeHint}."`;
+
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+                nextBtn.innerHTML = qIndex === TOTAL_QUESTIONS - 1
+                    ? '<span>ดูคะแนน</span> <i class="fa-solid fa-trophy"></i>'
+                    : '<span>ข้อถัดไป</span> <i class="fa-solid fa-arrow-right"></i>';
+
+                renderChoices();
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 24,
+                        spread: 46,
+                        colors: ['#10B981', '#14B8A6', '#FBBF24', '#38BDF8'],
+                        origin: { y: 0.72 }
+                    });
+                }
+            } else {
+                firstTry = false;
+                chosen.status = 'wrong';
+                playTone('no');
+                fb.style.color = '#DC2626';
+                fb.innerText = 'ยังไม่ใช่นะ ลองดูเวลาและคำใบ้แล้วเลือกใหม่อีกครั้งจ้า!';
+                renderChoices();
+            }
+        }
+
+        function nextQuestion() {
+            qIndex++;
+            if (qIndex < TOTAL_QUESTIONS) {
+                initQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('final-score').innerText = String(score);
+
+            const stars = document.getElementById('result-stars');
+            if (score >= 8) stars.innerText = '⭐⭐⭐';
+            else if (score >= 5) stars.innerText = '⭐⭐';
+            else stars.innerText = '⭐';
+
+            playTone('win');
+            speakText('Awesome! Great job!', 0.85);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 95,
+                    spread: 78,
+                    colors: ['#10B981', '#14B8A6', '#FBBF24', '#38BDF8'],
+                    origin: { y: 0.6 }
+                });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
