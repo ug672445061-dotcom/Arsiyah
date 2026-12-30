@@ -54,7 +54,7 @@
         .floating-delay {
             animation: float 3.5s ease-in-out 1.5s infinite;
         }
-        /* พื้นหลังลายจุดน่ารัก (ปรับให้อ่อนลงจากเดิมนิดนึง) */
+        /* พื้นหลังลายจุดน่ารัก */
         body {
             background-color: #E4F2FD;
             background-image: radial-gradient(#93C5FD 2px, transparent 2px);
@@ -84,7 +84,7 @@
                 <a href="worksheet.html" class="px-4 py-2 rounded-full font-semibold text-emerald-800 hover:bg-emerald-200/70 transition">📝 ใบงาน</a>
                 <a href="list-game.html" class="px-4 py-2 rounded-full font-semibold text-amber-800 hover:bg-amber-200/70 transition">🎮 เกม</a>
                 <a href="profile.html" class="px-4 py-2 rounded-full font-semibold text-pink-700 hover:bg-pink-200/70 transition">👩‍🏫 โปรไฟล์</a>
-                 <a href="https://script.google.com/a/macros/ftu.ac.th/s/AKfycbzmXxFKcJYNsJVulHdg0w6dD5XETWDs0QD55WTg9zzLMHqz7_AkvBx-dh3uxp7c3gPg/exec" class="px-4 py-2 rounded-full font-semibold text-pink-700 hover:bg-pink-200/70 transition">👩‍🏫 ระบบเช็กชื่อ</a>
+                <a href="https://script.google.com/a/macros/ftu.ac.th/s/AKfycbzmXxFKcJYNsJVulHdg0w6dD5XETWDs0QD55WTg9zzLMHqz7_AkvBx-dh3uxp7c3gPg/exec" class="px-4 py-2 rounded-full font-semibold text-pink-700 hover:bg-pink-200/70 transition">👩‍🏫 ระบบเช็กชื่อ</a>
             </div>
         </div>
     </nav>
@@ -100,6 +100,17 @@
             <span class="inline-block bg-pink-100 text-pink-600 font-bold px-4 py-1.5 rounded-full text-sm mb-4 border-2 border-pink-200">
                 ✨ ยินดีต้อนรับเด็กๆ ทุกคนสู่ห้องเรียนแสนสนุก ✨
             </span>
+
+            <!-- รูปภาพ picture.png พร้อมกรอบสีทึบสีฟ้า (และภาพจำลอง SVG สำหรับดูพรีวิว) -->
+            <div class="mb-5 flex justify-center">
+                <img 
+                    src="picture.png" 
+                    alt="picture.png" 
+                    class="w-full max-w-md max-h-64 object-cover rounded-2xl border-4 border-sky-500 shadow-md"
+                    onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20480%20260%22%3E%3Crect%20width%3D%22480%22%20height%3D%22260%22%20fill%3D%22%23E0F2FE%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%2270%22%20r%3D%2230%22%20fill%3D%22%23FDE047%22%2F%3E%3Cpath%20d%3D%22M40%20220%20L155%20115%20L250%20195%20L325%20130%20L440%20220%20Z%22%20fill%3D%22%237DD3FC%22%2F%3E%3Cpath%20d%3D%22M0%20220%20H480%20V260%20H0%20Z%22%20fill%3D%22%23BAE6FD%22%2F%3E%3Crect%20x%3D%2255%22%20y%3D%22165%22%20width%3D%22370%22%20height%3D%2268%22%20rx%3D%2214%22%20fill%3D%22white%22%20fill-opacity%3D%220.92%22%2F%3E%3Ctext%20x%3D%22240%22%20y%3D%22195%22%20font-family%3D%22sans-serif%22%20font-size%3D%2218%22%20font-weight%3D%22bold%22%20fill%3D%22%230284C7%22%20text-anchor%3D%22middle%22%3Epicture.png%3C%2Ftext%3E%3Ctext%20x%3D%22240%22%20y%3D%22219%22%20font-family%3D%22sans-serif%22%20font-size%3D%2214%22%20fill%3D%22%23475569%22%20text-anchor%3D%22middle%22%3E(%E0%B8%95%E0%B8%B1%E0%B8%A7%E0%B8%AD%E0%B8%A2%E0%B9%88%E0%B8%B2%E0%B8%87%E0%B8%95%E0%B8%B3%E0%B9%81%E0%B8%AB%E0%B8%99%E0%B9%88%E0%B8%87%E0%B8%A3%E0%B8%B9%E0%B8%9B%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%84%E0%B8%B8%E0%B8%93)%3C%2Ftext%3E%3C%2Fsvg%3E';"
+                >
+            </div>
+
             <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-800 mb-3 leading-tight">
                 Let's Learn <span class="text-sky-600 underline decoration-wavy decoration-amber-400">English</span> Together!
             </h2>
