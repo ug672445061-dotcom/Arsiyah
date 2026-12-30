@@ -6,11 +6,11 @@
     <title>Dream Jobs Sentence Studio (P.3) | ครูอาซียะห์ อุเซ็น</title>
     <!-- โหลด Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- โหลดฟอนต์ Fredoka (อังกฤษ) และ Prompt (ไทย) -->
+    <!-- โหลดฟอนต์ Fredoka และ Prompt -->
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
     <!-- โหลด Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- โหลด Tone.js สำหรับเสียงเอฟเฟกต์ และ canvas-confetti สำหรับพลุกระดาษ -->
+    <!-- โหลด Tone.js และ canvas-confetti -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
@@ -30,7 +30,7 @@
     </script>
 
     <style>
-        /* พื้นหลังลายจุดโทนม่วงพาสเทลเข้ากับธีม Dream Jobs */
+        /* พื้นหลังลายจุดโทนม่วงพาสเทลสดใสเข้ากับธีม Dream Jobs */
         body {
             background-color: #FAF5FF;
             background-image:
@@ -40,9 +40,13 @@
                 radial-gradient(#E9D5FF 2.5px, transparent 2.5px);
             background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px;
             color: #334155;
+            font-family: 'Prompt', sans-serif;
         }
 
-        /* การ์ดมันวาวนุ่มละมุน */
+        .font-eng {
+            font-family: 'Fredoka', 'Prompt', sans-serif;
+        }
+
         .glossy-card {
             background: linear-gradient(180deg, #FFFFFF 0%, #FDF4FF 100%);
             box-shadow:
@@ -51,13 +55,12 @@
                 inset 0 2px 0 rgba(255, 255, 255, 0.95);
         }
 
-        /* พื้นที่โจทย์สีพาสเทล */
         .pastel-stage {
             background: linear-gradient(160deg, #FAF5FF 0%, #FDF2F8 55%, #F5F3FF 100%);
             box-shadow: inset 0 2px 10px rgba(168, 85, 247, 0.08);
         }
 
-        /* เอฟเฟกต์เด้งดึ๋ง */
+        /* เอฟเฟกต์การ์ดเด้งดึ๋ง */
         .bounce-card {
             transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.2s ease, background-color 0.2s ease;
         }
@@ -71,7 +74,7 @@
             transform: scale(0.95) translateY(2px);
         }
 
-        /* บัตรคำศัพท์มีเงา 3 มิติเบาๆ */
+        /* บัตรคำศัพท์มีมิติ 3 มิติเบาๆ */
         .word-tile {
             box-shadow: 0 4px 0 #D8B4FE, 0 8px 14px rgba(168, 85, 247, 0.12);
         }
@@ -84,26 +87,6 @@
             box-shadow: 0 1px 0 #A855F7, 0 3px 6px rgba(168, 85, 247, 0.12);
         }
 
-        /* เส้นขีดใต้ชั้นเดียวเท่านั้นสำหรับช่องว่าง a / an */
-        .single-blank-line {
-            display: inline-block;
-            min-width: 72px;
-            border-bottom: 3px dashed #9333EA;
-            padding: 0 8px 2px;
-            line-height: 1.1;
-            color: #9333EA;
-        }
-
-        .single-blank-filled {
-            display: inline-block;
-            min-width: 72px;
-            border-bottom: 3px solid #16A34A;
-            padding: 0 8px 2px;
-            line-height: 1.1;
-            color: #15803D;
-        }
-
-        /* แอนิเมชันลอยนุ่มๆ */
         @keyframes floatSlow {
             0%, 100% { transform: translateY(0px); }
             50% { transform: translateY(-6px); }
@@ -173,11 +156,11 @@
     <!-- แถบนำทางด้านบน (Navbar) -->
     <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-[#E9D5FF] shadow-xs">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <!-- ปุ่มกลับหน้าเกม -->
-            <button type="button" onclick="goToStart()" class="bounce-card inline-flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-purple-200 cursor-pointer">
+            <!-- ลิงก์กลับหน้าเกม list-game.html พร้อมไอคอนลูกศร -->
+            <a href="list-game.html" class="bounce-card inline-flex items-center gap-2 bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-purple-200 cursor-pointer">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span>กลับหน้าเกม</span>
-            </button>
+            </a>
 
             <!-- ชื่อเกมตรงกลาง -->
             <div class="flex items-center gap-2 min-w-0">
@@ -219,7 +202,7 @@
                     </div>
                 </div>
 
-                <!-- ชื่อเกมแบบสะอาดตา ไม่มีเส้นขีดหยักสีชมพูด้านล่าง -->
+                <!-- ชื่อเกมสะอาดตา -->
                 <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-900 mb-1 tracking-tight">
                     Dream Jobs <span class="text-purple-600">Studio!</span>
                 </h2>
@@ -425,7 +408,7 @@
 
     <script>
         /**
-         * โหมดที่ 1: Sentence Builder (6 รอบ)
+         * โหมดที่ 1: Sentence Builder เรียงคำเป็นประโยคอาชีพในฝัน (6 รอบ)
          */
         const builderRounds = [
             {
@@ -473,7 +456,7 @@
         ];
 
         /**
-         * โหมดที่ 2: Quick Quiz เติม a / an (4 รอบ)
+         * โหมดที่ 2: Quick Quiz เลือกเติมคำนำหน้า a หรือ an (4 รอบ)
          */
         const articleRounds = [
             {
@@ -482,7 +465,7 @@
                 jobTh: 'นักบินอวกาศ',
                 article: 'an',
                 emoji: '👩‍🚀',
-                reason: 'ขึ้นต้นด้วยตัว a ซึ่งเป็นเสียงสระ (a, e, i, o, u) จึงใช้ an จ้า!'
+                reason: 'astronaut ขึ้นต้นด้วยตัว a ซึ่งเป็นเสียงสระ จึงใช้ an จ้า!'
             },
             {
                 mode: 'article',
@@ -490,7 +473,7 @@
                 jobTh: 'วิศวกร',
                 article: 'an',
                 emoji: '👷',
-                reason: 'ขึ้นต้นด้วยตัว e ซึ่งเป็นเสียงสระ (a, e, i, o, u) จึงใช้ an จ้า!'
+                reason: 'engineer ขึ้นต้นด้วยตัว e ซึ่งเป็นเสียงสระ จึงใช้ an จ้า!'
             },
             {
                 mode: 'article',
@@ -498,7 +481,7 @@
                 jobTh: 'เชฟ / พ่อครัว',
                 article: 'a',
                 emoji: '👩‍🍳',
-                reason: 'ขึ้นต้นด้วยตัว c ซึ่งเป็นเสียงพยัญชนะ จึงใช้ a จ้า!'
+                reason: 'chef ขึ้นต้นด้วยตัว c ซึ่งเป็นเสียงพยัญชนะ จึงใช้ a จ้า!'
             },
             {
                 mode: 'article',
@@ -506,7 +489,7 @@
                 jobTh: 'นักบิน',
                 article: 'a',
                 emoji: '👨‍✈️',
-                reason: 'ขึ้นต้นด้วยตัว p ซึ่งเป็นเสียงพยัญชนะ จึงใช้ a จ้า!'
+                reason: 'pilot ขึ้นต้นด้วยตัว p ซึ่งเป็นเสียงพยัญชนะ จึงใช้ a จ้า!'
             }
         ];
 
@@ -524,15 +507,26 @@
         let isMuted = false;
         let synth = null;
 
+        /**
+         * สลับลำดับข้อมูลในอาเรย์แบบสุ่ม
+         */
         function shuffle(arr) {
-            const copy = [...arr];
-            for (let i = copy.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [copy[i], copy[j]] = [copy[j], copy[i]];
+            try {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            } catch (error) {
+                console.error('Shuffle error:', error);
+                return [...arr];
             }
-            return copy;
         }
 
+        /**
+         * อ่านออกเสียงภาษาอังกฤษด้วย Web Speech API
+         */
         function speakText(text, rate = 0.85) {
             try {
                 if (isMuted || !('speechSynthesis' in window) || !text) return;
@@ -546,6 +540,9 @@
             }
         }
 
+        /**
+         * อ่านประโยคของรอบปัจจุบัน
+         */
         function speakCurrentTarget() {
             const q = deck[roundIndex];
             if (!q) return;
@@ -556,6 +553,9 @@
             }
         }
 
+        /**
+         * เล่นเสียงเอฟเฟกต์ด้วย Tone.js
+         */
         function playTone(type) {
             if (isMuted || typeof Tone === 'undefined') return;
             try {
@@ -571,27 +571,44 @@
             }
         }
 
+        /**
+         * เปิดหรือปิดเสียง
+         */
         function toggleMute() {
-            isMuted = !isMuted;
-            if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-            document.getElementById('mute-icon').className = isMuted
-                ? 'fa-solid fa-volume-xmark'
-                : 'fa-solid fa-volume-high';
-        }
-
-        function toggleChallenge() {
-            hideClueChallenge = !hideClueChallenge;
-            const btn = document.getElementById('challenge-toggle');
-            if (hideClueChallenge) {
-                btn.innerText = 'เปิดท้าทาย ⚡';
-                btn.className = 'bounce-card shrink-0 px-3.5 py-1.5 rounded-full font-bold text-xs border-2 border-purple-500 bg-purple-600 text-white cursor-pointer';
-            } else {
-                btn.innerText = 'ปิดอยู่';
-                btn.className = 'bounce-card shrink-0 px-3.5 py-1.5 rounded-full font-bold text-xs border-2 border-purple-300 bg-white text-purple-800 cursor-pointer';
+            try {
+                isMuted = !isMuted;
+                if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+                document.getElementById('mute-icon').className = isMuted
+                    ? 'fa-solid fa-volume-xmark'
+                    : 'fa-solid fa-volume-high';
+            } catch (error) {
+                console.error('Mute error:', error);
             }
-            playTone('tap');
         }
 
+        /**
+         * สลับโหมดท้าทายซ่อนคำแปล
+         */
+        function toggleChallenge() {
+            try {
+                hideClueChallenge = !hideClueChallenge;
+                const btn = document.getElementById('challenge-toggle');
+                if (hideClueChallenge) {
+                    btn.innerText = 'เปิดท้าทาย ⚡';
+                    btn.className = 'bounce-card shrink-0 px-3.5 py-1.5 rounded-full font-bold text-xs border-2 border-purple-500 bg-purple-600 text-white cursor-pointer';
+                } else {
+                    btn.innerText = 'ปิดอยู่';
+                    btn.className = 'bounce-card shrink-0 px-3.5 py-1.5 rounded-full font-bold text-xs border-2 border-purple-300 bg-white text-purple-800 cursor-pointer';
+                }
+                playTone('tap');
+            } catch (error) {
+                console.error('Toggle challenge error:', error);
+            }
+        }
+
+        /**
+         * อัปเดตอารมณ์มาสคอต ('cheer' | 'think' | 'normal')
+         */
         function setMascot(state) {
             const buddy = document.getElementById('mascot-buddy');
             const label = document.getElementById('mascot-label');
@@ -610,7 +627,7 @@
                     buddy.classList.remove('shake');
                     buddy.classList.add('floating');
                 }, 350);
-                label.innerText = 'ลองอีกครั้งนะ!';
+                label.innerText = 'ลองคิดดูอีกนิดนะ!';
                 label.className = 'mt-1 text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-200 px-2.5 py-0.5 rounded-full';
             } else {
                 buddy.innerText = '🐻';
@@ -620,37 +637,45 @@
             }
         }
 
-        function goToStart() {
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-            document.getElementById('play-view').classList.add('hidden');
-            document.getElementById('result-view').classList.add('hidden');
-            document.getElementById('start-view').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        /**
+         * อัปเดตตัวเลขคะแนนและคะแนนต่อเนื่องบน HUD
+         */
+        function updateHud() {
+            document.getElementById('score-text').innerText = String(score);
+            document.getElementById('streak-badge').innerText = `🔥 ต่อเนื่อง ${streak}`;
         }
 
+        /**
+         * เริ่มเกมใหม่ทั้งหมด (สลับ 6 รอบเรียงคำ + 4 รอบควิซ a/an รวม 10 รอบ)
+         */
         function startGame() {
-            // สลับรอบโหมดเรียงคำ 6 รอบ + โหมด a/an 4 รอบ รวม 10 รอบ
-            deck = shuffle([...builderRounds, ...articleRounds]);
-            roundIndex = 0;
-            score = 0;
-            streak = 0;
+            try {
+                deck = shuffle([...builderRounds, ...articleRounds]);
+                roundIndex = 0;
+                score = 0;
+                streak = 0;
+                updateHud();
 
-            document.getElementById('score-text').innerText = '0';
-            document.getElementById('streak-badge').innerText = '🔥 ต่อเนื่อง 0';
+                document.getElementById('start-view').classList.add('hidden');
+                document.getElementById('result-view').classList.add('hidden');
+                document.getElementById('play-view').classList.remove('hidden');
 
-            document.getElementById('start-view').classList.add('hidden');
-            document.getElementById('result-view').classList.add('hidden');
-            document.getElementById('play-view').classList.remove('hidden');
-
-            initRound();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+                setupRound();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (error) {
+                console.error('Start game error:', error);
+            }
         }
 
-        function initRound() {
+        /**
+         * เตรียมข้อมูลหน้าจอสำหรับแต่ละรอบ
+         */
+        function setupRound() {
             const q = deck[roundIndex];
             firstTry = true;
             roundSolved = false;
-            setMascot('idle');
+            placedIds = [];
+            setMascot('normal');
 
             document.getElementById('round-badge').innerText = `รอบที่ ${roundIndex + 1} / ${TOTAL_ROUNDS}`;
             document.getElementById('progress-fill').style.width = `${((roundIndex + 1) / TOTAL_ROUNDS) * 100}%`;
@@ -659,64 +684,66 @@
 
             const modePill = document.getElementById('mode-pill');
             const clueEl = document.getElementById('q-clue');
-            const fbMsg = document.getElementById('feedback-msg');
-            const builderArea = document.getElementById('builder-area');
-            const articleArea = document.getElementById('article-area');
+            const fb = document.getElementById('feedback-msg');
+            fb.style.color = '#7E22CE';
 
             if (q.mode === 'builder') {
+                document.getElementById('builder-area').classList.remove('hidden');
+                document.getElementById('article-area').classList.add('hidden');
+
                 modePill.innerText = '🧩 โหมดเรียงคำเป็นประโยค (Sentence Builder)';
-                builderArea.classList.remove('hidden');
-                articleArea.classList.add('hidden');
-
-                placedIds = [];
-                let scrambled = shuffle(q.words);
-                if (scrambled.join(' ') === q.words.join(' ')) {
-                    scrambled = [...scrambled.slice(1), scrambled[0]];
-                }
-                poolTiles = scrambled.map((word, idx) => ({ id: idx, word, used: false }));
-
                 if (hideClueChallenge) {
-                    clueEl.innerText = '🔒 โหมดท้าทาย: เรียงประโยคให้ถูกก่อน แล้วคำแปลไทยจะแสดงขึ้นมา!';
-                    clueEl.className = 'text-sm sm:text-base font-bold text-purple-700 mt-1';
+                    clueEl.innerText = '🔒 ซ่อนคำแปลไว้ก่อน — เรียงประโยคให้ถูกต้องแล้วคำแปลจะเด้งขึ้นมา!';
                 } else {
                     clueEl.innerText = `ความหมาย: ${q.th}`;
-                    clueEl.className = 'text-sm sm:text-lg font-bold text-slate-800 mt-1';
                 }
+                fb.innerText = 'แตะบัตรคำศัพท์เพื่อเรียงให้เป็นประโยคที่ถูกต้องได้เลยจ้า!';
 
-                fbMsg.className = 'mt-5 min-h-[28px] text-sm sm:text-base font-bold text-purple-700';
-                fbMsg.innerText = 'แตะบัตรคำศัพท์เพื่อเรียงให้เป็นประโยคที่ถูกต้องได้เลยจ้า!';
-                renderBuilderBoard();
+                const indexed = q.words.map((word, idx) => ({
+                    id: `r${roundIndex}-${idx}-${word}`,
+                    word,
+                    used: false
+                }));
+                let shuffled = shuffle(indexed);
+                if (shuffled.map(x => x.id).join('|') === indexed.map(x => x.id).join('|') && shuffled.length > 1) {
+                    shuffled = [...shuffled.slice(1), shuffled[0]];
+                }
+                poolTiles = shuffled;
+                renderBuilder();
             } else {
-                modePill.innerText = '⚡ ควิซเติมคำนำหน้าอาชีพ (a / an)';
-                builderArea.classList.add('hidden');
-                articleArea.classList.remove('hidden');
+                document.getElementById('builder-area').classList.add('hidden');
+                document.getElementById('article-area').classList.remove('hidden');
 
-                clueEl.innerText = 'เลือกใช้ a หรือ an นำหน้าอาชีพให้ถูกต้องจ้า';
-                clueEl.className = 'text-sm sm:text-base font-bold text-purple-800 mt-1';
+                modePill.innerText = '✨ ควิซเติมคำนำหน้า a หรือ an';
+                clueEl.innerText = 'สังเกตตัวอักษรขึ้นต้นของคำนามอาชีพ แล้วเลือก a หรือ an ให้ถูกต้อง';
+                document.getElementById('article-sentence').innerHTML = `I want to be <span class="inline-block min-w-[68px] border-b-2 border-dashed border-purple-600 text-purple-600 px-2 leading-none pb-0.5">&nbsp;</span> ${q.job}.`;
+                document.getElementById('article-job-th').innerText = `อาชีพ: ${q.jobTh} (${q.job})`;
+                fb.innerText = 'แตะเลือก a หรือ an ได้เลยจ้า!';
 
-                document.getElementById('article-sentence').innerHTML = `I want to be <span id="article-blank" class="single-blank-line">&nbsp;</span> ${q.job}.`;
-                document.getElementById('article-job-th').innerText = `(${q.job} = ${q.jobTh})`;
-
-                ['a', 'an'].forEach(art => {
-                    const btn = document.getElementById(`btn-${art}`);
-                    btn.disabled = false;
-                    btn.className = `article-btn bounce-card min-h-[88px] rounded-3xl border-[3px] ${art === 'a' ? 'border-purple-300 hover:bg-purple-50' : 'border-pink-300 hover:bg-pink-50'} bg-white text-purple-950 font-bold cursor-pointer shadow-sm flex flex-col items-center justify-center gap-0.5`;
-                });
-
-                fbMsg.className = 'mt-5 min-h-[28px] text-sm sm:text-base font-bold text-purple-700';
-                fbMsg.innerText = 'สังเกตตัวอักษรตัวแรกของคำศัพท์อาชีพดูน้า!';
+                document.getElementById('btn-a').className = 'article-btn bounce-card min-h-[88px] rounded-3xl border-[3px] border-purple-300 bg-white hover:bg-purple-50 text-purple-950 font-bold cursor-pointer shadow-sm flex flex-col items-center justify-center gap-0.5';
+                document.getElementById('btn-a').disabled = false;
+                document.getElementById('btn-an').className = 'article-btn bounce-card min-h-[88px] rounded-3xl border-[3px] border-pink-300 bg-white hover:bg-pink-50 text-purple-950 font-bold cursor-pointer shadow-sm flex flex-col items-center justify-center gap-0.5';
+                document.getElementById('btn-an').disabled = false;
             }
         }
 
-        function renderBuilderBoard() {
+        /**
+         * แสดงผลโหมดเรียงคำ
+         */
+        function renderBuilder() {
             const q = deck[roundIndex];
             const placedZone = document.getElementById('placed-zone');
-            const wordPool = document.getElementById('word-pool');
+            const poolZone = document.getElementById('word-pool');
             document.getElementById('placed-count').innerText = `${placedIds.length} / ${q.words.length} คำ`;
 
             placedZone.innerHTML = '';
+            poolZone.innerHTML = '';
+
             if (placedIds.length === 0) {
-                placedZone.innerHTML = '<span class="text-xs sm:text-sm font-semibold text-purple-500">แตะคำด้านล่างเพื่อเริ่มเรียงประโยค...</span>';
+                const hint = document.createElement('span');
+                hint.className = 'text-xs sm:text-sm text-purple-700/70 font-medium select-none';
+                hint.innerText = 'ยังไม่ได้เลือกคำ — แตะคำศัพท์ด้านล่างเพื่อเริ่มเรียงประโยค';
+                placedZone.appendChild(hint);
             } else {
                 placedIds.forEach((tileId, posIdx) => {
                     const tile = poolTiles.find(t => t.id === tileId);
@@ -724,102 +751,103 @@
                     const chip = document.createElement('button');
                     chip.type = 'button';
                     chip.disabled = roundSolved;
-                    chip.className = `bounce-card word-tile font-eng font-bold text-base sm:text-lg px-3.5 py-2 rounded-2xl border-[3px] inline-flex items-center gap-1.5 ${
-                        roundSolved
-                            ? 'bg-emerald-100 border-emerald-500 text-emerald-950'
-                            : 'bg-white border-purple-300 hover:border-pink-400 hover:bg-pink-50 text-purple-950 cursor-pointer'
-                    }`;
-                    chip.innerHTML = `<span class="text-xs font-sans bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded-full">${posIdx + 1}</span><span>${tile.word}</span>`;
-                    chip.onclick = () => removePlacedAt(posIdx);
+                    chip.className = roundSolved
+                        ? 'font-eng font-bold text-base sm:text-lg px-3.5 py-2 rounded-2xl bg-emerald-500 text-white border-2 border-emerald-600 shadow-xs'
+                        : 'bounce-card font-eng font-bold text-base sm:text-lg px-3.5 py-2 rounded-2xl bg-purple-100 hover:bg-rose-100 text-purple-950 hover:text-rose-800 border-2 border-purple-300 hover:border-rose-300 cursor-pointer shadow-xs';
+                    chip.innerText = tile.word;
+                    chip.onclick = () => removeWordAt(posIdx);
                     placedZone.appendChild(chip);
                 });
             }
 
-            wordPool.innerHTML = '';
-            const tileColors = [
-                'border-purple-300 hover:border-purple-500 bg-white hover:bg-purple-50',
-                'border-pink-300 hover:border-pink-500 bg-white hover:bg-pink-50',
-                'border-fuchsia-300 hover:border-fuchsia-500 bg-white hover:bg-fuchsia-50',
-                'border-amber-300 hover:border-amber-500 bg-white hover:bg-amber-50'
-            ];
-
-            poolTiles.forEach((tile, idx) => {
+            poolTiles.forEach(tile => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.disabled = tile.used || roundSolved;
                 btn.className = tile.used
-                    ? 'font-eng font-bold text-base sm:text-lg px-4 py-2.5 rounded-2xl border-[3px] border-dashed border-purple-200 bg-purple-50/40 text-slate-300 cursor-not-allowed'
-                    : `bounce-card word-tile font-eng font-bold text-base sm:text-lg px-4 py-2.5 rounded-2xl border-[3px] ${tileColors[idx % tileColors.length]} text-purple-950 cursor-pointer`;
+                    ? 'font-eng font-bold text-base sm:text-lg px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-300 border-2 border-dashed border-slate-200 cursor-default'
+                    : 'bounce-card word-tile font-eng font-bold text-base sm:text-lg px-4 py-2.5 rounded-2xl bg-white hover:bg-amber-50 text-slate-800 border-2 border-[#E9D5FF] hover:border-amber-400 cursor-pointer';
                 btn.innerText = tile.word;
                 btn.onclick = () => placeWord(tile.id);
-                wordPool.appendChild(btn);
+                poolZone.appendChild(btn);
             });
 
-            document.getElementById('undo-btn').disabled = roundSolved || placedIds.length === 0;
-            document.getElementById('clear-btn').disabled = roundSolved || placedIds.length === 0;
-            document.getElementById('check-btn').disabled = roundSolved || placedIds.length !== q.words.length;
+            const hasWords = placedIds.length > 0;
+            document.getElementById('undo-btn').disabled = !hasWords || roundSolved;
+            document.getElementById('clear-btn').disabled = !hasWords || roundSolved;
+            document.getElementById('check-btn').disabled = placedIds.length !== q.words.length || roundSolved;
         }
 
-        function placeWord(id) {
+        function placeWord(tileId) {
             if (roundSolved) return;
-            const tile = poolTiles.find(t => t.id === id);
+            const tile = poolTiles.find(t => t.id === tileId);
             if (!tile || tile.used) return;
             tile.used = true;
-            placedIds.push(id);
+            placedIds.push(tileId);
             playTone('tap');
-            renderBuilderBoard();
+            speakText(tile.word, 0.95);
+            renderBuilder();
         }
 
-        function removePlacedAt(posIdx) {
+        function removeWordAt(posIdx) {
             if (roundSolved) return;
             const [removedId] = placedIds.splice(posIdx, 1);
             const tile = poolTiles.find(t => t.id === removedId);
             if (tile) tile.used = false;
             playTone('tap');
-            renderBuilderBoard();
+            renderBuilder();
         }
 
         function undoWord() {
-            if (placedIds.length > 0) removePlacedAt(placedIds.length - 1);
+            if (roundSolved || placedIds.length === 0) return;
+            removeWordAt(placedIds.length - 1);
         }
 
         function clearWords() {
             if (roundSolved || placedIds.length === 0) return;
             placedIds = [];
             poolTiles.forEach(t => { t.used = false; });
-            setMascot('idle');
             playTone('tap');
-            renderBuilderBoard();
+            renderBuilder();
         }
 
         function checkSentence() {
+            if (roundSolved) return;
             const q = deck[roundIndex];
-            if (roundSolved || placedIds.length !== q.words.length) return;
+            const userWords = placedIds.map(id => {
+                const found = poolTiles.find(t => t.id === id);
+                return found ? found.word : '';
+            });
+            const fb = document.getElementById('feedback-msg');
 
-            const built = placedIds.map(id => poolTiles.find(t => t.id === id).word);
-            const isCorrect = built.every((w, i) => w === q.words[i]);
-            const fbMsg = document.getElementById('feedback-msg');
-
-            if (isCorrect) {
+            if (userWords.length === q.words.length && userWords.every((w, i) => w === q.words[i])) {
                 roundSolved = true;
+                if (firstTry) {
+                    score += 1;
+                    streak += 1;
+                } else {
+                    streak = 0;
+                }
+                updateHud();
+
+                if (hideClueChallenge) {
+                    document.getElementById('q-clue').innerText = `ความหมาย: ${q.th}`;
+                }
+
                 setMascot('cheer');
                 playTone('ok');
                 speakText(q.spoken, 0.85);
-                recordScore();
 
-                const clueEl = document.getElementById('q-clue');
-                clueEl.innerText = `ความหมาย: ${q.th}`;
-                clueEl.className = 'text-sm sm:text-lg font-bold text-slate-800 mt-1';
+                fb.style.color = '#15803D';
+                fb.innerText = `🎉 เยี่ยมมาก! "${q.spoken}" (${q.th})`;
 
-                fbMsg.className = 'mt-5 min-h-[28px] text-sm sm:text-base font-bold text-emerald-700';
-                fbMsg.innerText = `🎉 เยี่ยมมาก! "${q.spoken}"`;
                 showNextButton();
-                renderBuilderBoard();
-                fireMiniConfetti();
+                celebrateMini();
+                renderBuilder();
             } else {
                 firstTry = false;
                 streak = 0;
-                document.getElementById('streak-badge').innerText = '🔥 ต่อเนื่อง 0';
+                updateHud();
                 setMascot('think');
                 playTone('no');
 
@@ -827,74 +855,70 @@
                 placedZone.classList.add('shake');
                 setTimeout(() => placedZone.classList.remove('shake'), 350);
 
-                fbMsg.className = 'mt-5 min-h-[28px] text-sm sm:text-base font-bold text-rose-700';
-                fbMsg.innerText = 'เกือบถูกแล้วน้า! ลองสลับคำแล้วตรวจใหม่อีกครั้งจ้า!';
+                fb.style.color = '#DC2626';
+                fb.innerText = 'ลำดับคำยังไม่ตรงน้า ลองแตะคำที่อยากเปลี่ยนเพื่อนำออกแล้วเรียงใหม่อีกทีจ้า!';
             }
         }
 
         function pickArticle(choice) {
             if (roundSolved) return;
             const q = deck[roundIndex];
-            const btn = document.getElementById(`btn-${choice}`);
-            const fbMsg = document.getElementById('feedback-msg');
+            const fb = document.getElementById('feedback-msg');
+            const btnEl = document.getElementById(choice === 'a' ? 'btn-a' : 'btn-an');
 
             if (choice === q.article) {
                 roundSolved = true;
+                if (firstTry) {
+                    score += 1;
+                    streak += 1;
+                } else {
+                    streak = 0;
+                }
+                updateHud();
+
+                btnEl.classList.add('correct');
+                document.getElementById('btn-a').disabled = true;
+                document.getElementById('btn-an').disabled = true;
+                document.getElementById('article-sentence').innerHTML = `I want to be <span class="inline-block border-b-2 border-solid border-emerald-600 text-emerald-700 px-2 leading-none pb-0.5">${q.article}</span> ${q.job}.`;
+
                 setMascot('cheer');
                 playTone('ok');
                 speakText(`I want to be ${q.article} ${q.job}.`, 0.85);
-                recordScore();
 
-                btn.classList.add('correct');
-                document.getElementById('btn-a').disabled = true;
-                document.getElementById('btn-an').disabled = true;
+                fb.style.color = '#15803D';
+                fb.innerText = `🎉 ถูกต้อง! ${q.reason}`;
 
-                const blank = document.getElementById('article-blank');
-                blank.innerText = q.article;
-                blank.className = 'single-blank-filled';
-
-                fbMsg.className = 'mt-5 min-h-[28px] text-sm sm:text-base font-bold text-emerald-700';
-                fbMsg.innerText = `🎉 ถูกต้อง! "${q.article} ${q.job}" — ${q.reason}`;
                 showNextButton();
-                fireMiniConfetti();
+                celebrateMini();
             } else {
                 firstTry = false;
                 streak = 0;
-                document.getElementById('streak-badge').innerText = '🔥 ต่อเนื่อง 0';
+                updateHud();
                 setMascot('think');
                 playTone('no');
 
-                btn.classList.add('wrong', 'shake');
-                btn.disabled = true;
-                fbMsg.className = 'mt-5 min-h-[28px] text-sm sm:text-base font-bold text-rose-700';
-                fbMsg.innerText = `ยังไม่ใช่น้า คำว่า "${q.job}" ${q.reason}`;
-            }
-        }
+                btnEl.classList.add('wrong', 'shake');
+                btnEl.disabled = true;
+                setTimeout(() => btnEl.classList.remove('shake'), 350);
 
-        function recordScore() {
-            if (firstTry) {
-                score += 1;
-                streak += 1;
-                document.getElementById('score-text').innerText = String(score);
-            } else {
-                streak = 0;
+                fb.style.color = '#DC2626';
+                fb.innerText = 'ยังไม่ใช่นะ ลองดูตัวอักษรแรกของคำว่า ' + q.job + ' แล้วเลือกอีกปุ่มจ้า!';
             }
-            document.getElementById('streak-badge').innerText = `🔥 ต่อเนื่อง ${streak}`;
         }
 
         function showNextButton() {
             const nextBtn = document.getElementById('next-btn');
             nextBtn.classList.remove('hidden');
             nextBtn.innerHTML = roundIndex === TOTAL_ROUNDS - 1
-                ? '<span>ดูคะแนน</span> <i class="fa-solid fa-trophy"></i>'
+                ? '<span>ดูผลคะแนน</span> <i class="fa-solid fa-trophy"></i>'
                 : '<span>รอบถัดไป</span> <i class="fa-solid fa-arrow-right"></i>';
         }
 
-        function fireMiniConfetti() {
+        function celebrateMini() {
             if (typeof confetti === 'function') {
                 confetti({
-                    particleCount: 28,
-                    spread: 52,
+                    particleCount: 26,
+                    spread: 50,
                     colors: ['#A855F7', '#EC4899', '#FBBF24', '#38BDF8'],
                     origin: { y: 0.72 }
                 });
@@ -904,7 +928,7 @@
         function nextRound() {
             roundIndex += 1;
             if (roundIndex < TOTAL_ROUNDS) {
-                initRound();
+                setupRound();
             } else {
                 showResult();
             }
@@ -917,15 +941,16 @@
 
             const starsEl = document.getElementById('result-stars');
             const msgEl = document.getElementById('result-msg');
+
             if (score >= 8) {
                 starsEl.innerText = '⭐⭐⭐';
-                msgEl.innerText = 'สุดยอดเลยจ้า! หนูเก่งทั้งเรียงประโยคและการใช้ a / an ป.3 มากๆ!';
+                msgEl.innerText = 'สุดยอดมากๆ เลยจ้า! เรียงประโยคและใช้ a / an ได้แม่นยำสุดๆ!';
             } else if (score >= 5) {
                 starsEl.innerText = '⭐⭐';
-                msgEl.innerText = 'เก่งมากเลยจ้า! ลองเล่นอีกครั้งเพื่อเก็บให้ครบ 3 ดาวนะ!';
+                msgEl.innerText = 'เก่งมากจ้า! ผ่านครบทั้ง 10 รอบแล้ว ลองเล่นอีกทีเพื่อเก็บ 3 ดาวนะ!';
             } else {
                 starsEl.innerText = '⭐';
-                msgEl.innerText = 'พยายามได้ดีมากจ้า! ฝึกอีกนิด รับรองคล่องแน่นอน!';
+                msgEl.innerText = 'เยี่ยมมากที่ตั้งใจเล่นจนครบ! กดเล่นใหม่อีกครั้งเพื่อสะสมคะแนนเพิ่มกันนะ!';
             }
 
             playTone('win');
@@ -933,8 +958,8 @@
 
             if (typeof confetti === 'function') {
                 confetti({
-                    particleCount: 100,
-                    spread: 80,
+                    particleCount: 95,
+                    spread: 78,
                     colors: ['#A855F7', '#EC4899', '#FBBF24', '#38BDF8'],
                     origin: { y: 0.6 }
                 });
