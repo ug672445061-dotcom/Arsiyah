@@ -40,6 +40,11 @@
                 radial-gradient(#A7F3D0 2.5px, transparent 2.5px);
             background-size: 100% 100%, 100% 100%, 100% 100%, 32px 32px;
             color: #334155;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        .font-eng {
+            font-family: 'Fredoka', 'Prompt', sans-serif;
         }
 
         /* การ์ดน่ารักเด้งดึ๋งและมีมิติ */
@@ -123,18 +128,6 @@
         .shake-wrong {
             animation: gentleShake 0.32s ease-in-out;
         }
-
-        /* เส้นขีดใต้ชั้นเดียวเท่านั้น (ห้ามใช้เส้นสองชั้นหรือเส้นซ้อน) */
-        .single-underline {
-            border-bottom: 3px solid #059669;
-            padding-bottom: 2px;
-        }
-
-        .slot-placeholder-line {
-            min-width: 96px;
-            border-bottom: 2px dashed #6EE7B7;
-            padding: 3px 8px;
-        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-pink-200 selection:text-slate-900">
@@ -142,10 +135,11 @@
     <!-- แถบนำทางด้านบน -->
     <nav class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-4 border-[#A7F3D0] shadow-xs">
         <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-            <button type="button" onclick="goHome()" class="bounce-card inline-flex items-center gap-2 bg-pink-100 hover:bg-pink-200 text-pink-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-pink-200 cursor-pointer">
-                <i class="fa-solid fa-house"></i>
-                <span>หน้าเกม</span>
-            </button>
+            <!-- ลิงก์กลับหน้าเกม list-game.html พร้อมลูกศร -->
+            <a href="list-game.html" class="bounce-card inline-flex items-center gap-2 bg-pink-100 hover:bg-pink-200 text-pink-800 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-2xl border-2 border-pink-200 cursor-pointer">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>กลับหน้าเกม</span>
+            </a>
 
             <div class="flex items-center gap-2 min-w-0">
                 <span class="float-soft text-xl sm:text-2xl shrink-0">🧸</span>
@@ -162,77 +156,67 @@
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8 flex items-center justify-center">
         <div class="w-full">
 
-            <!-- 1) หน้าปกเริ่มต้น -->
-            <section id="start-view" class="relative max-w-2xl mx-auto bg-white rounded-[2.35rem] p-6 sm:p-9 border-4 border-[#A7F3D0] shadow-xl text-center overflow-hidden">
-                <!-- แสงดาวและประกายวิบวับประดับมุม -->
-                <span class="sparkle-star hidden sm:inline-block absolute top-5 left-6 text-xl text-amber-400 select-none">✦</span>
-                <span class="sparkle-star hidden sm:inline-block absolute top-7 right-7 text-xl text-pink-400 select-none" style="animation-delay:0.6s;">★</span>
-                <span class="sparkle-star hidden sm:inline-block absolute bottom-6 left-8 text-lg text-sky-400 select-none" style="animation-delay:1.1s;">✦</span>
-                <span class="sparkle-star hidden sm:inline-block absolute bottom-6 right-8 text-lg text-emerald-400 select-none" style="animation-delay:1.5s;">★</span>
+            <!-- 1) หน้าปกเริ่มต้น (ปรับให้สวยและคล้าย Daily Routine P.2 พร้อมเอาเส้นขีดใต้ Builder! ออก) -->
+            <section id="start-view" class="relative max-w-2xl mx-auto bg-gradient-to-b from-white to-[#F7FEFB] rounded-[2.4rem] px-6 py-8 sm:px-9 sm:py-10 border-4 border-emerald-300 shadow-xl text-center overflow-hidden">
+                <div class="absolute top-0 left-0 right-0 h-3 bg-gradient-to-r from-emerald-400 via-teal-400 via-cyan-400 to-amber-300"></div>
+                <div class="pointer-events-none select-none hidden sm:flex justify-between px-6 text-2xl opacity-60 -mb-2">
+                    <span class="float-soft">✨</span>
+                    <span class="float-soft" style="animation-delay: 0.8s;">🌈</span>
+                </div>
 
-                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-100 text-amber-800 border-2 border-amber-200 font-bold text-xs sm:text-sm mb-3 shadow-2xs">
-                    <span>✨</span>
+                <span class="inline-flex items-center gap-1.5 mt-1 mb-3 px-4 py-1.5 rounded-full bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-700 border-2 border-emerald-200 font-bold text-xs sm:text-sm shadow-2xs">
+                    <span>🌟</span>
                     <span>Unit 4 • ระดับชั้น ป.3 • ครูอาซียะห์ อุเซ็น</span>
                 </span>
 
-                <!-- มาสคอตเพื่อนคู่ใจหน้าปก -->
-                <div class="flex flex-col items-center justify-center mb-2">
-                    <div class="relative inline-flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-emerald-100 via-teal-50 to-pink-100 border-[3px] border-emerald-200 shadow-sm">
-                        <span class="float-soft text-5xl sm:text-6xl select-none" role="img" aria-label="มาสคอตหมีน้อยยิ้มร่า">🐻</span>
-                        <span class="sparkle-star -top-2 -right-2 absolute text-lg select-none">💛</span>
-                    </div>
-                    <span class="mt-2 inline-block bg-pink-100 text-pink-800 border border-pink-200 rounded-full px-3.5 py-0.5 text-xs font-bold">
-                        “สวัสดีจ้า! มาเรียงประโยคกิจวัตรและบอกเวลากันนะ!”
-                    </span>
-                </div>
-
-                <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-900 mb-1.5">
-                    Sentence <span class="text-emerald-600 single-underline">Builder!</span>
+                <!-- ไม่มีเส้นขีดใต้คำว่า Builder! -->
+                <h2 class="font-eng text-3xl sm:text-5xl font-bold text-slate-900 mb-1 tracking-tight">
+                    Sentence <span class="text-emerald-600">Builder!</span>
                 </h2>
-                <p class="font-eng text-base sm:text-xl font-bold text-teal-700 mb-5">
-                    เรียงคำให้เป็นประโยคกิจวัตรและเวลา • 8 รอบแสนสนุก
-                </p>
+                <h3 class="font-eng text-base sm:text-2xl font-bold text-teal-700 mb-6">
+                    Match Routines, Time &amp; Build Sentences
+                </h3>
 
-                <!-- การ์ดตัวอย่างประโยค 3 ช่อง (สีลูกกวาดพาสเทลนุ่มๆ) -->
-                <div class="max-w-xl mx-auto bg-[#ECFDF5] border-[3px] border-[#A7F3D0] rounded-[1.85rem] p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-6">
-                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-sky-200 flex flex-col items-center gap-1 shadow-2xs">
-                        <span class="text-3xl float-soft">⏰</span>
-                        <span class="font-eng font-bold text-xs sm:text-sm text-slate-800 leading-snug">What time do you wake up?</span>
-                        <span class="text-[11px] font-bold text-sky-800 bg-sky-100 border border-sky-200 px-2.5 py-0.5 rounded-full">ถามเวลา</span>
+                <!-- การ์ดตัวอย่าง 3 ใบโทนเขียวมิ้นต์-ฟ้า-เหลืองน่ารักๆ -->
+                <div class="max-w-lg mx-auto bg-gradient-to-br from-emerald-50 via-teal-50/70 to-cyan-50/70 border-[3px] border-emerald-200 rounded-[1.85rem] p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mb-6">
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-amber-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl float-soft">⏰</span>
+                        <span class="font-eng font-bold text-xs sm:text-sm text-emerald-800 leading-snug">Wake up</span>
+                        <span class="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">06:00 a.m.</span>
                     </div>
-                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-amber-200 flex flex-col items-center gap-1 shadow-2xs">
-                        <span class="text-3xl float-soft" style="animation-delay:0.4s;">🍳</span>
-                        <span class="font-eng font-bold text-xs sm:text-sm text-slate-800 leading-snug">She has breakfast at seven.</span>
-                        <span class="text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2.5 py-0.5 rounded-full">07:00</span>
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-emerald-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl float-soft" style="animation-delay:0.4s;">🍳</span>
+                        <span class="font-eng font-bold text-xs sm:text-sm text-emerald-800 leading-snug">Breakfast</span>
+                        <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">07:00 a.m.</span>
                     </div>
-                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-pink-200 flex flex-col items-center gap-1 shadow-2xs">
-                        <span class="text-3xl float-soft" style="animation-delay:0.8s;">⚽</span>
-                        <span class="font-eng font-bold text-xs sm:text-sm text-slate-800 leading-snug">I play sports at four.</span>
-                        <span class="text-[11px] font-bold text-pink-800 bg-pink-100 border border-pink-200 px-2.5 py-0.5 rounded-full">04:00</span>
+                    <div class="bounce-card bg-white rounded-2xl p-3 border-2 border-sky-200 flex flex-col items-center gap-1 shadow-xs">
+                        <span class="text-3xl sm:text-4xl float-soft" style="animation-delay:0.8s;">⚽</span>
+                        <span class="font-eng font-bold text-xs sm:text-sm text-emerald-800 leading-snug">Play sports</span>
+                        <span class="text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 px-2.5 py-0.5 rounded-full">04:00 p.m.</span>
                     </div>
                 </div>
 
                 <!-- สวิตช์เปิด-ปิดโหมด "ซ่อนคำแปลก่อน (ท้าทาย)" -->
-                <div class="max-w-md mx-auto mb-6 bg-purple-50/80 border-2 border-purple-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                <div class="max-w-md mx-auto mb-6 bg-emerald-50/75 border-2 border-emerald-200 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
                     <div class="text-left">
-                        <p class="text-xs sm:text-sm font-bold text-purple-900 flex items-center gap-1.5">
+                        <p class="text-xs sm:text-sm font-bold text-emerald-900 flex items-center gap-1.5">
                             <span>⚡</span>
                             <span>ซ่อนคำแปลก่อน (ท้าทาย)</span>
                         </p>
-                        <p class="text-[11px] sm:text-xs text-purple-700">ปิดคำแปลไทยจนกว่าจะเรียงประโยคถูกต้อง</p>
+                        <p class="text-[11px] sm:text-xs text-emerald-700">ปิดคำแปลไทยจนกว่าจะเรียงประโยคถูกต้อง</p>
                     </div>
-                    <button type="button" id="challenge-toggle-btn" role="switch" aria-checked="false" onclick="toggleChallengeMode()" class="bounce-card shrink-0 px-3.5 py-1.5 rounded-full font-bold text-xs border-2 border-purple-300 bg-white text-purple-800 cursor-pointer">
+                    <button type="button" id="challenge-toggle-btn" role="switch" aria-checked="false" onclick="toggleChallengeMode()" class="bounce-card shrink-0 px-3.5 py-1.5 rounded-full font-bold text-xs border-2 border-emerald-300 bg-white text-emerald-800 cursor-pointer">
                         ปิดอยู่
                     </button>
                 </div>
 
-                <p class="max-w-lg mx-auto text-slate-600 text-sm sm:text-base leading-relaxed mb-7">
-                    แตะบัตรคำศัพท์ทีละคำเพื่อเรียงเป็นประโยคภาษาอังกฤษที่ถูกต้อง แตะคำในช่องเรียงเพื่อนำกลับ หรือกด <strong class="text-emerald-700">ถอยกลับ</strong> / <strong class="text-pink-700">ล้างทั้งหมด</strong> ได้เลย เล่นทั้งหมด <strong class="text-teal-700">8 รอบ</strong> จ้า!
+                <p class="max-w-lg mx-auto text-slate-600 text-sm sm:text-base leading-relaxed mb-7 bg-white/80 rounded-2xl px-4 py-3 border border-emerald-100">
+                    มาช่วยกันเรียงประโยคกิจวัตรและบอกเวลากันเถอะ! แตะบัตรคำศัพท์ทีละคำให้เป็นประโยคที่ถูกต้อง ทั้งหมด <strong class="text-amber-600">8 รอบ</strong> จ้า!
                 </p>
 
-                <button type="button" onclick="startGame()" class="bounce-card bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-white border-[3px] border-white rounded-2xl px-8 py-3.5 text-lg font-bold inline-flex items-center gap-2.5 shadow-lg cursor-pointer">
+                <button type="button" onclick="startGame()" class="bounce-card bg-gradient-to-br from-emerald-500 via-teal-500 to-emerald-600 text-white border-[3px] border-white rounded-2xl px-8 py-3.5 text-lg font-bold inline-flex items-center gap-2.5 shadow-lg cursor-pointer">
                     <i class="fa-solid fa-play"></i>
-                    <span>เริ่มเล่นเลย (Start Game)</span>
+                    <span>Start P.3 Game</span>
                 </button>
             </section>
 
@@ -460,14 +444,14 @@
 
         const TOTAL_ROUNDS = 8;
 
-        let hideTranslationFirst = false; // สวิตช์ "ซ่อนคำแปลก่อน (ท้าทาย)"
+        let hideTranslationFirst = false;
         let roundsDeck = [];
         let roundIndex = 0;
         let score = 0;
         let firstTry = true;
         let roundSolved = false;
-        let poolTiles = [];   // [{ id, word, used }]
-        let placedIds = [];   // ลำดับ id ของบัตรคำที่ถูกวางในช่องเรียง
+        let poolTiles = [];
+        let placedIds = [];
         let isMuted = false;
         let synth = null;
 
@@ -538,7 +522,7 @@
                     btn.className = 'bounce-card shrink-0 px-3.5 py-1.5 rounded-full font-bold text-xs border-2 border-purple-500 bg-purple-600 text-white cursor-pointer';
                 } else {
                     btn.textContent = 'ปิดอยู่';
-                    btn.className = 'bounce-card shrink-0 px-3.5 py-1.5 rounded-full font-bold text-xs border-2 border-purple-300 bg-white text-purple-800 cursor-pointer';
+                    btn.className = 'bounce-card shrink-0 px-3.5 py-1.5 rounded-full font-bold text-xs border-2 border-emerald-300 bg-white text-emerald-800 cursor-pointer';
                 }
                 playSfx('tap');
             } catch (error) {
@@ -612,26 +596,22 @@
                     ? 'fa-solid fa-volume-xmark'
                     : 'fa-solid fa-volume-high';
             } catch (error) {
-                console.error('Mute toggle error:', error);
+                console.error('Toggle mute error:', error);
             }
         }
 
         /**
-         * กลับสู่หน้าเริ่มต้น
+         * กลับไปหน้าปกเริ่มต้น
          */
         function goHome() {
-            try {
-                document.getElementById('play-view').classList.add('hidden');
-                document.getElementById('result-view').classList.add('hidden');
-                document.getElementById('start-view').classList.remove('hidden');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } catch (error) {
-                console.error('Go home error:', error);
-            }
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('start-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         /**
-         * เริ่มเกมใหม่ทั้ง 8 รอบ
+         * เริ่มต้นเกมใหม่ทั้งหมด
          */
         function startGame() {
             try {
@@ -644,7 +624,7 @@
                 document.getElementById('result-view').classList.add('hidden');
                 document.getElementById('play-view').classList.remove('hidden');
 
-                renderRound();
+                setupRound();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             } catch (error) {
                 console.error('Start game error:', error);
@@ -652,264 +632,225 @@
         }
 
         /**
-         * เตรียมข้อมูลและหน้าจอสำหรับรอบปัจจุบัน
+         * เตรียมข้อมูลและหน้าจอสำหรับแต่ละรอบ
          */
-        function renderRound() {
-            try {
-                const current = roundsDeck[roundIndex];
-                if (!current) return;
-
-                firstTry = true;
-                roundSolved = false;
-                placedIds = [];
-                setMascotState('smiling');
-
-                // สุ่มลำดับบัตรคำโดยไม่ให้เรียงตรงกับเฉลยตั้งแต่เริ่ม
-                let scrambled = shuffleArray(current.words);
-                if (scrambled.length > 1 && scrambled.join(' ') === current.words.join(' ')) {
-                    scrambled = [...scrambled.slice(1), scrambled[0]];
-                }
-
-                poolTiles = scrambled.map((word, idx) => ({
-                    id: idx,
-                    word,
-                    used: false
-                }));
-
-                document.getElementById('q-badge').innerText = `รอบที่ ${roundIndex + 1} / ${TOTAL_ROUNDS}`;
-                document.getElementById('progress-fill').style.width = `${((roundIndex + 1) / TOTAL_ROUNDS) * 100}%`;
-                document.getElementById('round-type-tag').innerText = current.type === 'question'
-                    ? '❓ เรียงประโยคคำถาม (What time...?)'
-                    : '📝 เรียงประโยคบอกเล่ากิจวัตรและเวลา';
-                document.getElementById('style-mode-tag').innerText = hideTranslationFirst
-                    ? '⚡ ซ่อนคำแปลก่อน (ท้าทาย)'
-                    : '🍬 มีคำแปลไทยให้ดู';
-
-                document.getElementById('clock-badge').innerText = `🕒 ${current.time}`;
-                document.getElementById('q-emoji').innerText = current.emoji;
-                updateThaiMeaningDisplay(false);
-
-                const feedbackEl = document.getElementById('feedback-msg');
-                feedbackEl.className = 'mt-5 min-h-[26px] text-sm sm:text-base font-bold text-emerald-700';
-                feedbackEl.innerText = 'แตะบัตรคำศัพท์เพื่อเรียงให้เป็นประโยคที่ถูกต้องได้เลยจ้า!';
-
-                document.getElementById('next-btn').classList.add('hidden');
-                renderBuilderBoard();
-            } catch (error) {
-                console.error('Render round error:', error);
-            }
-        }
-
-        /**
-         * แสดงหรือซ่อนคำแปลภาษาไทยตามสวิตช์ "ซ่อนคำแปลก่อน (ท้าทาย)"
-         */
-        function updateThaiMeaningDisplay(revealed) {
+        function setupRound() {
             const current = roundsDeck[roundIndex];
-            const meaningEl = document.getElementById('q-thai-meaning');
-            if (!current || !meaningEl) return;
+            firstTry = true;
+            roundSolved = false;
+            placedIds = [];
+            setMascotState('smiling');
 
-            if (!hideTranslationFirst || revealed) {
-                meaningEl.innerText = `ความหมาย: ${current.th}`;
-                meaningEl.className = 'text-sm sm:text-lg font-bold text-slate-800 mt-1';
+            document.getElementById('q-badge').innerText = `รอบที่ ${roundIndex + 1} / ${TOTAL_ROUNDS}`;
+            document.getElementById('progress-fill').style.width = `${((roundIndex + 1) / TOTAL_ROUNDS) * 100}%`;
+
+            const typeTag = document.getElementById('round-type-tag');
+            if (current.type === 'question') {
+                typeTag.innerText = '❓ เรียงประโยคคำถาม (Question)';
+                typeTag.className = 'inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 border-2 border-sky-200 rounded-full px-4 py-1 text-xs sm:text-sm font-bold';
             } else {
-                meaningEl.innerText = '🔒 โหมดท้าทาย: เรียงประโยคให้ถูกก่อน แล้วคำแปลจะเด้งขึ้นมา!';
-                meaningEl.className = 'text-sm sm:text-base font-bold text-purple-700 mt-1';
+                typeTag.innerText = '💬 เรียงประโยคบอกเล่า (Statement)';
+                typeTag.className = 'inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 border-2 border-amber-200 rounded-full px-4 py-1 text-xs sm:text-sm font-bold';
             }
+
+            const styleTag = document.getElementById('style-mode-tag');
+            const thaiEl = document.getElementById('q-thai-meaning');
+            if (hideTranslationFirst) {
+                styleTag.innerText = '⚡ ซ่อนคำแปลก่อน';
+                styleTag.className = 'inline-flex items-center gap-1.5 bg-purple-100 text-purple-800 border-2 border-purple-200 rounded-full px-3.5 py-1 text-xs font-bold';
+                thaiEl.innerText = '🔒 ซ่อนคำแปลไว้ก่อน — ลองเรียงประโยคให้ถูกต้องแล้วคำแปลจะเด้งขึ้นมา!';
+            } else {
+                styleTag.innerText = 'มีคำแปลไทย';
+                styleTag.className = 'inline-flex items-center gap-1.5 bg-pink-100 text-pink-800 border-2 border-pink-200 rounded-full px-3.5 py-1 text-xs font-bold';
+                thaiEl.innerText = `ความหมาย: ${current.th}`;
+            }
+
+            document.getElementById('clock-badge').innerText = `🕒 ${current.time}`;
+            document.getElementById('q-emoji').innerText = current.emoji;
+
+            const fb = document.getElementById('feedback-msg');
+            fb.style.color = '#047857';
+            fb.innerText = 'แตะบัตรคำศัพท์เพื่อเรียงให้เป็นประโยคที่ถูกต้องได้เลยจ้า!';
+
+            document.getElementById('next-btn').classList.add('hidden');
+
+            const indexed = current.words.map((word, idx) => ({
+                id: `${current.id}-${idx}-${word}`,
+                word,
+                used: false
+            }));
+
+            let shuffled = shuffleArray(indexed);
+            if (shuffled.map(x => x.id).join('|') === indexed.map(x => x.id).join('|') && shuffled.length > 1) {
+                shuffled = [...shuffled.slice(1), shuffled[0]];
+            }
+            poolTiles = shuffled;
+
+            renderBoard();
         }
 
         /**
-         * อัปเดตช่องวางคำ กองคำศัพท์ และสถานะปุ่มควบคุม
+         * แสดงผลช่องวางคำและกองบัตรคำศัพท์
          */
-        function renderBuilderBoard() {
-            try {
-                const current = roundsDeck[roundIndex];
-                const placedZone = document.getElementById('placed-zone');
-                const wordPool = document.getElementById('word-pool');
-                const countLabel = document.getElementById('placed-count-label');
+        function renderBoard() {
+            const current = roundsDeck[roundIndex];
+            const placedZone = document.getElementById('placed-zone');
+            const poolZone = document.getElementById('word-pool');
+            const countLabel = document.getElementById('placed-count-label');
 
-                countLabel.innerText = `${placedIds.length} / ${current.words.length} คำ`;
-                placedZone.innerHTML = '';
+            countLabel.innerText = `${placedIds.length} / ${current.words.length} คำ`;
+            placedZone.innerHTML = '';
+            poolZone.innerHTML = '';
 
-                if (placedIds.length === 0) {
-                    placedZone.innerHTML = `<span class="slot-placeholder-line text-xs sm:text-sm font-semibold text-emerald-700/80">แตะคำด้านล่างเพื่อเริ่มเรียงประโยค...</span>`;
-                } else {
-                    placedIds.forEach((tileId, posIdx) => {
-                        const tile = poolTiles.find(t => t.id === tileId);
-                        if (!tile) return;
+            placedZone.classList.remove('border-emerald-500', 'bg-emerald-100/70', 'border-rose-400', 'bg-rose-50/70');
+            if (roundSolved) {
+                placedZone.classList.add('border-emerald-500', 'bg-emerald-100/70');
+            }
 
-                        const chip = document.createElement('button');
-                        chip.type = 'button';
-                        const solvedStyle = roundSolved
-                            ? 'bg-emerald-100 border-emerald-600 text-emerald-950'
-                            : 'bg-sky-50 border-sky-300 hover:border-pink-400 hover:bg-pink-50 text-slate-900 cursor-pointer';
+            if (placedIds.length === 0) {
+                const hint = document.createElement('span');
+                hint.className = 'text-xs sm:text-sm text-emerald-700/70 font-medium select-none';
+                hint.innerText = 'ยังไม่ได้เลือกคำ — แตะคำศัพท์ด้านล่างเพื่อเริ่มเรียงประโยค';
+                placedZone.appendChild(hint);
+            } else {
+                placedIds.forEach((tileId, posIdx) => {
+                    const tileObj = poolTiles.find(t => t.id === tileId);
+                    if (!tileObj) return;
 
-                        chip.className = `bounce-card tactile-tile font-eng font-bold text-base sm:text-lg px-3.5 py-2 rounded-2xl border-[3px] inline-flex items-center gap-1.5 ${solvedStyle}`;
-                        chip.disabled = roundSolved;
-                        chip.title = roundSolved ? '' : 'แตะเพื่อนำคำนี้ออก';
-                        chip.innerHTML = `<span class="text-xs font-sans bg-white/90 text-teal-700 px-1.5 py-0.5 rounded-full">${posIdx + 1}</span><span>${tile.word}</span>`;
-                        chip.onclick = () => removePlacedAt(posIdx);
-                        placedZone.appendChild(chip);
-                    });
-                }
-
-                wordPool.innerHTML = '';
-                const candyBorders = [
-                    'border-emerald-300 hover:border-emerald-500 bg-white hover:bg-emerald-50 text-emerald-950',
-                    'border-sky-300 hover:border-sky-500 bg-white hover:bg-sky-50 text-slate-900',
-                    'border-amber-300 hover:border-amber-500 bg-white hover:bg-amber-50 text-slate-900',
-                    'border-pink-300 hover:border-pink-500 bg-white hover:bg-pink-50 text-slate-900'
-                ];
-
-                poolTiles.forEach((tile, idx) => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    if (tile.used) {
-                        btn.className = 'font-eng font-bold text-base sm:text-lg px-4 py-2.5 rounded-2xl border-[3px] border-dashed border-emerald-200 bg-emerald-50/40 text-slate-300 cursor-not-allowed select-none';
-                    } else {
-                        const palette = candyBorders[idx % candyBorders.length];
-                        btn.className = `bounce-card tactile-tile font-eng font-bold text-base sm:text-lg px-4 py-2.5 rounded-2xl border-[3px] ${palette} cursor-pointer`;
-                    }
-                    btn.innerText = tile.word;
-                    btn.disabled = tile.used || roundSolved;
-                    btn.onclick = () => placeWordTile(tile.id);
-                    wordPool.appendChild(btn);
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.disabled = roundSolved;
+                    chip.className = roundSolved
+                        ? 'font-eng font-bold text-base sm:text-lg px-3.5 py-2 rounded-2xl bg-emerald-500 text-white border-2 border-emerald-600 shadow-xs'
+                        : 'bounce-card font-eng font-bold text-base sm:text-lg px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-rose-100 text-emerald-950 hover:text-rose-800 border-2 border-emerald-400 hover:border-rose-300 cursor-pointer shadow-xs';
+                    chip.innerText = tileObj.word;
+                    chip.title = roundSolved ? '' : 'แตะเพื่อนำคำนี้ออก';
+                    chip.onclick = () => removePlacedAt(posIdx);
+                    placedZone.appendChild(chip);
                 });
-
-                document.getElementById('undo-btn').disabled = roundSolved || placedIds.length === 0;
-                document.getElementById('clear-btn').disabled = roundSolved || placedIds.length === 0;
-                document.getElementById('check-btn').disabled = roundSolved || placedIds.length !== current.words.length;
-            } catch (error) {
-                console.error('Render builder board error:', error);
             }
+
+            poolTiles.forEach(tileObj => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.disabled = tileObj.used || roundSolved;
+                btn.className = tileObj.used
+                    ? 'font-eng font-bold text-base sm:text-lg px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-300 border-2 border-dashed border-slate-200 cursor-default'
+                    : 'bounce-card tactile-tile font-eng font-bold text-base sm:text-lg px-4 py-2.5 rounded-2xl bg-white hover:bg-amber-50 text-slate-800 border-2 border-[#A7F3D0] hover:border-amber-400 cursor-pointer';
+                btn.innerText = tileObj.word;
+                btn.onclick = () => placeTile(tileObj.id);
+                poolZone.appendChild(btn);
+            });
+
+            const hasWords = placedIds.length > 0;
+            document.getElementById('undo-btn').disabled = !hasWords || roundSolved;
+            document.getElementById('clear-btn').disabled = !hasWords || roundSolved;
+            document.getElementById('check-btn').disabled = placedIds.length !== current.words.length || roundSolved;
         }
 
         /**
-         * วางบัตรคำที่เลือกไปยังช่องเรียงประโยค
+         * วางบัตรคำศัพท์จากกองคำลงในช่องเรียงประโยค
          */
-        function placeWordTile(tileId) {
-            try {
-                if (roundSolved) return;
-                const tile = poolTiles.find(t => t.id === tileId);
-                if (!tile || tile.used) return;
+        function placeTile(tileId) {
+            if (roundSolved) return;
+            const tile = poolTiles.find(t => t.id === tileId);
+            if (!tile || tile.used) return;
 
-                tile.used = true;
-                placedIds.push(tileId);
-                playSfx('tap');
-                renderBuilderBoard();
-            } catch (error) {
-                console.error('Place word error:', error);
-            }
+            tile.used = true;
+            placedIds.push(tileId);
+            playSfx('tap');
+            speakEnglish(tile.word, 0.95);
+            renderBoard();
         }
 
         /**
-         * นำคำที่ตำแหน่งระบุกลับลงกองคำ
+         * นำคำที่ตำแหน่งระบุออกจากช่องเรียงกลับลงกองคำ
          */
         function removePlacedAt(posIdx) {
-            try {
-                if (roundSolved || posIdx < 0 || posIdx >= placedIds.length) return;
-                const [removedId] = placedIds.splice(posIdx, 1);
-                const tile = poolTiles.find(t => t.id === removedId);
-                if (tile) tile.used = false;
-
-                playSfx('tap');
-                renderBuilderBoard();
-            } catch (error) {
-                console.error('Remove word error:', error);
-            }
+            if (roundSolved) return;
+            const [removedId] = placedIds.splice(posIdx, 1);
+            const tile = poolTiles.find(t => t.id === removedId);
+            if (tile) tile.used = false;
+            playSfx('tap');
+            renderBoard();
         }
 
         /**
-         * ถอยคำล่าสุดกลับลงกองคำ
+         * ถอยกลับคำล่าสุด 1 คำ
          */
         function undoLastWord() {
-            try {
-                if (roundSolved || placedIds.length === 0) return;
-                removePlacedAt(placedIds.length - 1);
-            } catch (error) {
-                console.error('Undo word error:', error);
-            }
+            if (roundSolved || placedIds.length === 0) return;
+            removePlacedAt(placedIds.length - 1);
         }
 
         /**
-         * ล้างคำที่เรียงทั้งหมดในรอบนี้
+         * ล้างคำทั้งหมดในช่องเรียงกลับลงกองคำ
          */
         function clearPlacedWords() {
-            try {
-                if (roundSolved || placedIds.length === 0) return;
-                placedIds = [];
-                poolTiles.forEach(t => {
-                    t.used = false;
-                });
-                setMascotState('smiling');
-                playSfx('tap');
-                renderBuilderBoard();
-            } catch (error) {
-                console.error('Clear words error:', error);
-            }
+            if (roundSolved || placedIds.length === 0) return;
+            placedIds = [];
+            poolTiles.forEach(t => { t.used = false; });
+            playSfx('tap');
+            renderBoard();
         }
 
         /**
-         * ตรวจลำดับคำที่นักเรียนเรียง
+         * ตรวจลำดับคำที่เรียงว่าตรงกับประโยคเป้าหมายหรือไม่
          */
         function checkSentenceOrder() {
-            try {
-                if (roundSolved) return;
-                const current = roundsDeck[roundIndex];
-                if (!current || placedIds.length !== current.words.length) return;
+            if (roundSolved) return;
+            const current = roundsDeck[roundIndex];
+            const userWords = placedIds.map(id => {
+                const found = poolTiles.find(t => t.id === id);
+                return found ? found.word : '';
+            });
 
-                const builtWords = placedIds.map(id => {
-                    const found = poolTiles.find(t => t.id === id);
-                    return found ? found.word : '';
-                });
+            const fb = document.getElementById('feedback-msg');
+            const placedZone = document.getElementById('placed-zone');
 
-                const isCorrect = builtWords.every((w, i) => w === current.words[i]);
-                const feedbackEl = document.getElementById('feedback-msg');
-                const placedZone = document.getElementById('placed-zone');
-
-                if (isCorrect) {
-                    roundSolved = true;
-                    setMascotState('cheering');
-                    playSfx('correct');
-                    speakEnglish(current.spoken, 0.85);
-                    updateThaiMeaningDisplay(true);
-
-                    if (firstTry) {
-                        score += 1;
-                        document.getElementById('score-text').innerText = String(score);
-                    }
-
-                    placedZone.className = 'min-h-[84px] bg-emerald-100/80 border-[3px] border-solid border-emerald-500 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2 transition-colors';
-                    feedbackEl.className = 'mt-5 min-h-[26px] text-sm sm:text-base font-bold text-emerald-700';
-                    feedbackEl.innerText = `🎉 เยี่ยมมากเลย! "${current.spoken}" • ${current.th}`;
-
-                    const nextBtn = document.getElementById('next-btn');
-                    nextBtn.classList.remove('hidden');
-                    nextBtn.innerHTML = roundIndex === TOTAL_ROUNDS - 1
-                        ? '<span>ดูคะแนน</span> <i class="fa-solid fa-trophy"></i>'
-                        : '<span>รอบถัดไป</span> <i class="fa-solid fa-arrow-right"></i>';
-
-                    renderBuilderBoard();
-
-                    if (typeof confetti === 'function') {
-                        confetti({
-                            particleCount: 32,
-                            spread: 56,
-                            colors: ['#10B981', '#F472B6', '#38BDF8', '#FBBF24'],
-                            origin: { y: 0.72 }
-                        });
-                    }
-                } else {
-                    firstTry = false;
-                    setMascotState('thinking');
-                    playSfx('wrong');
-                    placedZone.classList.add('shake-wrong');
-                    setTimeout(() => placedZone.classList.remove('shake-wrong'), 350);
-
-                    feedbackEl.className = 'mt-5 min-h-[26px] text-sm sm:text-base font-bold text-pink-700';
-                    feedbackEl.innerText = 'เกือบถูกแล้วน้า! ลองแตะคำที่สลับที่กันเพื่อนำกลับแล้วเรียงใหม่จ้า!';
+            if (userWords.length === current.words.length && userWords.every((w, i) => w === current.words[i])) {
+                roundSolved = true;
+                if (firstTry) {
+                    score += 1;
+                    document.getElementById('score-text').innerText = String(score);
                 }
-            } catch (error) {
-                console.error('Check sentence error:', error);
+
+                if (hideTranslationFirst) {
+                    document.getElementById('q-thai-meaning').innerText = `ความหมาย: ${current.th}`;
+                }
+
+                setMascotState('cheering');
+                playSfx('correct');
+                speakEnglish(current.spoken, 0.85);
+
+                fb.style.color = '#15803D';
+                fb.innerText = `🎉 เยี่ยมมาก! "${current.spoken}" (${current.th})`;
+
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+                nextBtn.innerHTML = roundIndex === TOTAL_ROUNDS - 1
+                    ? '<span>ดูผลคะแนน</span> <i class="fa-solid fa-trophy"></i>'
+                    : '<span>รอบถัดไป</span> <i class="fa-solid fa-arrow-right"></i>';
+
+                renderBoard();
+
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 28,
+                        spread: 52,
+                        colors: ['#10B981', '#F472B6', '#38BDF8', '#FACC15'],
+                        origin: { y: 0.72 }
+                    });
+                }
+            } else {
+                firstTry = false;
+                setMascotState('thinking');
+                playSfx('wrong');
+                placedZone.classList.add('border-rose-400', 'bg-rose-50/70', 'shake-wrong');
+                setTimeout(() => placedZone.classList.remove('shake-wrong'), 350);
+
+                fb.style.color = '#DC2626';
+                fb.innerText = 'ลำดับคำยังไม่ตรงน้า ลองแตะคำที่อยากเปลี่ยนเพื่อนำออกแล้วเรียงใหม่อีกทีจ้า!';
             }
         }
 
@@ -917,57 +858,48 @@
          * ไปรอบถัดไปหรือแสดงหน้าสรุปผล
          */
         function nextRound() {
-            try {
-                roundIndex += 1;
-                if (roundIndex < TOTAL_ROUNDS) {
-                    renderRound();
-                } else {
-                    showResult();
-                }
-            } catch (error) {
-                console.error('Next round error:', error);
+            roundIndex += 1;
+            if (roundIndex < TOTAL_ROUNDS) {
+                setupRound();
+            } else {
+                showResult();
             }
         }
 
         /**
-         * แสดงหน้าสรุปผลพร้อมดาว พลุกระดาษ และเสียงฉลอง
+         * แสดงหน้าสรุปผลคะแนนรวม
          */
         function showResult() {
-            try {
-                document.getElementById('play-view').classList.add('hidden');
-                document.getElementById('result-view').classList.remove('hidden');
-                document.getElementById('final-score').innerText = String(score);
+            document.getElementById('play-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('final-score').innerText = String(score);
 
-                const starsEl = document.getElementById('result-stars');
-                const encEl = document.getElementById('result-thai-encouragement');
+            const starsEl = document.getElementById('result-stars');
+            const encourageEl = document.getElementById('result-thai-encouragement');
 
-                if (score >= 7) {
-                    starsEl.innerText = '⭐⭐⭐';
-                    encEl.innerText = 'สุดยอดเลยจ้า! หนูเก่งเรื่องกิจวัตรและเวลา ป.3 มากๆ!';
-                } else if (score >= 4) {
-                    starsEl.innerText = '⭐⭐';
-                    encEl.innerText = 'เก่งมากเลยจ้า! ลองเล่นอีกครั้งเพื่อเก็บให้ครบ 3 ดาวนะ!';
-                } else {
-                    starsEl.innerText = '⭐';
-                    encEl.innerText = 'พยายามได้ดีมากจ้า! ฝึกเรียงอีกนิด รับรองคล่องแน่นอน!';
-                }
-
-                playSfx('win');
-                speakEnglish('Great job!', 0.85);
-
-                if (typeof confetti === 'function') {
-                    confetti({
-                        particleCount: 100,
-                        spread: 80,
-                        colors: ['#10B981', '#F472B6', '#38BDF8', '#FBBF24'],
-                        origin: { y: 0.6 }
-                    });
-                }
-
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } catch (error) {
-                console.error('Show result error:', error);
+            if (score >= 7) {
+                starsEl.innerText = '⭐⭐⭐';
+                encourageEl.innerText = 'สุดยอดไปเลยจ้า! เรียงประโยคกิจวัตรและเวลา ป.3 ได้แม่นยำมากๆ!';
+            } else if (score >= 4) {
+                starsEl.innerText = '⭐⭐';
+                encourageEl.innerText = 'เก่งมากจ้า! ฝึกอีกนิดเดียวก็ได้เต็ม 3 ดาวแล้วนะ!';
+            } else {
+                starsEl.innerText = '⭐';
+                encourageEl.innerText = 'เยี่ยมมากที่ลองเล่นจนครบ! กดเล่นใหม่อีกครั้งเพื่อเก็บดาวเพิ่มกันนะ!';
             }
+
+            playSfx('win');
+            speakEnglish('Great job! You finished all eight rounds!', 0.85);
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 95,
+                    spread: 78,
+                    colors: ['#10B981', '#F472B6', '#38BDF8', '#FACC15'],
+                    origin: { y: 0.6 }
+                });
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     </script>
 </body>
